@@ -9,6 +9,7 @@ import SectionHead from "@/components/site/SectionHead";
 import PasosCompra from "@/components/site/PasosCompra";
 import HeroRotator from "@/components/site/HeroRotator";
 import StoreBars from "@/components/site/StoreBars";
+import WeekVideo from "@/components/site/WeekVideo";
 import Reveal from "@/components/site/Reveal";
 import { skusConGiro } from "@/lib/photo360";
 import { leerSeccion } from "@/lib/contenido-server";
@@ -115,25 +116,6 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ── Franja de confianza: lo que el cliente necesita saber antes de comprar ── */}
-      {confianza.visible && confianza.items.length > 0 && (
-        <section aria-label={t("home.advantages")} className="border-b border-slate-200 bg-white">
-          <div className="container-x grid grid-cols-2 gap-x-6 gap-y-4 py-5 sm:grid-cols-4">
-            {confianza.items.map((it) => (
-              <div key={it.titulo} className="flex items-center gap-2.5">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[color:var(--color-action)]/10 text-[color:var(--color-action)]">
-                  <Icon name={it.icono || "check"} size={17} />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[13px] font-bold leading-tight text-navy">{it.titulo}</p>
-                  <p className="truncate text-[11px] text-slate-500">{it.texto}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
       {/* ── Producto de la semana: la pieza marcada en el panel, con su vídeo a la derecha ── */}
       {semana && (
         <section className="container-x mt-12" aria-labelledby="producto-semana">
@@ -157,14 +139,32 @@ export default async function Home() {
               </div>
               <div className="relative min-h-[240px] bg-black sm:min-h-[320px] lg:min-h-[420px]">
                 {videoSemana ? (
-                  <video className="h-full w-full object-cover" src={videoSemana} poster={semana.images[0]} controls playsInline preload="none"
-                    aria-label={t("home.weekVideo").replace("{name}", nombreProducto(semana, lang))} />
+                  <WeekVideo src={videoSemana} poster={semana.images[0]} label={t("home.weekVideo").replace("{name}", nombreProducto(semana, lang))} />
                 ) : (
                   <Image src={semana.images[0]} alt={nombreProducto(semana, lang)} fill sizes="(max-width:1024px) 100vw, 45vw"
                     className="object-cover" unoptimized={semana.images[0].endsWith(".svg")} />
                 )}
               </div>
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Franja de confianza: lo que el cliente necesita saber antes de comprar ── */}
+      {confianza.visible && confianza.items.length > 0 && (
+        <section aria-label={t("home.advantages")} className="border-b border-slate-200 bg-white">
+          <div className="container-x grid grid-cols-2 gap-x-6 gap-y-4 py-5 sm:grid-cols-4">
+            {confianza.items.map((it) => (
+              <div key={it.titulo} className="flex items-center gap-2.5">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[color:var(--color-action)]/10 text-[color:var(--color-action)]">
+                  <Icon name={it.icono || "check"} size={17} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-bold leading-tight text-navy">{it.titulo}</p>
+                  <p className="truncate text-[11px] text-slate-500">{it.texto}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       )}
