@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { MAX_CANTIDAD } from "@/lib/cart";
+import { MAX_CANTIDAD, normalizarCarrito } from "@/lib/cart";
 import { track } from "@/lib/analytics";
 
 export type CartItem = { productId: number; variantId?: number | null; qty: number };
@@ -19,10 +19,6 @@ type Ctx = {
 const C = createContext<Ctx | null>(null);
 export const useCart = () => { const c = useContext(C); if (!c) throw new Error("CartProvider ausente"); return c; };
 const same = (i: CartItem, id: number, v?: number | null) => i.productId === id && (i.variantId ?? null) === (v ?? null);
-const valido = (i: unknown): i is CartItem => {
-  const x = i as CartItem;
-  return !!x && Number.isInteger(x?.productId) && Number.isInteger(x?.qty) && x.qty > 0 && (x.variantId == null || Number.isInteger(x.variantId));
-};
 
 export function CartProvider({ children, ttlHoras = 24, aviso = null }: { children: ReactNode; ttlHoras?: number; aviso?: string | null }) {
   const horas = Math.max(1, Math.floor(ttlHoras) || 24);
@@ -36,8 +32,7 @@ export function CartProvider({ children, ttlHoras = 24, aviso = null }: { childr
     let guardado: CartItem[] = [];
     let ts = Date.now();
     try {
-      const v = JSON.parse(localStorage.getItem("cart") ?? "[]");
-      if (Array.isArray(v)) guardado = v.filter(valido);
+      guardado = normalizarCarrito(JSON.parse(localStorage.getItem("cart") ?? "[]"));
       const t = Number(localStorage.getItem("cart-saved-at"));
       if (Number.isFinite(t) && t > 0) ts = t;
     } catch {}

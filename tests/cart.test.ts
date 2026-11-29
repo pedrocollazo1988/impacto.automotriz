@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cantidadPermitida } from "@/lib/cart";
+import { cantidadPermitida, normalizarCarrito } from "@/lib/cart";
 
 describe("cantidadPermitida", () => {
   it("no supera el stock", () => {
@@ -13,5 +13,31 @@ describe("cantidadPermitida", () => {
   });
   it("respeta el máximo del carrito", () => {
     expect(cantidadPermitida(200, 300)).toBe(99);
+  });
+});
+
+// Un carrito que no se puede leer es un carrito perdido: el visitante ve el
+// icono con unidades pero la vista vacía y no tiene con qué vaciarlo.
+describe("normalizarCarrito", () => {
+  it("lee la forma actual", () => {
+    expect(normalizarCarrito([{ productId: 7, qty: 2 }])).toEqual([{ productId: 7, variantId: null, qty: 2 }]);
+  });
+
+  it("recupera carritos con números guardados como texto", () => {
+    expect(normalizarCarrito([{ productId: "7", qty: "2", variantId: "3" }])).toEqual([{ productId: 7, variantId: 3, qty: 2 }]);
+  });
+
+  it("descarta basura sin romper el resto", () => {
+    expect(normalizarCarrito([null, { productId: 0, qty: 1 }, { productId: 5, qty: "x" }, { productId: 6, qty: 1 }]))
+      .toEqual([{ productId: 6, variantId: null, qty: 1 }]);
+  });
+
+  it("junta líneas repetidas y respeta el máximo", () => {
+    expect(normalizarCarrito([{ productId: 9, qty: 60 }, { productId: 9, qty: 60 }])).toEqual([{ productId: 9, variantId: null, qty: 99 }]);
+  });
+
+  it("tolera valores que no son lista", () => {
+    expect(normalizarCarrito(null)).toEqual([]);
+    expect(normalizarCarrito({ productId: 1, qty: 1 })).toEqual([]);
   });
 });
