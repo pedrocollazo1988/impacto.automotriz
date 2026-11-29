@@ -40,11 +40,13 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
   const [smsProveedor, setSmsProveedor] = useState("");
   const [viaCorreo, setViaCorreo] = useState(false); // sin SMS, el código llega al correo
   const [destinoOtp, setDestinoOtp] = useState<{ tipo: "phone" | "email"; valor: string } | null>(null);
+  // La prop llega del servidor; si la vista es cliente (checkout) se sabe al consultar el canal.
+  const [googleListo, setGoogleListo] = useState(google);
   useEffect(() => {
     let vivo = true;
     fetch("/api/account/phone/otp")
       .then((r) => r.json())
-      .then((j) => { if (vivo) { setTelefonoListo(j?.disponible === true); setSmsProveedor(typeof j?.proveedor === "string" ? j.proveedor : ""); setViaCorreo(j?.canal === "email"); } })
+      .then((j) => { if (vivo) { setTelefonoListo(j?.disponible === true); setSmsProveedor(typeof j?.proveedor === "string" ? j.proveedor : ""); setViaCorreo(j?.canal === "email"); if (j?.google === true) setGoogleListo(true); } })
       .catch(() => {});
     return () => { vivo = false; };
   }, []);
@@ -332,7 +334,7 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
             </button>
           )}
 
-          {google && modo !== "forgot" && (
+          {googleListo && modo !== "forgot" && (
             <a href={next ? `/api/account/google/start?next=${encodeURIComponent(next)}` : "/api/account/google/start"} className="btn btn-ghost w-full"><Icon name="user" size={16} /> {t("auth.google")}</a>
           )}
 

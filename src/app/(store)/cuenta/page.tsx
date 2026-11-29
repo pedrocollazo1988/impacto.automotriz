@@ -7,6 +7,7 @@ import DireccionesCuenta from "@/components/cuenta/DireccionesCuenta";
 import PedidosCuenta from "@/components/cuenta/PedidosCuenta";
 import { ordenarDirecciones } from "@/lib/direcciones";
 import { getT } from "@/lib/i18n";
+import { googleConfigurado } from "@/lib/google";
 import PerfilCuenta from "@/components/cuenta/PerfilCuenta";
 import Avatar from "@/components/cuenta/Avatar";
 import ProductCard from "@/components/ProductCard";
@@ -44,7 +45,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
             ))}
           </ul>
         </div>
-        <AuthForm google={!!process.env.GOOGLE_CLIENT_ID} next={next} />
+        <AuthForm google={googleConfigurado()} next={next} />
       </div>
     </div>
   );

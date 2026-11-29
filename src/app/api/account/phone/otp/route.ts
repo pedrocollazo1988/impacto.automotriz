@@ -8,6 +8,7 @@ import { errorOtp, errorJson } from "@/lib/otp-http";
 import { estadoSms, proveedorSms } from "@/lib/sms";
 import { requireTurnstile, turnstileActivo } from "@/lib/turnstile";
 import { idiomaDeCliente } from "@/lib/i18n";
+import { googleConfigurado } from "@/lib/google";
 
 const Body = z.object({
   phone: z.string().min(4).max(30),
@@ -22,7 +23,7 @@ const Body = z.object({
 export const GET = handle(async () => {
   const { listo, proveedor } = estadoSms();
   const canal = await canalDeEntrega();
-  return Response.json({ disponible: canal !== null, canal, proveedor: canal === "email" ? "email" : proveedor, smsListo: listo });
+  return Response.json({ disponible: canal !== null, canal, proveedor: canal === "email" ? "email" : proveedor, smsListo: listo, google: googleConfigurado() });
 });
 
 /**
