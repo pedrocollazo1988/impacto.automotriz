@@ -10,6 +10,7 @@ import { hayGiro360 } from "@/lib/medios";
 
 type Props = {
   images: string[];
+  videos?: string[];
   name: string;
   model3dUrl?: string | null;
   model3dVideo?: string | null;
@@ -21,7 +22,7 @@ type Props = {
 // Elige qué se enseña en la ficha. Las pestañas solo aparecen para los medios que
 // existen de verdad: ofrecer "3D" sin modelo sería un botón que no hace nada.
 export default function ProductViewer({
-  images, name, model3dUrl, model3dVideo, frames, spin360Video, initial,
+  images, videos, name, model3dUrl, model3dVideo, frames, spin360Video, initial,
 }: Props) {
   const { t } = usePreferences();
   // Un vídeo en el panel 3D cumple la misma función que el GLB: el visitante ve la
@@ -79,7 +80,7 @@ export default function ProductViewer({
         ) : vista === "spin360" && hay360 ? (
           <Photo360 src={images[0]} frames={frames} video={spin360Video} alt={name} />
         ) : (
-          <ProductGallery images={images} name={name} />
+          <ProductGallery images={images} name={name} videos={videos} />
         )}
       </div>
     </div>

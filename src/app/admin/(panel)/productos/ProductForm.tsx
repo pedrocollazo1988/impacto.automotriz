@@ -6,7 +6,19 @@ import Icon from "@/components/brand/Icon";
 import { inputCls } from "@/components/admin/ui";
 import { ETIQUETA_VISTA, VISTAS } from "@/lib/viewer";
 import { MAX_FOTOGRAMAS_360, MAX_FOTOS, MAX_VIDEOS } from "@/lib/medios";
+import { duracionLegible, pesoLegible, superaPesoMaximo, tipoVideoValido } from "@/lib/videos";
 import { usePreferences } from "@/components/site/Preferences";
+
+// El diccionario no tiene claves para estos avisos y aquí no se toca; el panel
+// sigue el idioma del visitante con estas dos plantillas locales.
+const AVISO_PESO = {
+  es: "{name} pesa {peso}; comprímelo a 25 MB o menos para que la ficha cargue rápido.",
+  en: "{name} is {peso}; compress it to 25 MB or less so the page loads fast.",
+};
+const AVISO_TIPO = {
+  es: "Solo MP4 o WebM. No se subió: {names}.",
+  en: "MP4 or WebM only. Not uploaded: {names}.",
+};
 
 export type PInit = { id?: number; sku: string; name: string; description: string; nameEn: string | null; descriptionEn: string | null; priceUsd: number; compareAtUsd: number | null; stock: number; lowStockAt: number;
   images: string[]; videos?: string[]; model3dUrl?: string | null; model3dVideo?: string | null; spin360Frames?: string[]; spin360Video?: string | null;
@@ -89,10 +101,12 @@ const Tarjeta = ({ url, i: k, total, alQuitar, alMover, etiqueta }: { url: strin
 };
 
 export default function ProductForm({ initial = EMPTY, categories, brands, blob = false }: { initial?: PInit; categories: string[]; brands: string[]; blob?: boolean }) {
-  const { t } = usePreferences();
+  const { t, lang } = usePreferences();
   const router = useRouter(); const [f, setF] = useState(initial); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const [fotos, setFotos] = useState<string[]>(initial.images);
   const [videos, setVideos] = useState<string[]>(initial.videos ?? []);
+  const [avisoVideo, setAvisoVideo] = useState("");
+  const [duraciones, setDuraciones] = useState<Record<string, number>>({});
   const [frames360, setFrames360] = useState<string[]>(initial.spin360Frames ?? []);
   const [subiendo, setSubiendo] = useState<TipoSubida | null>(null);
   const [arrastrando, setArrastrando] = useState(false);
@@ -116,9 +130,25 @@ export default function ProductForm({ initial = EMPTY, categories, brands, blob 
 
   const subirVarios = async (tipo: "fotos" | "videos" | "frames", files: FileList | null) => {
     if (!files?.length) return;
-    setErr(""); setUp(""); setSubiendo(tipo);
+    setErr(""); setUp(""); setAvisoVideo(""); setSubiendo(tipo);
     try {
-      const urls = await subirArchivos(Array.from(files), blob, t);
+      let lista = Array.from(files);
+      if (tipo === "videos") {
+        // El accept del input no frena un arrastre ni un archivo renombrado.
+        const invalidos = lista.filter((file) => !tipoVideoValido(file.type));
+        lista = lista.filter((file) => tipoVideoValido(file.type));
+        if (invalidos.length) {
+          setErr(AVISO_TIPO[lang].replace("{names}", invalidos.map((file) => file.name).join(", ")));
+        }
+        const pesados = lista.filter((file) => superaPesoMaximo(file.size));
+        if (pesados.length) {
+          setAvisoVideo(pesados
+            .map((file) => AVISO_PESO[lang].replace("{name}", file.name).replace("{peso}", pesoLegible(file.size)))
+            .join(" "));
+        }
+      }
+      if (!lista.length) return;
+      const urls = await subirArchivos(lista, blob, t);
       if (tipo === "fotos") setFotos((p) => anadir(p, urls, MAX_FOTOS));
       else if (tipo === "videos") setVideos((p) => anadir(p, urls, MAX_VIDEOS));
       else setFrames360((p) => anadir(p, urls, MAX_FOTOGRAMAS_360));
@@ -226,11 +256,23 @@ export default function ProductForm({ initial = EMPTY, categories, brands, blob 
           </div>
           <BotonSubir tipo="videos" accept="video/mp4,video/webm" texto={t("adm.prod.uploadVideos")} deshabilitado={videos.length >= MAX_VIDEOS} subiendo={subiendo} onFiles={(files) => void subirVarios("videos", files)} />
         </header>
+        {avisoVideo && <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{avisoVideo}</p>}
         {videos.length > 0 ? (
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {videos.map((url, k) => (
               <li key={url} className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
-                <video src={url} className="aspect-video w-full bg-black object-contain" controls preload="metadata" />
+                <div className="relative">
+                  <video src={url} className="aspect-video w-full bg-black object-contain" controls preload="metadata"
+                    onLoadedMetadata={(e) => {
+                      const d = e.currentTarget.duration;
+                      if (Number.isFinite(d)) setDuraciones((p) => ({ ...p, [url]: d }));
+                    }} />
+                  {duraciones[url] != null && (
+                    <span className="pointer-events-none absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                      {duracionLegible(duraciones[url])}
+                    </span>
+                  )}
+                </div>
                 <div className="flex items-center justify-between gap-1 border-t border-slate-200 bg-white p-1.5">
                     <button type="button" onClick={() => setVideos(mover(videos, k, -1))} disabled={k === 0} className="iconbtn" aria-label={t("adm.prod.moveBefore")}><Icon name="chevronLeft" size={13} /></button>
                     <button type="button" onClick={() => setVideos(mover(videos, k, 1))} disabled={k === videos.length - 1} className="iconbtn" aria-label={t("adm.prod.moveAfter")}><Icon name="chevronRight" size={13} /></button>
