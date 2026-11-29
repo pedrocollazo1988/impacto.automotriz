@@ -7,7 +7,6 @@ import Icon from "@/components/brand/Icon";
 import VehicleFinder from "@/components/site/VehicleFinder";
 import SectionHead from "@/components/site/SectionHead";
 import PasosCompra from "@/components/site/PasosCompra";
-import HeroRotator from "@/components/site/HeroRotator";
 import StoreBars from "@/components/site/StoreBars";
 import WeekVideo from "@/components/site/WeekVideo";
 import Reveal from "@/components/site/Reveal";
@@ -45,7 +44,6 @@ export default async function Home() {
 
   const featured = todos.filter((p) => p.featured).slice(0, 8);
   const latest = [...todos].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).slice(0, 8);
-  const heroImages = [...new Set(todos.map((p) => p.images[0]).filter(Boolean))].slice(0, 6);
 
   // Filas por departamento, como las secciones de la tienda de MCV: cada una
   // con su encabezado y una tira de productos, de la categoría con más stock.
@@ -72,7 +70,7 @@ export default async function Home() {
 
       {/* ── Selección de la semana: la pieza marcada en el panel, con su vídeo a la derecha ── */}
       {semana && (
-        <section className="bg-[color:var(--color-navy-deep)] text-white" aria-labelledby="producto-semana">
+        <section className="my-6 bg-[color:var(--color-navy-deep)] text-white sm:my-8 lg:my-10" aria-labelledby="producto-semana">
           <div className="grid lg:grid-cols-2">
             <div className="flex flex-col justify-center px-4 py-8 sm:px-6 sm:py-10 lg:py-12 lg:pl-[max(1.5rem,calc(100%-37rem))] lg:pr-12">
               <span className="eyebrow eyebrow-light inline-flex items-center gap-2"><Icon name="star" size={14} /> {t("home.weekEyebrow")}</span>
@@ -106,11 +104,6 @@ export default async function Home() {
 
       {/* ── Hero ── */}
       <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
-        {heroImages.length > 1 && (
-          <div className="absolute inset-0 opacity-25" aria-hidden>
-            <HeroRotator images={heroImages} intervalMs={5500} />
-          </div>
-        )}
         <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[color:var(--color-navy-deep)] via-[color:var(--color-navy-deep)]/90 to-[color:var(--color-navy-deep)]/55" />
         <div className="absolute inset-0 blueprint opacity-70" aria-hidden />
         <div aria-hidden className="absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-[color:var(--color-action)]/25 blur-3xl" />

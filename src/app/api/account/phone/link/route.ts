@@ -4,7 +4,7 @@ import { handle } from "@/lib/auth";
 import { requireCustomer } from "@/lib/customer-auth";
 import { limit, limitKey } from "@/lib/ratelimit";
 import { normalizarTelefono } from "@/lib/phone";
-import { enviarOtpSms, OTP_MAX_POR_HORA } from "@/lib/otp";
+import { canalDeEntrega, enviarOtpCorreo, enviarOtpSms, OTP_MAX_POR_HORA } from "@/lib/otp";
 import { errorOtp, errorJson } from "@/lib/otp-http";
 import { idiomaDeCliente } from "@/lib/i18n";
 
@@ -24,18 +24,24 @@ export const POST = handle(async (req: Request) => {
     const otro = await prisma.customer.findUnique({ where: { phoneE164: telefono }, select: { id: true } });
     if (otro && otro.id !== me.id) return errorJson("AUTH_PHONE_TAKEN", 409);
 
-    await limitKey(telefono, "otp-sms-number", OTP_MAX_POR_HORA, 3600_000);
+    await limitKey(telefono, "otp-number", OTP_MAX_POR_HORA, 3600_000);
 
-    const envio = await enviarOtpSms({
-      telefono,
-      lang: await idiomaDeCliente(me.preferredLanguage),
-      purpose: "link",
-      customerId: me.id,
-      ip: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
-    });
-    if (!envio.ok) return errorJson("AUTH_SMS_SEND_FAILED", 502);
+    const canal = await canalDeEntrega();
+    if (!canal) return errorJson("AUTH_SIN_CANAL", 503);
+    const lang = await idiomaDeCliente(me.preferredLanguage);
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
 
-    return Response.json({ ok: true, retryAfter: 60, ...(envio.debugCode ? { debugCode: envio.debugCode } : {}) });
+    if (canal === "sms") {
+      const envio = await enviarOtpSms({ telefono, lang, purpose: "link", customerId: me.id, ip });
+      if (!envio.ok) return errorJson("AUTH_SMS_SEND_FAILED", 502);
+      return Response.json({ ok: true, retryAfter: 60, via: "sms", ...(envio.debugCode ? { debugCode: envio.debugCode } : {}) });
+    }
+
+    if (!me.email) return errorJson("AUTH_EMAIL_MISSING", 400);
+    const envio = await enviarOtpCorreo({ email: me.email, telefono, nombre: me.name, lang, purpose: "link", customerId: me.id, ip });
+    if (!envio.ok) return errorJson("AUTH_EMAIL_SEND_FAILED", 502);
+
+    return Response.json({ ok: true, retryAfter: 60, via: "email" });
   } catch (e) {
     const r = errorOtp(e);
     if (r) return r;

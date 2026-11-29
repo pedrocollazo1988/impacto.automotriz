@@ -36,18 +36,20 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
   const [espera, setEspera] = useState(0);
   // El teléfono solo se ofrece si hay un proveedor de SMS real: en modo prueba
   // el código no llega y el cliente se quedaría fuera sin saber por qué.
-  const [smsListo, setSmsListo] = useState<boolean | null>(null); // null = aún no se sabe
+  const [telefonoListo, setTelefonoListo] = useState<boolean | null>(null); // null = aún no se sabe
   const [smsProveedor, setSmsProveedor] = useState("");
+  const [viaCorreo, setViaCorreo] = useState(false); // sin SMS, el código llega al correo
+  const [destinoOtp, setDestinoOtp] = useState<{ tipo: "phone" | "email"; valor: string } | null>(null);
   useEffect(() => {
     let vivo = true;
     fetch("/api/account/phone/otp")
       .then((r) => r.json())
-      .then((j) => { if (vivo) { setSmsListo(j?.disponible === true); setSmsProveedor(typeof j?.proveedor === "string" ? j.proveedor : ""); } })
+      .then((j) => { if (vivo) { setTelefonoListo(j?.disponible === true); setSmsProveedor(typeof j?.proveedor === "string" ? j.proveedor : ""); setViaCorreo(j?.canal === "email"); } })
       .catch(() => {});
     return () => { vivo = false; };
   }, []);
   const whatsapp = smsProveedor === "whatsapp";
-  const puedeTelefono = smsListo === true;
+  const puedeTelefono = telefonoListo === true;
   useEffect(() => { if (!puedeTelefono && canal === "phone") setCanal("email"); }, [puedeTelefono, canal]);
 
   const set = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }));
@@ -71,12 +73,14 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
     email: canal === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim()) ? t("auth.email") : "",
     phone: canal === "phone" && f.phone.length > 0 && !/^\+[1-9]\d{5,15}$/.test(f.phone) ? t("err.AUTH_PHONE_INVALID") : "",
     password: canal === "email" && modo !== "forgot" && (f.password.length < 10 || !/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) ? t("auth.password") : "",
+    emailTel: canal === "phone" && modo === "register" && viaCorreo && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim()) ? t("auth.email") : "",
     passwordTel: canal === "phone" && conClave && (f.password.length < 10 || !/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) ? t("auth.password") : "",
     acepto: modo === "register" && !acepto ? t("auth.accept") : "",
   };
 
-  const irACodigo = (telefono: string, proposito: Proposito, esperaSrv = 60) => {
+  const irACodigo = (telefono: string, proposito: Proposito, esperaSrv = 60, destino?: { tipo: "phone" | "email"; valor: string }) => {
     setOtp({ telefono, proposito });
+    setDestinoOtp(destino ?? { tipo: "phone", valor: telefono });
     setCodigo("");
     setEspera(esperaSrv);
     setModo("codigo");
@@ -91,7 +95,7 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(
         modo === "register"
-          ? { name: f.name, phone: f.phone, ...(f.password ? { password: f.password } : {}), marketing, acepto, website, turnstileToken, captchaToken: captcha.token, captchaAnswer: captcha.answer }
+          ? { name: f.name, phone: f.phone, ...(f.email.trim() ? { email: f.email.trim() } : {}), ...(f.password ? { password: f.password } : {}), marketing, acepto, website, turnstileToken, captchaToken: captcha.token, captchaAnswer: captcha.answer }
           : { phone: f.phone, purpose: proposito === "reset" ? "reset" : "login", turnstileToken },
       ),
     });
@@ -100,7 +104,11 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
     setTurnstileToken("");
     setCaptchaKey((k) => k + 1);
     if (!r.ok) { setMsgOk(false); setMsg(mensaje(j.error)); return; }
-    irACodigo(f.phone, proposito, typeof j.retryAfter === "number" ? j.retryAfter : 60);
+    const porCorreo = j.via === "email";
+    irACodigo(f.phone, proposito, typeof j.retryAfter === "number" ? j.retryAfter : 60, {
+      tipo: porCorreo ? "email" : "phone",
+      valor: porCorreo ? (typeof j.enviadoA === "string" ? j.enviadoA : f.email.trim()) : f.phone,
+    });
     if (j.debugCode) { setMsgOk(true); setMsg(t("auth2.debugCode").replace("{code}", j.debugCode)); } // solo con SMS_MOCK_ECHO en desarrollo
   };
 
@@ -162,7 +170,7 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
     setIntento(true);
     if (canal === "email") return irConCorreo();
     if (modo === "register") {
-      if (errores.name || errores.phone || errores.acepto) { setMsgOk(false); return setMsg(t("auth.review")); }
+      if (errores.name || errores.phone || errores.emailTel || errores.acepto) { setMsgOk(false); return setMsg(t("auth.review")); }
       if (usaTurnstile && !turnstileToken) { setMsgOk(false); return setMsg(t("auth.captcha")); }
       if (!usaTurnstile && !captcha.ok) { setMsgOk(false); return setMsg(t("auth.captcha")); }
       return pedirOtp("register");
@@ -180,9 +188,9 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
 
   const titulos = { login: t("auth.login"), register: t("auth.register"), forgot: t("auth.forgot"), codigo: t("otp.title") } as const;
   const etiquetaBoton =
-    modo === "login" ? (canal === "phone" && !conClave ? t("auth.sendCode") : t("auth.enter"))
+    modo === "login" ? (canal === "phone" && !conClave ? (viaCorreo ? t("auth.sendCodeEmail") : t("auth.sendCodeSms")) : t("auth.enter"))
     : modo === "register" ? t("auth.create")
-    : t("auth.sendCode");
+    : canal === "phone" && viaCorreo ? t("auth.sendCodeEmail") : t("auth.sendCode");
 
   return (
     <div className="card p-6">
@@ -197,12 +205,6 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
       )}
 
       <h2 className="font-display text-xl font-bold text-navy">{titulos[modo]}</h2>
-
-      {(modo === "login" || modo === "register") && smsListo === false && (
-        <p className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">
-          <Icon name="info" size={14} /> {t("auth.phoneProximamente")}
-        </p>
-      )}
 
       {(modo === "login" || modo === "register") && puedeTelefono && (
         <div className="mt-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("auth.byPhone")}>
@@ -225,7 +227,11 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
 
       {modo === "codigo" && otp ? (
         <div className="mt-4 space-y-4">
-          <p className="text-sm text-slate-600">{t("otp.sentTo").replace("{phone}", otp.telefono)}</p>
+          <p className="text-sm text-slate-600">
+            {destinoOtp?.tipo === "email"
+              ? t("otp.sentToEmail").replace("{email}", destinoOtp.valor)
+              : t("otp.sentTo").replace("{phone}", otp.telefono)}
+          </p>
           <CodigoOtp
             value={codigo}
             onChange={setCodigo}
@@ -258,6 +264,13 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
             </label>
           )}
 
+          {canal === "phone" && modo === "register" && viaCorreo && (
+            <label className="block">
+              <input className={`input ${intento && errores.emailTel ? "border-red-400 ring-2 ring-red-100" : ""}`} type="email" placeholder={t("auth.email")} autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} aria-invalid={intento && !!errores.emailTel} />
+              {intento && errores.emailTel && <span className="mt-1 block text-xs text-red-600">{errores.emailTel}</span>}
+            </label>
+          )}
+
           {canal === "email" ? (
             <label className="block">
               <input className={`input ${intento && errores.email ? "border-red-400 ring-2 ring-red-100" : ""}`} type="email" placeholder={t("auth.email")} autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} aria-invalid={intento && !!errores.email} />
@@ -265,7 +278,13 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
           ) : (
             <>
               <PhoneField value={f.phone} onChange={(v) => set("phone", v)} error={intento && errores.phone ? errores.phone : ""} autoFocus />
-              {modo !== "forgot" && <p className="text-xs text-slate-500">{whatsapp ? t("auth.byWhatsappHint") : t("auth.byPhoneHint")}</p>}
+              {modo !== "forgot" && (
+                <p className="text-xs text-slate-500">
+                  {viaCorreo
+                    ? modo === "register" ? t("auth.phoneEmailRegisterHint") : t("auth.phoneEmailHint")
+                    : whatsapp ? t("auth.byWhatsappHint") : t("auth.byPhoneHint")}
+                </p>
+              )}
             </>
           )}
 

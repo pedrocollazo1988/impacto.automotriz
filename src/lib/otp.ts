@@ -1,7 +1,10 @@
 import crypto from "node:crypto";
 import { prisma } from "./prisma";
 import type { Idioma } from "./i18n-dict";
-import { proveedorSms } from "./sms";
+import { estadoSms, proveedorSms } from "./sms";
+import { loadMailConfig, sendTransactional } from "./mailer";
+import { codigoEmail } from "./email-templates";
+import { emailT } from "./email-i18n";
 
 export type CanalOtp = "sms" | "email";
 export type PropositoOtp = "register" | "login" | "reset" | "verify" | "link";
@@ -134,4 +137,42 @@ export async function segundosParaReenvio(identifier: string, purpose: Proposito
   if (!ultimo) return 0;
   const pasados = Date.now() - ultimo.createdAt.getTime();
   return pasados >= OTP_REENVIO_MS ? 0 : Math.ceil((OTP_REENVIO_MS - pasados) / 1000);
+}
+
+/** `ana@correo.com` → `an***@correo.com`, para decir dónde fue el código sin enseñarlo entero. */
+export const enmascararCorreo = (email: string) => {
+  const [usuario, dominio] = email.split("@");
+  if (!dominio) return "***";
+  const visibles = usuario.slice(0, 2);
+  return `${visibles}${"*".repeat(Math.max(3, usuario.length - 2))}@${dominio}`;
+};
+
+/** ¿Hay forma de entregar el código? Primero SMS real; si no, correo (SMTP del panel o variables). */
+export async function canalDeEntrega(): Promise<"sms" | "email" | null> {
+  if (estadoSms().listo) return "sms";
+  return (await loadMailConfig()) ? "email" : null;
+}
+
+/**
+ * Crea el código y lo manda al correo de la cuenta. Se usa cuando no hay
+ * proveedor de SMS: el número identifica la cuenta, el correo recibe el código.
+ */
+export async function enviarOtpCorreo(opciones: {
+  email: string;
+  telefono: string;
+  nombre?: string | null;
+  lang: Idioma;
+  purpose: PropositoOtp;
+  customerId?: string | null;
+  ip?: string | null;
+}): Promise<{ ok: boolean; debugCode?: string; error?: string }> {
+  const { codigo } = await crearOtp({ identifier: opciones.telefono, channel: "email", purpose: opciones.purpose, customerId: opciones.customerId, ip: opciones.ip });
+  const nombre = opciones.nombre?.trim() || opciones.email.split("@")[0];
+  const envio = await sendTransactional(
+    opciones.email,
+    emailT(opciones.lang, "codigo.subject"),
+    codigoEmail({ name: nombre, pin: codigo, lang: opciones.lang }),
+  );
+  if (!envio.ok) console.warn(`[otp] no se pudo enviar el código a ${enmascararCorreo(opciones.email)}: ${envio.error}`);
+  return { ok: envio.ok, error: envio.ok ? undefined : envio.error };
 }

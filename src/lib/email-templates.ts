@@ -161,6 +161,26 @@ export function verificationEmail({ name, pin, lang = "es" }: { name: string; pi
   });
 }
 
+/** Código de acceso de un solo uso (entrada con el teléfono y el correo). */
+export function codigoEmail({ name, pin, lang = "es" }: { name: string; pin: string; lang?: Idioma }): string {
+  return brandEmail({
+    lang,
+    title: emailT(lang, "codigo.title"),
+    preheader: emailT(lang, "codigo.preheader", { pin }),
+    intro: emailT(lang, "codigo.intro", { name }),
+    bodyHtml: `
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;">
+                <tr>
+                  <td align="center" bgcolor="#f1f7fb" style="background:#f1f7fb;border:1px solid #cfe3ef;border-radius:10px;padding:20px 12px;">
+                    <div style="font-family:${BRAND.mono};font-size:38px;line-height:1.2;letter-spacing:12px;font-weight:700;color:${BRAND.azul};">${escHtml(pin)}</div>
+                    <div style="margin-top:8px;font-family:${BRAND.fuente};font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${BRAND.turquesa};">${escHtml(emailT(lang, "codigo.expires"))}</div>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0;color:${BRAND.textoSuave};">${escHtml(emailT(lang, "codigo.note"))}</p>`,
+  });
+}
+
 /** Enlace de verificación heredado (correos ya enviados con token). */
 export function verificationLinkEmail({ name, url, lang = "es" }: { name: string; url: string; lang?: Idioma }): string {
   return brandEmail({
