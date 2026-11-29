@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { getBrandsCached, getCategoriesCached } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
@@ -6,14 +7,13 @@ import Icon from "@/components/brand/Icon";
 import VehicleFinder from "@/components/site/VehicleFinder";
 import SectionHead from "@/components/site/SectionHead";
 import PasosCompra from "@/components/site/PasosCompra";
-import PromoSlider, { type Slide } from "@/components/site/PromoSlider";
 import HeroRotator from "@/components/site/HeroRotator";
 import StoreBars from "@/components/site/StoreBars";
 import Reveal from "@/components/site/Reveal";
 import { skusConGiro } from "@/lib/photo360";
 import { leerSeccion } from "@/lib/contenido-server";
 import { getT } from "@/lib/i18n";
-import { descripcionCategoria, nombreCategoria, nombreMarca, nombreProducto } from "@/lib/datos-i18n";
+import { descripcionCategoria, descripcionProducto, nombreCategoria, nombreMarca, nombreProducto } from "@/lib/datos-i18n";
 export const dynamic = "force-dynamic";
 
 const CAT_ICON: Record<string, string> = { frenos: "gauge", "sistema-electrico": "bolt", electrico: "bolt", suspension: "layers", "triciclos-electricos": "battery", motor: "wrench", accesorios: "box" };
@@ -21,12 +21,11 @@ const CAT_ICON: Record<string, string> = { frenos: "gauge", "sistema-electrico":
 export default async function Home() {
   const { t, lang } = await getT();
   const hayGiro = skusConGiro().length > 0;
-  const [valor, confianza, accesos, hero, slider, catHead, destHead, ofertasHead, novHead, marcasHead, pasos, cierre] = await Promise.all([
+  const [valor, confianza, accesos, hero, catHead, destHead, ofertasHead, novHead, marcasHead, pasos, cierre] = await Promise.all([
     leerSeccion("portada-valor"),
     leerSeccion("portada-confianza"),
     leerSeccion("portada-accesos"),
     leerSeccion("portada-hero"),
-    leerSeccion("portada-slider"),
     leerSeccion("portada-categorias"),
     leerSeccion("portada-destacados"),
     leerSeccion("portada-ofertas"),
@@ -60,35 +59,14 @@ export default async function Home() {
   const heroCifras = hero.items.filter((i) => !i.href);
   const heroEyebrow = hero.eyebrow.replace("{total}", String(total));
 
-  // El carrusel usa lo que el panel haya guardado. Si está vacío, se arma solo
-  // con ofertas y destacados, sin repetir productos.
-  const vistos = new Set<number>();
-  const autoSlides: Slide[] = [...offers, ...featured, ...latest]
-    .filter((p) => {
-      if (!p.images[0] || vistos.has(p.id)) return false;
-      vistos.add(p.id);
-      return true;
-    })
-    .slice(0, 6)
-    .map((p) => {
-      const precio = Number(p.priceUsd);
-      const antes = p.compareAtUsd && Number(p.compareAtUsd) > precio ? `${t("home2.before").replace("{n}", Number(p.compareAtUsd).toFixed(2))}` : "";
-      return {
-        imagen: p.images[0],
-        titulo: nombreProducto(p, lang),
-        texto: `${antes}${precio.toFixed(2)} USD${p.brand ? ` · ${nombreMarca(p.brand, lang)}` : ""}`,
-        href: `/producto/${p.slug}`,
-        icono: p.compareAtUsd ? "tag" : "star",
-      };
-    });
-  const slidesPersonalizados: Slide[] = slider.items
-    .filter((i) => i.imagen && i.titulo)
-    .map((i) => ({ imagen: i.imagen!, titulo: i.titulo!, texto: i.texto, href: /^(\/(?!\/)|https?:\/\/)/i.test(i.href ?? "") ? i.href! : "/ofertas", icono: i.icono }));
-  const slides: Slide[] = slider.visible ? (slidesPersonalizados.length ? slidesPersonalizados : autoSlides) : [];
+  // El producto de la semana lo marca el panel; si nadie lo marcó, se enseña el
+  // último que tenga vídeo, que es el que puede lucirlo a la derecha.
+  const semana = todos.find((p) => p.weekProduct && p.images[0])
+    ?? [...todos].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).find((p) => p.videos.length > 0 && p.images[0]);
+  const videoSemana = semana?.videos?.[0];
 
   return (
     <div>
-      <PromoSlider items={slides} />
       <StoreBars />
 
       {/* ── Hero ── */}
@@ -152,6 +130,41 @@ export default async function Home() {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* ── Producto de la semana: la pieza marcada en el panel, con su vídeo a la derecha ── */}
+      {semana && (
+        <section className="container-x mt-12" aria-labelledby="producto-semana">
+          <div className="card overflow-hidden">
+            <div className="grid lg:grid-cols-2">
+              <div className="p-6 sm:p-8">
+                <span className="eyebrow inline-flex items-center gap-2"><Icon name="star" size={14} /> {t("home.weekEyebrow")}</span>
+                <h2 id="producto-semana" className="mt-2 font-display text-2xl font-extrabold text-navy sm:text-3xl">{nombreProducto(semana, lang)}</h2>
+                {semana.brand && <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-slate-500">{nombreMarca(semana.brand, lang)}</p>}
+                <p className="mt-4 flex flex-wrap items-baseline gap-2">
+                  <span className="font-display text-3xl font-extrabold text-navy">{Number(semana.priceUsd).toFixed(2)} <span className="text-base font-bold text-slate-500">USD</span></span>
+                  {semana.compareAtUsd && Number(semana.compareAtUsd) > Number(semana.priceUsd) && (
+                    <s className="text-sm text-slate-400">{Number(semana.compareAtUsd).toFixed(2)} USD</s>
+                  )}
+                </p>
+                <p className="mt-3 line-clamp-5 text-sm leading-relaxed text-slate-500">{descripcionProducto(semana, lang)}</p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link href={`/producto/${semana.slug}`} className="btn btn-primary">{t("home.weekCta")} <Icon name="arrowRight" size={16} /></Link>
+                  <Link href="/catalogo" className="btn btn-ghost">{t("home.seeCatalog")}</Link>
+                </div>
+              </div>
+              <div className="relative min-h-[240px] bg-black sm:min-h-[320px] lg:min-h-[420px]">
+                {videoSemana ? (
+                  <video className="h-full w-full object-cover" src={videoSemana} poster={semana.images[0]} controls playsInline preload="none"
+                    aria-label={t("home.weekVideo").replace("{name}", nombreProducto(semana, lang))} />
+                ) : (
+                  <Image src={semana.images[0]} alt={nombreProducto(semana, lang)} fill sizes="(max-width:1024px) 100vw, 45vw"
+                    className="object-cover" unoptimized={semana.images[0].endsWith(".svg")} />
+                )}
+              </div>
+            </div>
           </div>
         </section>
       )}

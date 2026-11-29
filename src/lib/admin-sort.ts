@@ -9,6 +9,7 @@ export type FilaProducto = {
   priceUsd: number;
   stock: number;
   lowStockAt: number;
+  weekProduct?: boolean;
 };
 
 export type ClaveOrden = "sku" | "name" | "category" | "priceUsd" | "stock";

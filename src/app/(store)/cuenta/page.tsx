@@ -2,8 +2,6 @@ import { prisma } from "@/lib/prisma";
 import { getCustomer } from "@/lib/customer-auth";
 import { telefonoLegible } from "@/lib/phone";
 import AuthForm from "@/components/AuthForm";
-import TelegramLogin from "@/components/TelegramLogin";
-import { estadoTelegram } from "@/lib/telegram";
 import GarageManager from "@/components/GarageManager";
 import DireccionesCuenta from "@/components/cuenta/DireccionesCuenta";
 import PedidosCuenta from "@/components/cuenta/PedidosCuenta";
@@ -22,15 +20,17 @@ export async function generateMetadata() {
 }
 
 
-export default async function Cuenta({ searchParams }: { searchParams: Promise<{ verificado?: string; error?: string }> }) {
+export default async function Cuenta({ searchParams }: { searchParams: Promise<{ verificado?: string; error?: string; next?: string }> }) {
   const sp = await searchParams;
+  // Tras entrar se vuelve a donde el cliente iba (el checkout, normalmente).
+  const next = sp.next && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : undefined;
   const { t } = await getT();
   const me = await getCustomer();
   if (!me) return (
     <div className="container-x py-12">
       {sp.error && (
         <p className="mx-auto mb-4 max-w-md rounded-xl bg-red-50 p-3 text-sm text-red-700">
-          {sp.error === "telegram" ? t("cuenta.errorTelegram") : t("cuenta.errorGoogle")}
+          {t("cuenta.errorGoogle")}
         </p>
       )}
       <div className="grid items-start gap-8 lg:grid-cols-2">
@@ -44,7 +44,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
             ))}
           </ul>
         </div>
-        <AuthForm google={!!process.env.GOOGLE_CLIENT_ID} telegram={estadoTelegram().configurado ? estadoTelegram().usuario : ""} />
+        <AuthForm google={!!process.env.GOOGLE_CLIENT_ID} next={next} />
       </div>
     </div>
   );
@@ -64,8 +64,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
             <Avatar url={me.avatarUrl} name={me.name} />
             <div>
               <h1 className="font-display text-2xl font-extrabold text-navy">{t("cuenta.hola")}, {me.name.split(" ")[0]}</h1>
-              <p className="text-sm text-slate-500">{me.email ?? (me.phoneE164 ? telefonoLegible(me.phoneE164) : t("cuenta.cuentaTelegram"))}</p>
-              {me.telegramId && <p className="text-xs font-semibold text-[color:var(--color-ok)]">{t("cuenta.telegramVinculado")}</p>}
+              <p className="text-sm text-slate-500">{me.email ?? (me.phoneE164 ? telefonoLegible(me.phoneE164) : "")}</p>
             </div>
           </div>
           <LogoutButton />

@@ -4,22 +4,11 @@
 export const MAX_FOTOS = 5;
 export const MAX_VIDEOS = 3;
 
-export type Medio = { url: string; tipo: "foto" | "video" };
-
 const VIDEO = /\.(mp4|webm)(\?|#|$)/i;
 
 // El tipo se deduce de la URL, no de un campo aparte: las URLs vienen del panel y
 // de la importación del catálogo, y así nunca se contradicen.
 export const esVideo = (url: string) => VIDEO.test(url);
-
-// Une fotos y vídeos en el orden en que se enseñan. Los vídeos van después de las
-// fotos porque la primera foto es la imagen del catálogo y del resultado de Google.
-export function mediosDeFicha(images: string[] = [], videos: string[] = []): Medio[] {
-  return [
-    ...images.filter(Boolean).map((url) => ({ url, tipo: "foto" as const })),
-    ...videos.filter(Boolean).map((url) => ({ url, tipo: "video" as const })),
-  ];
-}
 
 // Cuántos huecos quedan. El panel lo usa para desactivar el botón de subir en vez
 // de aceptar archivos que luego se descartarían sin avisar.

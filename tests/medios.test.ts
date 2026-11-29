@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_FOTOGRAMAS_360, MAX_FOTOS, MAX_VIDEOS, esVideo, hayGiro360, huecosFotos, huecosVideos, mediosDeFicha, portadaDe, recortarMedios } from "@/lib/medios";
+import { MAX_FOTOGRAMAS_360, MAX_FOTOS, MAX_VIDEOS, esVideo, hayGiro360, huecosFotos, huecosVideos, portadaDe, recortarMedios } from "@/lib/medios";
 
 describe("esVideo", () => {
   it("reconoce mp4 y webm, también con parámetros", () => {
@@ -8,22 +8,6 @@ describe("esVideo", () => {
 
   it("no confunde fotos ni modelos con vídeo", () => {
     for (const u of ["/a.jpg", "/a.webp", "/a.glb", "/a.gltf", "/a.png", ""]) expect(esVideo(u)).toBe(false);
-  });
-});
-
-describe("mediosDeFicha", () => {
-  it("pone las fotos antes que los vídeos", () => {
-    const m = mediosDeFicha(["/a.jpg", "/b.jpg"], ["/v.mp4"]);
-    expect(m.map((x) => x.tipo)).toEqual(["foto", "foto", "video"]);
-    expect(m[2].url).toBe("/v.mp4");
-  });
-
-  it("descarta huecos vacíos", () => {
-    expect(mediosDeFicha(["/a.jpg", ""], ["", "/v.mp4"])).toHaveLength(2);
-  });
-
-  it("sin nada devuelve lista vacía, para que la galería ponga el marcador", () => {
-    expect(mediosDeFicha()).toEqual([]);
   });
 });
 

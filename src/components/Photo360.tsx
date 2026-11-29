@@ -18,6 +18,10 @@ export default function Photo360({ src, frames, video, alt }: { src?: string; fr
     Object.entries(vars).reduce((s, [k, v]) => s.replace(`{${k}}`, String(v)), t(key));
   const total = frames.length;
   const [indice, setIndice] = useState(0);
+  // Solo se montan los primeros fotogramas y los cercanos al actual; el resto
+  // entra en segundo plano. Montar la secuencia entera descargaba decenas de
+  // MB antes de que el cliente pudiera tocar nada.
+  const [preparados, setPreparados] = useState(3);
   const [arrastrando, setArrastrando] = useState(false);
   const [auto, setAuto] = useState(true);
   const arrastre = useRef<EstadoArrastre | null>(null);
@@ -49,6 +53,12 @@ export default function Photo360({ src, frames, video, alt }: { src?: string; fr
     const fotogramas = Math.max(12, v.duration * 12);
     v.currentTime = (v.currentTime + (pasos / fotogramas) * v.duration + v.duration) % v.duration;
   };
+
+  useEffect(() => {
+    if (preparados >= total) return;
+    const id = window.setTimeout(() => setPreparados((n) => Math.min(total, n + 3)), 350);
+    return () => window.clearTimeout(id);
+  }, [preparados, total]);
 
   useEffect(() => {
     if (!auto || arrastrando || total < 2) return;
@@ -109,11 +119,16 @@ export default function Photo360({ src, frames, video, alt }: { src?: string; fr
       onPointerCancel={soltar}
       onPointerLeave={soltar}
     >
-      {frames.map((f, k) => (
-        <Image key={f} src={f} alt={k === 0 ? alt : ""} fill sizes="(max-width:768px) 100vw, 45vw"
-          className="object-cover" priority={k === 0} draggable={false}
-          style={{ opacity: k === indice ? 1 : 0 }} aria-hidden={k !== indice} />
-      ))}
+      {frames.map((f, k) => {
+        const visible = k === indice;
+        const montado = k < preparados || visible || k === (indice + 1) % total;
+        if (!montado) return null;
+        return (
+          <Image key={f} src={f} alt={k === 0 ? alt : ""} fill sizes="(max-width:768px) 100vw, 45vw"
+            className="object-cover" priority={k === 0} draggable={false}
+            style={{ opacity: visible ? 1 : 0 }} aria-hidden={!visible} />
+        );
+      })}
       <span className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-navy/85 px-3 py-1.5 text-xs font-medium text-white shadow">
         <Icon name="cube" size={12} /> {t("v360.drag")}
       </span>

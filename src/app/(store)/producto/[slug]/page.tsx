@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getProductPageCached, getProductReviewsCached, getRelatedProductsCached } from "@/lib/product-page";
 import AddToCart from "@/components/AddToCart";
 import ProductViewer from "@/components/ProductViewer";
+import ProductViews from "@/components/ProductViews";
 import ProductCard from "@/components/ProductCard";
 import WishlistButton from "@/components/WishlistButton";
 import CompareToggle from "@/components/CompareToggle";
@@ -34,7 +35,6 @@ export default async function Producto({ params }: Props) {
   const txt = (key: string, vars: Record<string, string | number>) =>
     Object.entries(vars).reduce((s, [k, v]) => s.replace(`{${k}}`, String(v)), t(key));
 
-  prisma.product.update({ where: { id: p.id }, data: { views: { increment: 1 } } }).catch(() => {});
   // Reseñas y relacionados se cachean aparte; la sesión solo decide si el
   // cliente puede valorar o si ya tiene la pieza en deseos.
   const [reviews, inWish, bought, related] = await Promise.all([
@@ -65,6 +65,7 @@ export default async function Producto({ params }: Props) {
 
   return (
     <div className="container-x py-8">
+      <ProductViews id={p.id} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
 
       <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
@@ -78,7 +79,6 @@ export default async function Producto({ params }: Props) {
         <div className="space-y-4">
           <ProductViewer
             images={p.images}
-            videos={p.videos}
             name={nombre}
             model3dUrl={p.model3dUrl}
             model3dVideo={p.model3dVideo}

@@ -38,7 +38,6 @@ const TRADUCIDOS = [
   "src/components/AuthForm.tsx",
   "src/components/VerifyBanner.tsx",
   "src/components/PasswordField.tsx",
-  "src/components/TelegramLogin.tsx",
   "src/components/ProductCard.tsx",
   "src/components/ProductGallery.tsx",
   "src/components/Photo360.tsx",

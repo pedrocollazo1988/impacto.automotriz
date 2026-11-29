@@ -19,6 +19,7 @@ export default async function Productos() {
     priceUsd: Number(p.priceUsd),
     stock: p.stock,
     lowStockAt: p.lowStockAt,
+    weekProduct: p.weekProduct,
   }));
   return (
     <>
