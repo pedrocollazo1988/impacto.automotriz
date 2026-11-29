@@ -103,7 +103,7 @@ export default function WeekVideo({
     <>
       <video
         ref={videoRef}
-        className="h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-cover"
         src={src}
         poster={poster}
         autoPlay={mounted && !reduceMotion}

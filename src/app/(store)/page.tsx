@@ -72,9 +72,9 @@ export default async function Home() {
 
       {/* ── Selección de la semana: la pieza marcada en el panel, con su vídeo a la derecha ── */}
       {semana && (
-        <section className="container-x mt-6" aria-labelledby="producto-semana">
-          <div className="grid overflow-hidden rounded-[var(--radius-xl2)] bg-[color:var(--color-navy-deep)] text-white shadow-[var(--shadow-card)] lg:grid-cols-2">
-            <div className="flex flex-col justify-center px-6 py-8 sm:px-10 sm:py-12">
+        <section className="bg-[color:var(--color-navy-deep)] text-white" aria-labelledby="producto-semana">
+          <div className="grid lg:grid-cols-2">
+            <div className="flex flex-col justify-center px-4 py-8 sm:px-6 sm:py-10 lg:py-12 lg:pl-[max(1.5rem,calc(100%-37rem))] lg:pr-12">
               <span className="eyebrow eyebrow-light inline-flex items-center gap-2"><Icon name="star" size={14} /> {t("home.weekEyebrow")}</span>
               <h2 id="producto-semana" className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">{nombreProducto(semana, lang)}</h2>
               <p className="mt-3 flex flex-wrap items-baseline gap-x-2 text-sm sm:text-base">
