@@ -333,7 +333,7 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
           )}
 
           {google && modo !== "forgot" && (
-            <a href="/api/account/google/start" className="btn btn-ghost w-full"><Icon name="user" size={16} /> {t("auth.google")}</a>
+            <a href={next ? `/api/account/google/start?next=${encodeURIComponent(next)}` : "/api/account/google/start"} className="btn btn-ghost w-full"><Icon name="user" size={16} /> {t("auth.google")}</a>
           )}
 
           {msg && <p role="status" className={`rounded-lg p-3 text-sm ${msgOk ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>{msg}</p>}
