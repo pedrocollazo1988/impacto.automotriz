@@ -79,6 +79,7 @@ export default async function Producto({ params }: Props) {
         <div className="space-y-4">
           <ProductViewer
             images={p.images}
+            videos={p.videos}
             name={nombre}
             model3dUrl={p.model3dUrl}
             model3dVideo={p.model3dVideo}
