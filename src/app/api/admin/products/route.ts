@@ -22,7 +22,7 @@ const ProductBody = z.object({
   spin360Frames: z.array(z.string().max(500)).max(MAX_FOTOGRAMAS_360).default([]),
   spin360Video: z.string().max(500).nullish(),
   viewerMode: z.enum(VISTAS).optional(),
-  specs: z.record(z.string()).nullish(), featured: z.boolean().default(false), active: z.boolean().default(true),
+  specs: z.record(z.string()).nullish(), featured: z.boolean().default(false), weekProduct: z.boolean().default(false), active: z.boolean().default(true),
   variants: z.array(z.object({ sku: z.string().min(2).max(40), name: z.string().min(1).max(80), priceUsd: z.number().min(0).nullish(), stock: z.number().int().min(0), active: z.boolean().default(true) })).max(50).optional(),
   categoryName: z.string().min(2).max(60), brandName: z.string().max(60).nullish(),
   fits: z.array(z.object({ make: z.string().min(1), model: z.string().min(1), yearFrom: z.number().int(), yearTo: z.number().int() })).default([]),

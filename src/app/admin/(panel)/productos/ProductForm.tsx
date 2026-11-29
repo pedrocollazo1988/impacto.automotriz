@@ -11,9 +11,9 @@ import { usePreferences } from "@/components/site/Preferences";
 export type PInit = { id?: number; sku: string; name: string; description: string; nameEn: string | null; descriptionEn: string | null; priceUsd: number; compareAtUsd: number | null; stock: number; lowStockAt: number;
   images: string[]; videos?: string[]; model3dUrl?: string | null; model3dVideo?: string | null; spin360Frames?: string[]; spin360Video?: string | null;
   viewerMode?: string;
-  variants: { sku: string; name: string; priceUsd: number | null; stock: number }[]; specs: Record<string, string> | null; specsEn: Record<string, string> | null; featured: boolean; active: boolean; categoryName: string; brandName: string; fits: { make: string; model: string; yearFrom: number; yearTo: number }[] };
+  variants: { sku: string; name: string; priceUsd: number | null; stock: number }[]; specs: Record<string, string> | null; specsEn: Record<string, string> | null; featured: boolean; weekProduct?: boolean; active: boolean; categoryName: string; brandName: string; fits: { make: string; model: string; yearFrom: number; yearTo: number }[] };
 
-const EMPTY: PInit = { sku: "", name: "", description: "", nameEn: null, descriptionEn: null, priceUsd: 0, compareAtUsd: null, stock: 0, lowStockAt: 3, images: [], videos: [], model3dUrl: null, model3dVideo: null, spin360Frames: [], spin360Video: null, viewerMode: "photos", variants: [], specs: null, specsEn: null, featured: false, active: true, categoryName: "", brandName: "", fits: [] };
+const EMPTY: PInit = { sku: "", name: "", description: "", nameEn: null, descriptionEn: null, priceUsd: 0, compareAtUsd: null, stock: 0, lowStockAt: 3, images: [], videos: [], model3dUrl: null, model3dVideo: null, spin360Frames: [], spin360Video: null, viewerMode: "photos", variants: [], specs: null, specsEn: null, featured: false, weekProduct: false, active: true, categoryName: "", brandName: "", fits: [] };
 
 const parseSpecs = (texto: string) => Object.fromEntries(
   texto.split("\n").map((l) => l.split(/:(.*)/s).map((s) => s.trim())).filter(([k, v]) => k && v),
@@ -346,6 +346,10 @@ export default function ProductForm({ initial = EMPTY, categories, brands, blob 
       <L t={t("adm.prod.fitsLabel")}><textarea rows={4} className={`${i} font-mono`} value={fits} onChange={(e) => setFits(e.target.value)} /></L>
       <div className="md:col-span-2"><L t={t("adm.prod.variantsLabel")}><textarea rows={4} className={`${i} font-mono`} value={variants} onChange={(e) => setVariants(e.target.value)} placeholder={t("adm.prod.variantsPlaceholder")} /></L></div>
       <label className="flex gap-2 text-sm"><input type="checkbox" checked={f.featured} onChange={(e) => set("featured", e.target.checked)} />{t("adm.prod.featured")}</label>
+      <label className="flex flex-col gap-1 text-sm">
+        <span className="flex gap-2"><input type="checkbox" checked={!!f.weekProduct} onChange={(e) => set("weekProduct", e.target.checked)} />{t("adm.prod.week")}</span>
+        <span className="pl-6 text-xs text-slate-500">{t("adm.prod.weekHint")}</span>
+      </label>
       <label className="flex gap-2 text-sm"><input type="checkbox" checked={f.active} onChange={(e) => set("active", e.target.checked)} />{t("adm.prod.visible")}</label>
       <div className="md:col-span-2 space-y-2">
         {up && <p className="text-sm text-emerald-700">{up}</p>}

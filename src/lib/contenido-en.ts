@@ -334,7 +334,6 @@ export function enContenido(texto: string, lang: string): string {
 const PANEL_EN: Record<string, string> = {
   "Antetítulo": "Eyebrow",
   "Apartado": "Section",
-  "Banner de fotos que rota bajo la cabecera. Si lo dejas vacío, se usan las ofertas y los productos destacados.": "Photo banner that rotates under the header. If you leave it empty, the offers and featured products are used.",
   "Blog · boletín": "Blog · newsletter",
   "Blog · encabezado": "Blog · header",
   "Blog · encabezado de guías": "Blog · guides header",

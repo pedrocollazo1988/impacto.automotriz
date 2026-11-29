@@ -284,21 +284,6 @@ export const SECCIONES: Seccion[] = [
     },
   },
   {
-    key: "portada-slider",
-    label: "Portada · carrusel de ofertas",
-    descripcion: "Banner de fotos que rota bajo la cabecera. Si lo dejas vacío, se usan las ofertas y los productos destacados.",
-    campos: [],
-    camposItem: [
-      { key: "imagen", label: "Imagen (URL o /media/...)", tipo: "imagen", ancho: true },
-      { key: "titulo", label: "Título", ancho: true },
-      { key: "texto", label: "Texto / precio", ancho: true },
-      { key: "href", label: "Enlace", tipo: "url", ancho: true },
-      { key: "icono", label: "Icono", tipo: "icono" },
-    ],
-    maxItems: 8,
-    defecto: { items: [] },
-  },
-  {
     key: "portada-categorias",
     label: "Portada · categorías",
     descripcion: "Encabezado de la sección de categorías.",

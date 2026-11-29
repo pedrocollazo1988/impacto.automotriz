@@ -9,7 +9,6 @@ describe("catálogo de secciones", () => {
 
   it("cada sección trae texto de fábrica suficiente para pintarse sola", () => {
     for (const s of SECCIONES) {
-      if (s.key === "portada-slider") continue; // se arma con productos si está vacío
       const tieneTexto = !!(s.defecto.title || s.defecto.subtitle);
       const tieneItems = (s.defecto.items?.length ?? 0) > 0;
       expect(tieneTexto || tieneItems, `${s.key} no tiene nada con lo que pintarse`).toBe(true);

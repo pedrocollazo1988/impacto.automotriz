@@ -91,7 +91,7 @@ export type ProductInput = {
   sku: string; name: string; slug?: string; description?: string; priceUsd: number; compareAtUsd?: number | null; stock: number; lowStockAt?: number;
   images?: string[]; videos?: string[]; model3dUrl?: string | null; model3dVideo?: string | null;
   spin360Frames?: string[]; spin360Video?: string | null;
-  viewerMode?: string; specs?: Record<string, string> | null; featured?: boolean; active?: boolean;
+  viewerMode?: string; specs?: Record<string, string> | null; featured?: boolean; weekProduct?: boolean; active?: boolean;
   variants?: { sku: string; name: string; priceUsd?: number | null; stock: number; active?: boolean }[];
   categoryName: string; brandName?: string | null; fits?: { make: string; model: string; yearFrom: number; yearTo: number }[];
 };
@@ -122,9 +122,13 @@ export async function saveProduct(i: ProductInput, id?: number, ctx: ProductMove
     ...(i.spin360Frames !== undefined ? { spin360Frames: recortarMedios(i.spin360Frames, MAX_FOTOGRAMAS_360) } : {}),
     ...(i.spin360Video !== undefined ? { spin360Video: i.spin360Video } : {}),
     ...(esVista(i.viewerMode) ? { viewerMode: i.viewerMode } : {}),
-    specs: i.specs ?? undefined, featured: i.featured ?? false,
+    specs: i.specs ?? undefined, featured: i.featured ?? false, weekProduct: i.weekProduct ?? false,
     active: i.active ?? true, categoryId: category.id, brandId: brand?.id ?? null,
   };
+  // Solo puede haber un «producto de la semana»: marcar uno desmarca el resto.
+  if (data.weekProduct) {
+    await prisma.product.updateMany({ where: { weekProduct: true, ...(id ? { id: { not: id } } : {}) }, data: { weekProduct: false } });
+  }
   const seleccion = { id: true, stock: true, sku: true, name: true, slug: true, priceUsd: true, active: true, categoryId: true, brandId: true } as const;
   const existing = id
     ? await prisma.product.findUnique({ where: { id }, select: seleccion })

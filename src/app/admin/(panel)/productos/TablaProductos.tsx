@@ -140,7 +140,10 @@ export default function TablaProductos({ filas, puedeEliminar }: Props) {
               {visibles.map((p) => (
                 <tr key={p.id}>
                   <td className="font-mono text-xs">{p.sku}</td>
-                  <td className="font-medium">{p.name}</td>
+                  <td className="font-medium">
+                    {p.name}
+                    {p.weekProduct && <span className="badge badge-warn ml-2">{t("adm.prod.week")}</span>}
+                  </td>
                   <td className="text-slate-500">{p.category}</td>
                   <td className="text-right">{p.priceUsd.toFixed(2)}</td>
                   <td className="text-right">

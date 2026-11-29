@@ -23,7 +23,7 @@ export default async function Editar({ params }: { params: Promise<{ id: string 
           variants: p.variants.map((v) => ({ sku: v.sku, name: v.name, priceUsd: v.priceUsd != null ? Number(v.priceUsd) : null, stock: v.stock })),
           images: p.images, videos: p.videos, model3dUrl: p.model3dUrl, model3dVideo: p.model3dVideo,
           spin360Frames: p.spin360Frames, spin360Video: p.spin360Video,
-          viewerMode: p.viewerMode, specs: (p.specs ?? null) as Record<string, string> | null, specsEn: (p.specsEn ?? null) as Record<string, string> | null, featured: p.featured, active: p.active, categoryName: p.category.name, brandName: p.brand?.name ?? "",
+          viewerMode: p.viewerMode, specs: (p.specs ?? null) as Record<string, string> | null, specsEn: (p.specsEn ?? null) as Record<string, string> | null, featured: p.featured, weekProduct: p.weekProduct, active: p.active, categoryName: p.category.name, brandName: p.brand?.name ?? "",
           fits: p.fits.map(({ make, model, yearFrom, yearTo }) => ({ make, model, yearFrom, yearTo })) }} />
         <div className="mt-6">
           <HistorialProducto movimientos={movimientos} stock={p.stock} creadoEn={p.createdAt} />

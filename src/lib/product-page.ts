@@ -22,7 +22,9 @@ export const getProductPageCached = unstable_cache(
     },
   }),
   ["producto-ficha"],
-  { revalidate: 30, tags: [TAG_PRODUCTO] },
+  // 10 minutos: el panel invalida el tag al guardar, así que la caché solo
+  // caduca sola como red de seguridad, no como fuente de datos viejos.
+  { revalidate: 600, tags: [TAG_PRODUCTO] },
 );
 
 export const getProductReviewsCached = unstable_cache(
@@ -33,7 +35,7 @@ export const getProductReviewsCached = unstable_cache(
     include: { customer: { select: { name: true } } },
   }),
   ["producto-resenas"],
-  { revalidate: 60, tags: [TAG_RESENAS] },
+  { revalidate: 600, tags: [TAG_RESENAS] },
 );
 
 export const getRelatedProductsCached = unstable_cache(
