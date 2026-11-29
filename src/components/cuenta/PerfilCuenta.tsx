@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import PhoneField from "@/components/phone/PhoneField";
 import CodigoOtp from "@/components/CodigoOtp";
+import PasswordField from "@/components/PasswordField";
 import Icon from "@/components/brand/Icon";
 import { usePreferences } from "@/components/site/Preferences";
 import { telefonoLegible } from "@/lib/phone";
@@ -191,12 +192,12 @@ export default function PerfilCuenta(props: Props) {
           {props.tieneClave && (
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-slate-600">{t("cuenta.currentPassword")}</span>
-              <input className="input" type="password" autoComplete="current-password" value={actual} onChange={(e) => setActual(e.target.value)} required />
+              <PasswordField medidor inputClassName="input" autoComplete="current-password" value={actual} onChange={(e) => setActual(e.target.value)} required />
             </label>
           )}
           <label className="block">
             <span className="mb-1 block text-xs font-semibold text-slate-600">{t("cuenta.newPassword")}</span>
-            <input className="input" type="password" autoComplete="new-password" value={nueva} onChange={(e) => setNueva(e.target.value)} required />
+            <PasswordField medidor inputClassName="input" autoComplete="new-password" value={nueva} onChange={(e) => setNueva(e.target.value)} required />
           </label>
           <div className="flex flex-wrap gap-2">
             <button type="submit" className="btn btn-primary disabled:opacity-50" disabled={ocupado}>{ocupado ? "…" : t("cuenta.save")}</button>

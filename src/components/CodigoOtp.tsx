@@ -53,7 +53,7 @@ export default function CodigoOtp({ value, onChange, onComplete, error, disabled
 
   return (
     <div>
-      <div className="flex justify-between gap-1.5" role="group" aria-label={t("otp.group")}>
+      <div className="grid grid-cols-6 gap-2" role="group" aria-label={t("otp.group")}>
         {Array.from({ length: 6 }, (_, i) => (
           <input
             key={i}
@@ -70,10 +70,9 @@ export default function CodigoOtp({ value, onChange, onComplete, error, disabled
             onPaste={(e) => { e.preventDefault(); escribir(0, e.clipboardData.getData("text")); }}
             onKeyDown={(e) => tecla(i, e)}
             onFocus={(e) => e.target.select()}
-            className={`h-13 w-full max-w-12 rounded-xl border text-center font-mono text-xl font-bold text-navy tabular-nums outline-none transition focus:border-[color:var(--color-action)] focus:ring-2 focus:ring-[color:var(--color-action)]/25 disabled:bg-slate-50 ${
+            className={`h-12 w-full rounded-xl border text-center font-mono text-xl font-bold text-navy tabular-nums outline-none transition focus:border-[color:var(--color-action)] focus:ring-2 focus:ring-[color:var(--color-action)]/25 disabled:bg-slate-50 ${
               error ? "border-red-400 bg-red-50" : "border-slate-300 bg-white"
             }`}
-            style={{ height: "3.25rem" }}
           />
         ))}
       </div>
