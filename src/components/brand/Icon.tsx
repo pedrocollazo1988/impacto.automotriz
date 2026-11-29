@@ -52,6 +52,8 @@ const paths: Record<string, React.ReactNode> = {
   chart: <><path d="M4 20V5M4 20h16M8 20v-6M12 20v-9M16 20v-4" /></>,
   image: <><rect x="3" y="4.5" width="18" height="15" rx="2.5" /><circle cx="8.5" cy="9.5" r="1.6" /><path d="m4 17 4.8-4.4a2 2 0 0 1 2.7 0L20 19.5" /></>,
   play: <><circle cx="12" cy="12" r="8.5" /><path d="m10.5 8.8 5 3.2-5 3.2z" /></>,
+  volume: <><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></>,
+  volumeOff: <><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="m16 9 5 6M21 9l-5 6" /></>,
   upload: <><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5" /><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" /></>,
   download: <><path d="M12 4v12M7.5 11.5 12 16l4.5-4.5" /><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" /></>,
   cubeScan: <><path d="M12 7.5 16 10v4l-4 2.2L8 14v-4z" /><path d="M8 10l4 2.2L16 10M12 12.2V16" /><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" /></>,
