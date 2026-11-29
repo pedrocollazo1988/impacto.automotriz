@@ -4,8 +4,8 @@ const db = vi.hoisted(() => ({ product: { findMany: vi.fn() } }));
 vi.mock("@/lib/prisma", () => ({ prisma: db }));
 import { priceCart } from "@/lib/pricing";
 
-const producto = (stock: number, varianteStock: number) => ({
-  id: 1, slug: "producto", name: "Producto", priceUsd: 10, stock, images: [],
+const producto = (stock: number, varianteStock: number, active = true) => ({
+  id: 1, slug: "producto", name: "Producto", priceUsd: 10, stock, images: [], active,
   variants: [{ id: 5, name: "Opción", priceUsd: null, stock: varianteStock, image: null, active: true }],
 });
 
@@ -40,6 +40,13 @@ describe("priceCart", () => {
     const r = await priceCart([{ productId: 1, variantId: null, qty: 1 }]);
     expect(r.lines[0]).toMatchObject({ disponible: false, ok: false });
     expect(r.allOk).toBe(false);
+  });
+
+  it("conserva nombre y foto de un producto retirado para poder identificarlo", async () => {
+    db.product.findMany.mockResolvedValue([producto(10, 5, false)]);
+    const r = await priceCart([{ productId: 1, variantId: null, qty: 1 }]);
+    expect(r.lines[0]).toMatchObject({ productId: 1, disponible: false, slug: "producto", name: "Producto", unitUsd: 0 });
+    expect(r.subtotalUsd).toBe(0);
   });
 
   it("marca no disponible si la variante ya no está activa", async () => {

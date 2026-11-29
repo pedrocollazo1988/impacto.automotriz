@@ -52,6 +52,14 @@ export function CartProvider({ children, ttlHoras = 24, aviso = null }: { childr
       problema = "caducado";
       try { localStorage.removeItem("cart"); localStorage.removeItem("cart-saved-at"); } catch {}
     }
+    // Lo ilegible se reescribe ya: si no, el aviso saldría en cada visita
+    // porque el efecto de guardado no corre cuando la lista no cambia.
+    if (problema === "ilegible") {
+      try {
+        if (guardado.length) { localStorage.setItem("cart", JSON.stringify(guardado)); localStorage.setItem("cart-saved-at", String(ts)); }
+        else { localStorage.removeItem("cart"); localStorage.removeItem("cart-saved-at"); }
+      } catch {}
+    }
     setItems(guardado);
     setSavedAt(guardado.length ? ts : null);
     setProblema(problema);

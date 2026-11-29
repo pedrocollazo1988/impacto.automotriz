@@ -60,8 +60,11 @@ export default function Carrito() {
   }));
   const noDisponibles = filas.filter((f) => f.line && !f.line.disponible);
   const quitarNoDisponibles = () => noDisponibles.forEach((f) => remove(f.item.productId, f.item.variantId));
+  // Con el texto a la vista: un icono suelto en gris no se encuentra en el móvil.
   const quitar = (item: CartItem) => (
-    <button aria-label={t("cart.remove")} onClick={() => remove(item.productId, item.variantId)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-slate-400 transition hover:bg-red-50 hover:text-red-600"><Icon name="trash" size={18} /></button>
+    <button onClick={() => remove(item.productId, item.variantId)} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-slate-500 transition hover:bg-red-50 hover:text-red-600">
+      <Icon name="trash" size={16} /> <span>{t("cart.remove")}</span>
+    </button>
   );
 
   if (!ready) return (
@@ -131,10 +134,14 @@ export default function Carrito() {
             }
             if (!line.disponible) return (
               <div key={key} className="card flex flex-wrap items-center gap-4 border-amber-200 bg-amber-50/40 p-4">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-600"><Icon name="info" size={22} /></span>
+                {line.image ? (
+                  <Image src={line.image} alt={line.name ?? ""} width={56} height={56} sizes="56px" className="h-14 w-14 shrink-0 rounded-xl bg-slate-100 object-cover opacity-60" unoptimized={line.image.endsWith(".svg")} />
+                ) : (
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-600"><Icon name="info" size={22} /></span>
+                )}
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-slate-700">{t("cart.unavailable")}</p>
-                  <p className="mt-0.5 text-sm text-slate-500">{tt("cart.unavailableRef", { id: line.productId })}</p>
+                  <p className="font-semibold text-slate-700">{line.name ? nombreProducto({ slug: line.slug ?? "", name: line.name, nameEn: line.nameEn }, lang) : t("cart.unavailable")}</p>
+                  <p className="mt-0.5 text-sm text-slate-500">{line.name ? t("cart.unavailable") : tt("cart.unavailableRef", { id: line.productId })}</p>
                   <p className="mt-0.5 text-xs text-slate-400">{t("cart.unavailableHint")}</p>
                 </div>
                 <span className="text-sm font-semibold text-slate-500">× {item.qty}</span>
