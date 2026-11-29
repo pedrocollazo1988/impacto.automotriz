@@ -70,40 +70,39 @@ export default async function Home() {
     <div>
       <StoreBars />
 
-      {/* ── Producto de la semana: la pieza marcada en el panel, con su vídeo a la derecha ── */}
+      {/* ── Selección de la semana: la pieza marcada en el panel, con su vídeo a la derecha ── */}
       {semana && (
         <section className="container-x mt-6" aria-labelledby="producto-semana">
-          <div className="card overflow-hidden">
-            <div className="grid lg:grid-cols-2">
-              <div className="p-6 sm:p-8">
-                <span className="eyebrow inline-flex items-center gap-2"><Icon name="star" size={14} /> {t("home.weekEyebrow")}</span>
-                <h2 id="producto-semana" className="mt-2 font-display text-2xl font-extrabold text-navy sm:text-3xl">{nombreProducto(semana, lang)}</h2>
-                {semana.brand && <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-slate-500">{nombreMarca(semana.brand, lang)}</p>}
-                <p className="mt-4 flex flex-wrap items-baseline gap-2">
-                  <span className="font-display text-3xl font-extrabold text-navy">{Number(semana.priceUsd).toFixed(2)} <span className="text-base font-bold text-slate-500">USD</span></span>
-                  {semana.compareAtUsd && Number(semana.compareAtUsd) > Number(semana.priceUsd) && (
-                    <s className="text-sm text-slate-400">{Number(semana.compareAtUsd).toFixed(2)} USD</s>
-                  )}
-                </p>
-                <p className="mt-3 line-clamp-5 text-sm leading-relaxed text-slate-500">{descripcionProducto(semana, lang)}</p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Link href={`/producto/${semana.slug}`} className="btn btn-primary">{t("home.weekCta")} <Icon name="arrowRight" size={16} /></Link>
-                  <Link href="/catalogo" className="btn btn-ghost">{t("home.seeCatalog")}</Link>
-                </div>
-              </div>
-              <div className="relative min-h-[240px] bg-black sm:min-h-[320px] lg:min-h-[420px]">
-                {videoSemana ? (
-                  <WeekVideo src={videoSemana} poster={semana.images[0]} label={t("home.weekVideo").replace("{name}", nombreProducto(semana, lang))} />
-                ) : (
-                  <Image src={semana.images[0]} alt={nombreProducto(semana, lang)} fill sizes="(max-width:1024px) 100vw, 45vw"
-                    className="object-cover" unoptimized={semana.images[0].endsWith(".svg")} />
+          <div className="grid overflow-hidden rounded-[var(--radius-xl2)] bg-[color:var(--color-navy-deep)] text-white shadow-[var(--shadow-card)] lg:grid-cols-2">
+            <div className="flex flex-col justify-center px-6 py-8 sm:px-10 sm:py-12">
+              <span className="eyebrow eyebrow-light inline-flex items-center gap-2"><Icon name="star" size={14} /> {t("home.weekEyebrow")}</span>
+              <h2 id="producto-semana" className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">{nombreProducto(semana, lang)}</h2>
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-2 text-sm sm:text-base">
+                {semana.compareAtUsd && Number(semana.compareAtUsd) > Number(semana.priceUsd) && (
+                  <>
+                    <span className="text-white/60">{t("home.weekBefore")} {Number(semana.compareAtUsd).toFixed(2)} USD</span>
+                    <span className="text-white/40">·</span>
+                  </>
                 )}
+                <span className="font-semibold">{Number(semana.priceUsd).toFixed(2)} USD</span>
+                {semana.brand && (<><span className="text-white/40">·</span><span className="text-white/75">{nombreMarca(semana.brand, lang)}</span></>)}
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link href={`/producto/${semana.slug}`} className="btn btn-primary">{t("home.weekCta")} <Icon name="arrowRight" size={16} /></Link>
+                <Link href="/ofertas" className="btn btn-outline-light">{t("home.weekOffers")}</Link>
               </div>
+            </div>
+            <div className="relative min-h-[240px] bg-black sm:min-h-[320px] lg:min-h-[440px]">
+              {videoSemana ? (
+                <WeekVideo src={videoSemana} poster={semana.images[0]} label={t("home.weekVideo").replace("{name}", nombreProducto(semana, lang))} />
+              ) : (
+                <Image src={semana.images[0]} alt={nombreProducto(semana, lang)} fill sizes="(max-width:1024px) 100vw, 45vw"
+                  className="object-cover" unoptimized={semana.images[0].endsWith(".svg")} />
+              )}
             </div>
           </div>
         </section>
       )}
-
 
       {/* ── Hero ── */}
       <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">

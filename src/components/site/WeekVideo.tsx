@@ -5,8 +5,9 @@ import { usePathname } from "next/navigation";
 import Icon from "@/components/brand/Icon";
 
 /**
- * Vídeo del producto de la semana. Arranca silenciado (requisito del autoplay)
- * y se reintenta en el primer gesto del usuario si el navegador lo bloquea.
+ * Vídeo de la selección de la semana. Arranca con sonido; si el navegador lo
+ * bloquea (solo permite autoplay silenciado sin gesto previo) se cae a silencio
+ * y el primer clic o toque en la página vuelve a intentarlo con audio.
  * Con `prefers-reduced-motion` no se autorreproduce y se muestran los controles.
  */
 export default function WeekVideo({
@@ -22,7 +23,8 @@ export default function WeekVideo({
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
+  const [bloqueado, setBloqueado] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -33,21 +35,30 @@ export default function WeekVideo({
     return () => query.removeEventListener("change", sync);
   }, []);
 
-  const reproducir = useCallback(() => {
+  const reproducir = useCallback(async (conSonido: boolean) => {
     const video = videoRef.current;
     if (!video) return;
     // Un solo vídeo en marcha: el hero rota fotos, no vídeo.
     document.querySelectorAll("video").forEach((otro) => {
       if (otro !== video && !otro.paused) otro.pause();
     });
-    const intento = video.play();
-    if (intento) intento.catch(() => {});
+    video.muted = !conSonido;
+    try {
+      await video.play();
+      setMuted(!conSonido);
+      setBloqueado(false);
+    } catch {
+      if (!conSonido) return;
+      video.muted = true;
+      setMuted(true);
+      setBloqueado(true);
+      try {
+        await video.play();
+      } catch {
+        /* si tampoco deja, el reintento por gesto lo resuelve */
+      }
+    }
   }, []);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (video) video.muted = muted;
-  }, [muted]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -55,29 +66,38 @@ export default function WeekVideo({
       videoRef.current?.pause();
       return;
     }
-    reproducir();
+    void reproducir(true);
   }, [mounted, reduceMotion, pathname, reproducir]);
 
-  // Algunos navegadores bloquean el autoplay hasta que hay un gesto del usuario.
   useEffect(() => {
-    if (!mounted || reduceMotion) return;
-    const limpiar = () => {
+    if (!mounted || reduceMotion || !bloqueado) return;
+    const reintentar = () => void reproducir(true);
+    document.addEventListener("pointerdown", reintentar, { once: true });
+    document.addEventListener("keydown", reintentar, { once: true });
+    document.addEventListener("touchstart", reintentar, { once: true });
+    return () => {
       document.removeEventListener("pointerdown", reintentar);
+      document.removeEventListener("keydown", reintentar);
       document.removeEventListener("touchstart", reintentar);
     };
-    const reintentar = () => {
-      if (videoRef.current?.paused) reproducir();
-      limpiar();
-    };
-    document.addEventListener("pointerdown", reintentar);
-    document.addEventListener("touchstart", reintentar);
-    return limpiar;
-  }, [mounted, reduceMotion, reproducir]);
+  }, [mounted, reduceMotion, bloqueado, reproducir]);
 
   useEffect(() => {
     const video = videoRef.current;
     return () => video?.pause();
   }, []);
+
+  const alternarSonido = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const siguiente = !muted;
+    video.muted = siguiente;
+    setMuted(siguiente);
+    if (!siguiente) {
+      setBloqueado(false);
+      void video.play().catch(() => {});
+    }
+  };
 
   return (
     <>
@@ -97,12 +117,15 @@ export default function WeekVideo({
       {!reduceMotion && (
         <button
           type="button"
-          onClick={() => setMuted((m) => !m)}
+          onClick={alternarSonido}
           aria-pressed={!muted}
-          aria-label={muted ? "Activar sonido del vídeo" : "Silenciar el vídeo"}
-          className="absolute bottom-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-black/60 text-white backdrop-blur transition hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          aria-label={muted ? "Activar el sonido del vídeo" : "Silenciar el vídeo"}
+          className={`absolute bottom-3 right-3 z-10 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-2 text-xs font-medium text-white backdrop-blur transition hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+            bloqueado && muted ? "ring-2 ring-white/80" : ""
+          }`}
         >
           <Icon name={muted ? "volumeOff" : "volume"} size={17} />
+          {bloqueado && muted && <span>Activar sonido</span>}
         </button>
       )}
     </>
