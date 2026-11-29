@@ -5,3 +5,34 @@ export function cantidadPermitida(cantidad: number, stock: number): number {
   const tope = Math.max(0, Math.min(MAX_CANTIDAD, Math.floor(stock)));
   return Math.max(0, Math.min(tope, Math.floor(cantidad)));
 }
+
+export type LineaGuardada = { productId: number; variantId: number | null; qty: number };
+
+const aEntero = (v: unknown): number => {
+  if (typeof v === "number") return Number.isInteger(v) ? v : NaN;
+  if (typeof v === "string" && v.trim() !== "") { const n = Number(v); return Number.isInteger(n) ? n : NaN; }
+  return NaN;
+};
+
+/**
+ * Lee el carrito guardado en el navegador. Acepta la forma antigua (números
+ * como texto): un carrito que no se puede leer es un carrito perdido y el
+ * visitante no tiene forma de vaciarlo.
+ */
+export function normalizarCarrito(guardado: unknown): LineaGuardada[] {
+  if (!Array.isArray(guardado)) return [];
+  const salida: LineaGuardada[] = [];
+  for (const bruto of guardado) {
+    const x = (bruto ?? {}) as { productId?: unknown; qty?: unknown; variantId?: unknown };
+    const productId = aEntero(x.productId);
+    const qty = aEntero(x.qty);
+    const variantId = x.variantId == null || x.variantId === "" ? null : aEntero(x.variantId);
+    if (!Number.isInteger(productId) || productId <= 0) continue;
+    if (!Number.isInteger(qty) || qty < 1) continue;
+    if (variantId !== null && !Number.isInteger(variantId)) continue;
+    const previa = salida.find((l) => l.productId === productId && l.variantId === variantId);
+    if (previa) previa.qty = Math.min(MAX_CANTIDAD, previa.qty + qty);
+    else salida.push({ productId, variantId, qty: Math.min(MAX_CANTIDAD, qty) });
+  }
+  return salida;
+}
