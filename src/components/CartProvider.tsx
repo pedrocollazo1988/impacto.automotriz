@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { MAX_CANTIDAD, normalizarCarrito } from "@/lib/cart";
+import { MAX_CANTIDAD, leerCarrito } from "@/lib/cart";
 import { track } from "@/lib/analytics";
 
 export type CartItem = { productId: number; variantId?: number | null; qty: number };
@@ -15,6 +15,8 @@ type Ctx = {
   expiresAt: number | null;
   ready: boolean;
   aviso: string | null;
+  /** Por qué el carrito guardado no está completo: caducó o tenía datos ilegibles. */
+  problema: "caducado" | "ilegible" | null;
 };
 const C = createContext<Ctx | null>(null);
 export const useCart = () => { const c = useContext(C); if (!c) throw new Error("CartProvider ausente"); return c; };
@@ -26,22 +28,33 @@ export function CartProvider({ children, ttlHoras = 24, aviso = null }: { childr
   const [items, setItems] = useState<CartItem[]>([]);
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
+  const [problema, setProblema] = useState<"caducado" | "ilegible" | null>(null);
   const hidratado = useRef(false);
 
   useEffect(() => {
     let guardado: CartItem[] = [];
     let ts = Date.now();
+    let problema: "caducado" | "ilegible" | null = null;
     try {
-      guardado = normalizarCarrito(JSON.parse(localStorage.getItem("cart") ?? "[]"));
+      const crudo = localStorage.getItem("cart");
+      if (crudo) {
+        let bruto: unknown = null;
+        try { bruto = JSON.parse(crudo); } catch { problema = "ilegible"; }
+        const leido = leerCarrito(bruto);
+        guardado = leido.items;
+        if (leido.descartadas > 0) problema = "ilegible";
+      }
       const t = Number(localStorage.getItem("cart-saved-at"));
       if (Number.isFinite(t) && t > 0) ts = t;
     } catch {}
     if (guardado.length && Date.now() - ts >= ttlMs) {
       guardado = [];
+      problema = "caducado";
       try { localStorage.removeItem("cart"); localStorage.removeItem("cart-saved-at"); } catch {}
     }
     setItems(guardado);
     setSavedAt(guardado.length ? ts : null);
+    setProblema(problema);
     setReady(true);
     // El TTL solo se lee al montar: cambiarlo desde el panel se aplica al recargar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -58,6 +71,8 @@ export function CartProvider({ children, ttlHoras = 24, aviso = null }: { childr
       if (items.length) localStorage.setItem("cart-saved-at", String(ahora));
       else { localStorage.removeItem("cart-saved-at"); }
     } catch {}
+    // Ya se reescribió con datos legibles: el aviso solo hace falta una vez.
+    setProblema(null);
   }, [items, ready]);
 
   useEffect(() => {
@@ -88,5 +103,5 @@ export function CartProvider({ children, ttlHoras = 24, aviso = null }: { childr
     return { ...i, qty: Math.max(1, Math.min(tope, Math.floor(qty))) };
   }));
   const remove = (id: number, v?: number | null) => setItems((p) => p.filter((i) => !same(i, id, v)));
-  return <C.Provider value={{ items, count: items.reduce((s, i) => s + i.qty, 0), add, setQty, remove, clear: () => setItems([]), ttlHoras: horas, expiresAt: savedAt ? savedAt + ttlMs : null, ready, aviso }}>{children}</C.Provider>;
+  return <C.Provider value={{ items, count: items.reduce((s, i) => s + i.qty, 0), add, setQty, remove, clear: () => setItems([]), ttlHoras: horas, expiresAt: savedAt ? savedAt + ttlMs : null, ready, aviso, problema }}>{children}</C.Provider>;
 }

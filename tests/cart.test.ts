@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cantidadPermitida, normalizarCarrito } from "@/lib/cart";
+import { cantidadPermitida, leerCarrito, normalizarCarrito } from "@/lib/cart";
 
 describe("cantidadPermitida", () => {
   it("no supera el stock", () => {
@@ -39,5 +39,28 @@ describe("normalizarCarrito", () => {
   it("tolera valores que no son lista", () => {
     expect(normalizarCarrito(null)).toEqual([]);
     expect(normalizarCarrito({ productId: 1, qty: 1 })).toEqual([]);
+  });
+});
+
+describe("leerCarrito", () => {
+  it("cuenta las entradas que no se pueden leer", () => {
+    const r = leerCarrito([null, { productId: 0, qty: 1 }, { productId: 5, qty: "x" }, { productId: 6, qty: 1 }]);
+    expect(r.items).toEqual([{ productId: 6, variantId: null, qty: 1 }]);
+    expect(r.descartadas).toBe(3);
+  });
+
+  it("no cuenta como descartada una línea que solo se junta con otra", () => {
+    const r = leerCarrito([{ productId: 9, qty: 1 }, { productId: 9, qty: 2 }]);
+    expect(r.items).toEqual([{ productId: 9, variantId: null, qty: 3 }]);
+    expect(r.descartadas).toBe(0);
+  });
+
+  it("avisa cuando lo guardado no es una lista", () => {
+    expect(leerCarrito({ productId: 3, qty: 1 })).toEqual({ items: [], descartadas: 1 });
+  });
+
+  it("un carrito vacío no es un problema", () => {
+    expect(leerCarrito(null)).toEqual({ items: [], descartadas: 0 });
+    expect(leerCarrito([])).toEqual({ items: [], descartadas: 0 });
   });
 });

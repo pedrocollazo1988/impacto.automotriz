@@ -11,7 +11,7 @@ type Line = { productId: number; variantId: number | null; slug: string | null; 
 type Fila = { key: string; item: CartItem; line: Line | null };
 
 export default function Carrito() {
-  const { items, setQty, remove, clear, ttlHoras, expiresAt, ready, aviso } = useCart();
+  const { items, setQty, remove, clear, ttlHoras, expiresAt, ready, aviso, problema } = useCart();
   const { t, lang } = usePreferences();
   const tt = (key: string, vars: Record<string, string | number>) => Object.entries(vars).reduce((txt, [k, v]) => txt.replace(`{${k}}`, String(v)), t(key));
   const [data, setData] = useState<{ lines: Line[]; subtotalUsd: number; allOk: boolean } | null>(null);
@@ -30,16 +30,26 @@ export default function Carrito() {
     // no disparan cinco peticiones ni hacen parpadear el resumen.
     const ctrl = new AbortController();
     setLoading(true);
+    // Sin corte, una conexión que no responde deja la vista en «actualizando»
+    // para siempre y el visitante no puede ni ver ni quitar lo que guardó.
+    const corte = window.setTimeout(() => { ctrl.abort(); setFailed(true); setLoading(false); }, 8000);
     const t = window.setTimeout(() => {
       fetch("/api/cart/price", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items }), signal: ctrl.signal })
         .then((r) => r.json())
         .then((d) => { if (Array.isArray(d?.lines)) { setData(d); setFailed(false); } else setFailed(true); })
         .catch(() => { if (!ctrl.signal.aborted) setFailed(true); })
-        .finally(() => { if (!ctrl.signal.aborted) setLoading(false); });
+        .finally(() => { window.clearTimeout(corte); if (!ctrl.signal.aborted) setLoading(false); });
     }, 180);
-    return () => { window.clearTimeout(t); ctrl.abort(); };
+    return () => { window.clearTimeout(t); window.clearTimeout(corte); ctrl.abort(); };
   }, [items]);
   const qtyDe = (l: Line) => items.find((i) => i.productId === l.productId && (i.variantId ?? null) === (l.variantId ?? null))?.qty ?? l.qty;
+  const avisoGuardado = problema ? (
+    <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <Icon name="info" size={16} className="shrink-0" />
+      <span className="min-w-0 flex-1">{problema === "caducado" ? tt("cart.expiredNotice", { h: ttlHoras }) : t("cart.unreadableNotice")}</span>
+      <button onClick={clear} className="btn btn-ghost btn-sm">{t("cart.clear")}</button>
+    </div>
+  ) : null;
   const hasta = expiresAt ? new Date(expiresAt).toLocaleString(lang === "en" ? "en-US" : "es-CU", { dateStyle: "short", timeStyle: "short" }) : null;
   // Se pinta una fila por cada entrada guardada, aunque el servidor no la
   // devuelva: si el producto se retiró del catálogo hay que poder quitarlo.
@@ -66,6 +76,7 @@ export default function Carrito() {
 
   if (!items.length) return (
     <div className="container-x py-16">
+      {avisoGuardado}
       <div className="card mx-auto grid max-w-md place-items-center p-10 text-center">
         <span className="grid h-16 w-16 place-items-center rounded-2xl bg-slate-100 text-slate-400"><Icon name="cart" size={30} /></span>
         <h1 className="mt-4 font-display text-xl font-bold text-navy">{t("cart.empty")}</h1>
@@ -82,6 +93,7 @@ export default function Carrito() {
         <p className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">{hasta ? tt("cart.ttlUntil", { h: ttlHoras, date: hasta }) : tt("cart.ttlSaved", { h: ttlHoras })}</p>
       </div>
       <p className="mt-2 text-xs text-slate-500">{lang === "es" && aviso ? aviso : t("cart.ttlNote")}</p>
+      {avisoGuardado}
       {session === "out" && (
         <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
           <Icon name="info" size={16} className="shrink-0" />
@@ -104,14 +116,13 @@ export default function Carrito() {
           {loading && <p className="text-sm text-slate-400" aria-live="polite">{t("cart.updating")}</p>}
           {filas.map(({ key, item, line }) => {
             if (!line) {
-              if (loading) return <div key={key} className="card h-28 animate-pulse bg-slate-50" />;
               return (
                 <div key={key} className="card flex flex-wrap items-center gap-4 border-amber-200 bg-amber-50/40 p-4">
                   <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-600"><Icon name="info" size={22} /></span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-slate-700">{t("cart.unavailable")}</p>
+                    <p className="font-semibold text-slate-700">{loading ? t("cart.loadingLine") : t("cart.unavailable")}</p>
                     <p className="mt-0.5 text-sm text-slate-500">{tt("cart.unavailableRef", { id: item.productId })}</p>
-                    <p className="mt-0.5 text-xs text-slate-400">{t("cart.unavailableHint")}</p>
+                    <p className="mt-0.5 text-xs text-slate-400">{loading ? t("cart.loadingLineHint") : t("cart.unavailableHint")}</p>
                   </div>
                   <span className="text-sm font-semibold text-slate-500">× {item.qty}</span>
                   {quitar(item)}
