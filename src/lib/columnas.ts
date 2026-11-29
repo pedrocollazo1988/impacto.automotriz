@@ -41,9 +41,6 @@ const COLUMNAS = [
   `ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "preferredLanguage" TEXT`,
   `ALTER TABLE "Customer" ALTER COLUMN "email" DROP NOT NULL`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "Customer_phoneE164_key" ON "Customer"("phoneE164")`,
-  // Entrada con Telegram (gratis y sin restricción para Cuba).
-  `ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "telegramId" TEXT`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS "Customer_telegramId_key" ON "Customer"("telegramId")`,
   // Tema del panel guardado por usuario del equipo.
   `ALTER TABLE "StaffUser" ADD COLUMN IF NOT EXISTS "theme" TEXT`,
 ];
@@ -134,22 +131,6 @@ const TABLAS = [
    )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "AuthSession_refreshTokenHash_key" ON "AuthSession"("refreshTokenHash")`,
   `CREATE INDEX IF NOT EXISTS "AuthSession_customerId_idx" ON "AuthSession"("customerId")`,
-  // Entrada por enlace de Telegram (el bot confirma el nonce desde el móvil).
-  `CREATE TABLE IF NOT EXISTS "TelegramLogin" (
-     "id" SERIAL NOT NULL,
-     "nonce" TEXT NOT NULL,
-     "estado" TEXT NOT NULL DEFAULT 'pendiente',
-     "telegramId" TEXT,
-     "chatId" TEXT,
-     "nombre" TEXT NOT NULL DEFAULT '',
-     "usuario" TEXT,
-     "foto" TEXT,
-     "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-     "confirmadoEn" TIMESTAMP(3),
-     "usadoEn" TIMESTAMP(3),
-     CONSTRAINT "TelegramLogin_pkey" PRIMARY KEY ("id")
-   )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS "TelegramLogin_nonce_key" ON "TelegramLogin"("nonce")`,
 ];
 
 // Ajustes que van al final, después de TABLAS: la tabla tiene que existir antes

@@ -312,7 +312,7 @@ describe("diagnóstico del proveedor (panel)", () => {
   });
 
   it("un SMS_PROVIDER desconocido no rompe: cae al mock", () => {
-    expect(elegirProveedor({ SMS_PROVIDER: "telegram" }).proveedor).toBe("mock");
+    expect(elegirProveedor({ SMS_PROVIDER: "desconocido" }).proveedor).toBe("mock");
   });
 });
 

@@ -43,8 +43,6 @@ const MENSAJES = {
   "msg.email.confirmada": ["¡Suscripción confirmada!", "Subscription confirmed!"],
   "msg.email.enlaceInvalido": ["Enlace no válido", "Invalid link"],
   "msg.email.baja": ["Te diste de baja correctamente", "You've been unsubscribed successfully"],
-  "msg.telegram.enlaceCaducado": ["Ese enlace ya no sirve. Vuelve a la web de Impacto Automotriz y pide uno nuevo.", "That link is no longer valid. Go back to the Impacto Automotriz website and request a new one."],
-  "msg.telegram.listo": ["Listo. Vuelve a la web de Impacto Automotriz: ya estás dentro.", "Done. Go back to the Impacto Automotriz website: you're signed in."],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export const CLAVES_MENSAJE = Object.keys(MENSAJES) as (keyof typeof MENSAJES)[];
