@@ -37,8 +37,9 @@ const config: NextConfig = {
       "font-src 'self' data:",
       "connect-src 'self' https:",
       "form-action 'self'",
-      // Turnstile pinta el desafío en un iframe de Cloudflare.
-      `frame-src 'self' https://challenges.cloudflare.com${process.env.VERCEL_ENV === "production" ? "" : " https://vercel.live"}`,
+      // Turnstile pinta el desafío en un iframe de Cloudflare; el mapa de la
+      // tienda es un iframe de Google Maps (sin él, el recuadro sale vacío).
+      `frame-src 'self' https://challenges.cloudflare.com https://maps.google.com https://www.google.com${process.env.VERCEL_ENV === "production" ? "" : " https://vercel.live"}`,
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "object-src 'none'",

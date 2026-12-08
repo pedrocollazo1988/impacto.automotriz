@@ -52,7 +52,7 @@ export const TEXTO_EN: Record<string, string> = {
   "Horario": "Opening hours",
   "Lunes a viernes de 8:30 a 16:30": "Monday to Friday, 8:30 am to 4:30 pm",
   "Tienda": "Shop",
-  "Calle 29 No. 5408 e/ 54 y 56, Artemisa, Cuba. Código postal 33800.": "Calle 29 No. 5408 e/ 54 y 56, Artemisa, Cuba. Postal code 33800.",
+  "Calle 33 No. 4008 e/ 40 y 42, Artemisa, Cuba. Código postal 33800.": "Calle 33 No. 4008 e/ 40 y 42, Artemisa, Cuba. Postal code 33800.",
   "Ayuda": "Help",
   "Lo que más nos preguntan sobre compras, pagos, entregas y compatibilidad de piezas.": "What people ask us most about buying, payments, delivery and parts compatibility.",
   "¿Cómo sé si una pieza es compatible con mi vehículo?": "How do I know whether a part fits my vehicle?",
@@ -78,7 +78,7 @@ export const TEXTO_EN: Record<string, string> = {
   "No cubre el desgaste": "Wear and tear not covered",
   "El uso normal, una instalación incorrecta o daños por accidente no entran en garantía.": "Normal use, incorrect fitting or accidental damage are not covered by the warranty.",
   "Nuestra tienda": "Our store",
-  "Calle 29 No. 5408 e/ 54 y 56, Artemisa, Cuba": "Calle 29 No. 5408 e/ 54 y 56, Artemisa, Cuba",
+  "Calle 33 No. 4008 e/ 40 y 42, Artemisa, Cuba": "Calle 33 No. 4008 e/ 40 y 42, Artemisa, Cuba",
   "Recién llegado": "Just arrived",
   "Lo último que ha entrado en el almacén. Ordenado por fecha de alta, para que veas antes que nadie lo que ya está disponible.": "The latest to arrive in our warehouse, sorted by date added, so you're the first to see what's already in stock.",
   "Sin novedades por ahora": "No new arrivals yet",
@@ -467,7 +467,8 @@ const PANEL_EN: Record<string, string> = {
   "Título de la guía": "Guide title",
   "Título de la página": "Page title",
   "Título del documento": "Document title",
-  "Título y dirección que acompañan al mapa de la tienda.": "Title and address that go with the store map.",
+  "Dirección de la tienda y punto exacto del mapa. Si el pin queda vacío, el mapa busca la dirección escrita.": "Store address and exact map point. If the pin is empty, the map looks up the written address.",
+  "Pin del mapa: enlace de Google Maps o \"latitud, longitud\"": "Map pin: Google Maps link or \"latitude, longitude\"",
   "Valor": "Value",
 };
 

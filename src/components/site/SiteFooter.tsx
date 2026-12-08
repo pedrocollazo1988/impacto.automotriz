@@ -4,6 +4,7 @@ import Icon from "@/components/brand/Icon";
 import { SITE, SERVICIOS, telefono, waHref } from "@/lib/site";
 import { getMenuEmpresa } from "@/lib/menu-server";
 import { getT } from "@/lib/i18n";
+import { getUbicacionTienda } from "@/lib/ubicacion-server";
 
 const CLAVE_MENU: Record<string, string> = {
   "/catalogo": "nav.catalogo", "/ofertas": "nav.ofertas", "/marcas-y-modelos": "nav.marcas",
@@ -32,7 +33,7 @@ const AYUDA: [string, string][] = [
 ];
 
 export default async function SiteFooter() {
-  const [{ t, lang }, menuEmpresa] = await Promise.all([getT(), getMenuEmpresa().catch(() => [])]);
+  const [{ t, lang }, menuEmpresa, tienda] = await Promise.all([getT(), getMenuEmpresa().catch(() => []), getUbicacionTienda()]);
   const menuEmpresaUnico = Array.from(new Map(menuEmpresa.map((l) => [l.href, l])).values());
   return (
     <footer className="mt-12 bg-[#0b1220] text-white/75 print:hidden">
@@ -60,7 +61,8 @@ export default async function SiteFooter() {
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[color:var(--color-action)]/20 text-[color:var(--color-action-hi)]"><Icon name="pin" size={19} /></span>
             <div>
               <p className="font-display text-sm font-bold text-white">{t("footer.location")}</p>
-              <p className="mt-1 text-sm text-white/65">{SITE.direccion}</p>
+              <p className="mt-1 text-sm text-white/65">{tienda.direccion}</p>
+              <a href={tienda.comoLlegar} target="_blank" rel="noopener" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[color:var(--color-action-hi)] transition hover:text-white">{t("footer.directions")} <span aria-hidden>→</span></a>
             </div>
           </div>
         </div>

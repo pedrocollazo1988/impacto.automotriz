@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { usePreferences } from "@/components/site/Preferences";
 import { descripcionEntrega, nombreEntrega } from "@/lib/datos-i18n";
+import Icon from "@/components/brand/Icon";
+import { ubicacion } from "@/lib/ubicacion";
 
 type Opt = { id: number; name: string };
 type Quote = {
@@ -74,6 +76,14 @@ export default function DeliverySelector({ subtotalUsd, onChange }: { subtotalUs
             <select className={input} value={f.pickupPointId} onChange={(e) => set("pickupPointId", e.target.value)}>
               <option value="">{t("delivery.pickup")}</option>{q.pickupPoints.map((p) => <option key={p.id} value={p.id}>{p.name} — {p.address}{p.hours ? ` (${p.hours})` : ""}</option>)}
             </select>)}
+          {q.kind === "STORE_PICKUP" && (() => {
+            const punto = q.pickupPoints.find((p) => String(p.id) === f.pickupPointId);
+            return punto ? (
+              <a href={ubicacion(punto.address).verMapa} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--color-action)] link-underline">
+                <Icon name="pin" size={15} /> {t("delivery.viewMap")}
+              </a>
+            ) : null;
+          })()}
           {q.requiresAddress && (<><input className={input} placeholder={t("delivery.address")} value={f.address} onChange={(e) => set("address", e.target.value)} />
             <input className={input} placeholder={t("delivery.reference")} value={f.reference} onChange={(e) => set("reference", e.target.value)} /></>)}
           {q.slots.length > 0 && (

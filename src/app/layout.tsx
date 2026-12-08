@@ -5,6 +5,8 @@ import { SITE, WHATSAPP, telefono } from "@/lib/site";
 import { SITE_URL, jsonLd } from "@/lib/seo";
 import { PreferencesProvider } from "@/components/site/Preferences";
 import { getLang, getT } from "@/lib/i18n";
+import { getUbicacionTienda } from "@/lib/ubicacion-server";
+import { calleDe, type Ubicacion } from "@/lib/ubicacion";
 
 // Fuentes autoalojadas (variables) para que el build no dependa de la red de Google Fonts.
 const archivo = localFont({ src: "./fonts/archivo-latin.woff2", weight: "500 800", variable: "--font-archivo", display: "swap" });
@@ -43,7 +45,7 @@ export const viewport: Viewport = { themeColor: "#0b2a5b", colorScheme: "light" 
 // Identidad del negocio para buscadores y asistentes de IA: sin esto no hay
 // forma fiable de atribuir la tienda a una dirección, un teléfono y un horario
 // concretos. El @id permite que las fichas de producto la citen como vendedor.
-const organizacion = {
+const organizacion = (tienda: Ubicacion) => ({
   "@context": "https://schema.org",
   "@type": "AutoPartsStore",
   "@id": `${site}/#tienda`,
@@ -57,13 +59,16 @@ const organizacion = {
   description: "Tienda de Artemisa que vende piezas, repuestos y accesorios para autos, además de triciclos y otros vehículos eléctricos, con envío a las 15 provincias de Cuba.",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Calle 29 No. 5408 e/ 54 y 56",
+    streetAddress: calleDe(tienda.direccion),
     addressLocality: "Artemisa",
     addressRegion: "Artemisa",
     postalCode: "33800",
     addressCountry: "CU",
   },
-  geo: { "@type": "GeoCoordinates", latitude: 22.8128, longitude: -82.7631 },
+  // La dirección y el pin salen del panel (Contacto · mapa). Sin pin no se
+  // publican coordenadas: un punto aproximado confunde más que no tenerlo.
+  ...(tienda.coords ? { geo: { "@type": "GeoCoordinates", latitude: tienda.coords.lat, longitude: tienda.coords.lon } } : {}),
+  hasMap: tienda.verMapa,
   openingHoursSpecification: [{
     "@type": "OpeningHoursSpecification",
     dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
@@ -82,7 +87,7 @@ const organizacion = {
   currenciesAccepted: "USD",
   paymentAccepted: "Tropipay, QvaPay, transferencia bancaria, efectivo",
   areaServed: { "@type": "Country", name: "Cuba" },
-};
+});
 
 const sitioWeb = {
   "@context": "https://schema.org",
@@ -102,13 +107,13 @@ const sitioWeb = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // El idioma viaja en la cookie para que el primer HTML salga ya traducido:
   // los componentes cliente lo reciben como valor inicial y no cambian al hidratar.
-  const lang = await getLang();
+  const [lang, tienda] = await Promise.all([getLang(), getUbicacionTienda()]);
   return (
     <html lang={lang} suppressHydrationWarning className={`${archivo.variable} ${manrope.variable} ${mono.variable}`}>
       <body className="min-h-screen antialiased">
         {/* Antes de pintar: evita el destello blanco al entrar en modo noche. */}
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem("theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}})()` }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([organizacion, sitioWeb]) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([organizacion(tienda), sitioWeb]) }} />
         <PreferencesProvider initialLang={lang}>{children}</PreferencesProvider>
       </body>
     </html>

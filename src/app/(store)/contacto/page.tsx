@@ -3,18 +3,17 @@ import { metaPagina } from "@/lib/seo";
 import { leerSeccion } from "@/lib/contenido-server";
 import { SITE, telefono, waHref } from "@/lib/site";
 import { getT } from "@/lib/i18n";
+import { getUbicacionTienda } from "@/lib/ubicacion-server";
+import { abiertoAhora } from "@/lib/ubicacion";
 
 export async function generateMetadata() {
-  const { t } = await getT();
-  return metaPagina({ ruta: "/contacto", titulo: t("contact.metaTitle"), descripcion: t("seo.contact").replace("{phone}", telefono).replace("{email}", SITE.email).replace("{address}", SITE.direccion) });
+  const [{ t }, tienda] = await Promise.all([getT(), getUbicacionTienda()]);
+  return metaPagina({ ruta: "/contacto", titulo: t("contact.metaTitle"), descripcion: t("seo.contact").replace("{phone}", telefono).replace("{email}", SITE.email).replace("{address}", tienda.direccion) });
 }
 
-// Coordenadas de la tienda en Artemisa. El mapa lleva el marcador para que la
-// dirección no quede como un recuadro vacío.
-const MAPA = { lat: 22.8128, lon: -82.7631 };
-
 export default async function Contacto() {
-  const { t } = await getT();
+  const [{ t, lang }, tienda] = await Promise.all([getT(), getUbicacionTienda()]);
+  const abierto = abiertoAhora();
   // Los datos bancarios siguen en variables de entorno: son configuración
   // sensible y no deben acabar en un campo de texto editable.
   const bank = process.env.BANK_INSTRUCTIONS;
@@ -38,7 +37,9 @@ export default async function Contacto() {
               <h2 className="mt-3 font-display text-sm font-bold text-navy">WhatsApp</h2>
               <a href={waHref()} target="_blank" rel="noopener" className="mt-1 block text-sm text-slate-600 link-underline">{telefono}</a>
             </div>
-            {datos.visible && datos.items.map((it) => (
+            {/* Las tarjetas de dirección y horario no se pintan aquí: salen junto al
+                mapa, y así no hay dos direcciones que puedan contradecirse. */}
+            {datos.visible && datos.items.filter((it) => it.icono !== "pin" && it.icono !== "clock").map((it) => (
               <div key={it.titulo} className="card p-5">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]"><Icon name={it.icono || "info"} size={22} /></span>
                 <h2 className="mt-3 font-display text-sm font-bold text-navy">{it.titulo}</h2>
@@ -48,21 +49,52 @@ export default async function Contacto() {
               </div>
             ))}
           </div>
-          <div className="card p-6">
-            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-navy"><Icon name="pin" size={18} /> {mapa.title || t("contact.storeFallback")}</h2>
-            <div className="mt-4 overflow-hidden rounded-xl border border-slate-200">
-              <iframe
-                title={t("contact.mapTitle")}
-                src={`https://www.openstreetmap.org/export/embed.html?bbox=${MAPA.lon - 0.01}%2C${MAPA.lat - 0.005}%2C${MAPA.lon + 0.01}%2C${MAPA.lat + 0.005}&layer=mapnik&marker=${MAPA.lat}%2C${MAPA.lon}`}
-                className="h-56 w-full" loading="lazy"
-              />
-            </div>
-            <div className="mt-3 flex flex-wrap items-start justify-between gap-2">
-              <p className="max-w-xs text-sm text-slate-600">{mapa.subtitle || SITE.direccion}</p>
-              <a href={`https://www.openstreetmap.org/?mlat=${MAPA.lat}&mlon=${MAPA.lon}#map=16/${MAPA.lat}/${MAPA.lon}`} target="_blank" rel="noopener" className="text-sm font-semibold text-[color:var(--color-action)] link-underline">{t("contact.openMap")}</a>
-            </div>
+          <div className="card flex flex-col p-6">
+            <h2 className="font-display text-lg font-bold text-navy">{t("contact.pickupTitle")}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">{t("contact.pickupText")}</p>
             {bank && <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm"><p className="font-semibold text-navy">{t("contact.bankTitle")}</p><p className="mt-1 text-slate-600">{bank}</p></div>}
-            <a href={waHref()} target="_blank" rel="noopener" className="btn btn-primary mt-4 w-full"><Icon name="whatsapp" size={18} /> {t("contact.writeWhatsapp")}</a>
+            <div className="mt-auto pt-5"><a href={waHref()} target="_blank" rel="noopener" className="btn btn-ghost w-full"><Icon name="whatsapp" size={18} /> {t("contact.writeWhatsapp")}</a></div>
+          </div>
+        </div>
+      </section>
+
+      {/* Tienda física: el mapa a lo ancho, con la dirección y la ruta al lado.
+          Es lo que más se busca en esta página, así que no va en un recuadro pequeño. */}
+      <section id="tienda" aria-labelledby="tienda-titulo" className="container-x pb-12">
+        <div className="mapa-tienda grid overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <div className="relative min-h-[18rem] bg-slate-100 sm:min-h-[22rem] lg:min-h-[26rem]">
+            <iframe
+              title={t("contact.mapTitle")}
+              src={tienda.mapaSrc}
+              className="absolute inset-0 h-full w-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
+          <div className="flex flex-col gap-5 border-t border-slate-200 p-6 sm:p-8 lg:border-l lg:border-t-0">
+            <div>
+              <span className="eyebrow">{t("contact.visitEyebrow")}</span>
+              <h2 id="tienda-titulo" className="mt-1.5 font-display text-2xl font-extrabold text-navy">{mapa.title || t("contact.storeFallback")}</h2>
+            </div>
+            <address className="flex gap-3 not-italic">
+              <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]"><Icon name="pin" size={18} /></span>
+              <span className="text-[15px] leading-relaxed text-slate-700">{tienda.direccion}</span>
+            </address>
+            <div className="flex gap-3">
+              <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]"><Icon name="clock" size={18} /></span>
+              <div className="text-[15px] leading-relaxed text-slate-700">
+                <p className={`estado-tienda inline-flex items-center gap-2 text-sm font-semibold ${abierto ? "is-open" : "is-closed"}`}>
+                  <span aria-hidden className="h-2 w-2 rounded-full bg-current" />
+                  {abierto ? t("contact.openNow") : t("contact.closedNow")}
+                </p>
+                <p className="mt-0.5">{lang === "en" ? SITE.horarioEn : SITE.horario}</p>
+              </div>
+            </div>
+            <div className="mt-auto grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <a href={tienda.comoLlegar} target="_blank" rel="noopener" className="btn btn-primary w-full"><Icon name="send" size={17} /> {t("contact.directions")}</a>
+              <a href={tienda.verMapa} target="_blank" rel="noopener" className="btn btn-ghost w-full"><Icon name="globe" size={17} /> {t("contact.openMap")}</a>
+            </div>
           </div>
         </div>
       </section>

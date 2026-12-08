@@ -480,3 +480,12 @@
 .dark .btn-emphasis, .dark .badge-deal { color: #061a3d !important; }
 .dark .btn-emphasis svg { color: #061a3d; }
 .dark .text-\[color\:var\(--color-emphasis-ink\)\] { color: var(--color-emphasis) !important; }
+
+/* Mapa de la tienda (contacto). En modo noche el mapa de Google se invierte y
+   se gira el tono para que no sea un bloque blanco en una página oscura. */
+.estado-tienda.is-open { color: #15803d; }
+.estado-tienda.is-closed { color: #b45309; }
+.dark .estado-tienda.is-open { color: #4ade80; }
+.dark .estado-tienda.is-closed { color: #fbbf24; }
+.dark .mapa-tienda { border-color: #24314a; }
+.dark .mapa-tienda iframe { filter: invert(0.9) hue-rotate(180deg) saturate(0.7) brightness(0.95); }

@@ -384,10 +384,13 @@ export const SECCIONES: Seccion[] = [
   {
     key: "contacto-mapa",
     label: "Contacto · mapa",
-    descripcion: "Título y dirección que acompañan al mapa de la tienda.",
+    descripcion: "Dirección de la tienda y punto exacto del mapa. Si el pin queda vacío, el mapa busca la dirección escrita.",
     campos: [
       { key: "title", label: "Título", ancho: true },
       { key: "subtitle", label: "Dirección", tipo: "parrafo", ancho: true },
+      // El pin va en `eyebrow` porque la sección no tiene antetítulo y la tabla
+      // solo guarda estos tres textos de cabecera.
+      { key: "eyebrow", label: "Pin del mapa: enlace de Google Maps o \"latitud, longitud\"", ancho: true },
     ],
     defecto: { title: "Nuestra tienda", subtitle: SITE.direccion },
   },
