@@ -1,12 +1,34 @@
-import { SITE } from "@/lib/site";
+import { SITE, telefono, WHATSAPP } from "@/lib/site";
+import { SITE_URL } from "@/lib/seo";
+import { getCategoriesCached } from "@/lib/catalog";
+import { prisma } from "@/lib/prisma";
+import { nombreCategoria } from "@/lib/datos-i18n";
 
 // llms.txt es el índice que los asistentes de IA leen antes de rastrear el
 // sitio: dice qué es la tienda, qué se puede consultar y dónde están las cosas
 // en texto plano. Sirve para que citen datos correctos en vez de inventarlos.
-export const dynamic = "force-static";
+// Se regenera cada hora: las categorías y marcas salen de la base de datos
+// para que el índice no se quede atrás cuando el catálogo cambia.
+export const revalidate = 3600;
 
-export function GET() {
-  const site = process.env.PUBLIC_URL ?? "http://localhost:3000";
+async function catalogo() {
+  try {
+    // Solo marcas con algo a la venta: una marca sin productos haría que un
+    // asistente afirme que la vendemos cuando no hay nada que comprar.
+    const [cats, marcas] = await Promise.all([
+      getCategoriesCached(),
+      prisma.brand.findMany({ where: { products: { some: { active: true } } }, orderBy: { name: "asc" }, select: { name: true } }),
+    ]);
+    return { cats: cats.map((c) => c.name), catsEn: cats.map((c) => nombreCategoria(c, "en")), marcas: marcas.map((m) => m.name) };
+  } catch {
+    return { cats: [], catsEn: [], marcas: [] };
+  }
+}
+
+export async function GET() {
+  const site = SITE_URL;
+  const { cats, catsEn, marcas } = await catalogo();
+  const lista = (xs: string[]) => xs.join(", ");
   const body = `# ${SITE.nombre}
 
 > Tienda de piezas, accesorios y medios de transporte
@@ -17,6 +39,7 @@ export function GET() {
 
 - Razón social: ${SITE.razonSocial}
 - Dirección: ${SITE.direccion}
+- Teléfono y WhatsApp: ${telefono} (https://wa.me/${WHATSAPP})
 - Correo: ${SITE.email}
 - Horario: ${SITE.horario}
 - País de servicio: Cuba
@@ -27,7 +50,7 @@ export function GET() {
 - Despiece por vehículo y sistema, con vistas 3D de algunas piezas.
 - Renta de medios de transporte eléctrico.
 - Postventa: mantenimiento, diagnóstico y reparación.
-
+${cats.length ? `- Categorías del catálogo: ${lista(cats)}.\n` : ""}${marcas.length ? `- Marcas que vendemos: ${lista(marcas)}.\n` : ""}
 ## Secciones principales
 
 - [Catálogo](${site}/catalogo): todos los productos con precio, existencia y compatibilidad.
@@ -37,6 +60,8 @@ export function GET() {
 - [Novedades](${site}/novedades): publicaciones y productos recientes.
 - [Preguntas frecuentes](${site}/preguntas-frecuentes): pagos, entregas, devoluciones y compatibilidad.
 - [Contacto](${site}/contacto): vías de contacto y ubicación.
+- [Garantía](${site}/garantia): cómo reclamar una pieza defectuosa.
+- [Envíos](${site}/politicas/envios) y [devoluciones](${site}/politicas/devoluciones): condiciones completas.
 
 ## Cómo comprar
 
@@ -61,6 +86,7 @@ export function GET() {
 
 - Legal name: ${SITE.razonSocial}
 - Address: ${SITE.direccion}
+- Phone and WhatsApp: ${telefono} (https://wa.me/${WHATSAPP})
 - Email: ${SITE.email}
 - Hours: ${SITE.horarioEn}
 - Country served: Cuba
@@ -71,7 +97,7 @@ export function GET() {
 - Exploded parts views by vehicle and system, with 3D views of some parts.
 - Rental of electric means of transport.
 - After-sales: maintenance, diagnostics and repair.
-
+${catsEn.length ? `- Catalog categories: ${lista(catsEn)}.\n` : ""}${marcas.length ? `- Brands we sell: ${lista(marcas)}.\n` : ""}
 ## Main sections
 
 - [Catalog](${site}/catalogo): every product with price, stock and compatibility.
@@ -81,6 +107,8 @@ export function GET() {
 - [News](${site}/novedades): recent posts and products.
 - [FAQ](${site}/preguntas-frecuentes): payments, delivery, returns and compatibility.
 - [Contact](${site}/contacto): ways to get in touch and location.
+- [Warranty](${site}/garantia): how to claim for a faulty part.
+- [Shipping](${site}/politicas/envios) and [returns](${site}/politicas/devoluciones): full terms.
 
 ## How to buy
 

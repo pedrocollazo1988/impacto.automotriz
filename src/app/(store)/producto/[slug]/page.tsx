@@ -17,6 +17,7 @@ import { fotos360 } from "@/lib/photo360";
 import { tieneVista360 } from "@/lib/vista360";
 import { esVista, type Vista } from "@/lib/viewer";
 import { waHref } from "@/lib/site";
+import { jsonLd, metaPagina, migas, urlAbsoluta } from "@/lib/seo";
 import { getT } from "@/lib/i18n";
 import { descripcionProducto, nombreCategoria, nombreMarca, nombreProducto, specsProducto } from "@/lib/datos-i18n";
 export const dynamic = "force-dynamic";
@@ -24,8 +25,15 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [p, { lang }] = await Promise.all([getProductPageCached((await params).slug), getT()]);
-  return p ? { title: nombreProducto(p, lang), description: descripcionProducto(p, lang).slice(0, 150), openGraph: { images: p.images.slice(0, 1) } } : {};
+  const [p, { t, lang }] = await Promise.all([getProductPageCached((await params).slug), getT()]);
+  if (!p) return {};
+  const nombre = nombreProducto(p, lang);
+  // Sin descripción en el panel, la meta descripción se arma con datos reales
+  // de la ficha en vez de heredar la genérica de la tienda.
+  const marca = p.brand ? t("seo.productBy").replace("{brand}", nombreMarca(p.brand, lang)) : "";
+  const descripcion = descripcionProducto(p, lang).trim()
+    || t("seo.product").replace("{name}", nombre).replace("{brand}", marca).replace("{price}", Number(p.priceUsd).toFixed(2));
+  return metaPagina({ ruta: `/producto/${p.slug}`, titulo: nombre, descripcion, imagenes: p.images.map(urlAbsoluta) });
 }
 
 export default async function Producto({ params }: Props) {
@@ -58,15 +66,31 @@ export default async function Producto({ params }: Props) {
   const marca = p.brand ? nombreMarca(p.brand, lang) : null;
   const specs = specsProducto(p, lang);
   const off = p.compareAtUsd && Number(p.compareAtUsd) > Number(p.priceUsd) ? Math.round(((Number(p.compareAtUsd) - Number(p.priceUsd)) / Number(p.compareAtUsd)) * 100) : 0;
-  const ld = { "@context": "https://schema.org", "@type": "Product", name: nombre, sku: p.sku, description: descripcion, image: p.images, brand: marca ? { "@type": "Brand", name: marca } : undefined,
-    ...(p.model3dUrl ? { subjectOf: { "@type": "3DModel", name: nombre, encoding: { "@type": "MediaObject", contentUrl: p.model3dUrl, encodingFormat: "model/gltf-binary" } } } : {}),
-    ...(reviews.length ? { aggregateRating: { "@type": "AggregateRating", ratingValue: avg.toFixed(1), reviewCount: reviews.length } } : {}),
-    offers: { "@type": "Offer", priceCurrency: "USD", price: Number(p.priceUsd), availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } };
+  const url = urlAbsoluta(`/producto/${p.slug}`);
+  // Vehículos compatibles: es el dato que más se pregunta a un asistente
+  // («¿esta pastilla le sirve a mi Corolla 2012?») y así lo puede citar.
+  const compatibles = p.fits.slice(0, 30).map((f) => ({
+    "@type": "Vehicle",
+    name: [f.make, f.model, f.yearFrom === f.yearTo ? f.yearFrom : `${f.yearFrom}-${f.yearTo}`].filter(Boolean).join(" "),
+    brand: { "@type": "Brand", name: f.make },
+    model: f.model,
+  }));
+  const ld = { "@context": "https://schema.org", "@type": "Product", "@id": `${url}#producto`, url, name: nombre, sku: p.sku, description: descripcion || undefined, category: categoria, image: p.images.map(urlAbsoluta), brand: marca ? { "@type": "Brand", name: marca } : undefined,
+    ...(compatibles.length ? { isAccessoryOrSparePartFor: compatibles } : {}),
+    ...(p.model3dUrl ? { subjectOf: { "@type": "3DModel", name: nombre, encoding: { "@type": "MediaObject", contentUrl: urlAbsoluta(p.model3dUrl), encodingFormat: "model/gltf-binary" } } } : {}),
+    ...(reviews.length ? { aggregateRating: { "@type": "AggregateRating", ratingValue: avg.toFixed(1), reviewCount: reviews.length, bestRating: 5, worstRating: 1 } } : {}),
+    offers: { "@type": "Offer", url, priceCurrency: "USD", price: Number(p.priceUsd).toFixed(2), itemCondition: "https://schema.org/NewCondition", availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock", seller: { "@id": urlAbsoluta("/#tienda") } } };
+  const ldMigas = migas([
+    { nombre: t("nav.home"), ruta: "/" },
+    { nombre: t("nav.catalogo"), ruta: "/catalogo" },
+    { nombre: categoria, ruta: `/catalogo?categoria=${p.category.slug}` },
+    { nombre, ruta: `/producto/${p.slug}` },
+  ]);
 
   return (
     <div className="container-x py-8">
       <ProductViews id={p.id} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([ld, ldMigas]) }} />
 
       <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
         <Link href="/" className="inline-flex min-h-12 items-center hover:text-navy lg:min-h-0">{t("nav.home")}</Link><Icon name="chevronRight" size={12} />

@@ -1,11 +1,12 @@
 import Icon from "@/components/brand/Icon";
+import { metaPagina } from "@/lib/seo";
 import { leerSeccion } from "@/lib/contenido-server";
 import { SITE, telefono, waHref } from "@/lib/site";
 import { getT } from "@/lib/i18n";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: t("contact.metaTitle") };
+  return metaPagina({ ruta: "/contacto", titulo: t("contact.metaTitle"), descripcion: t("seo.contact").replace("{phone}", telefono).replace("{email}", SITE.email).replace("{address}", SITE.direccion) });
 }
 
 // Coordenadas de la tienda en Artemisa. El mapa lleva el marcador para que la

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+import { metaPagina } from "@/lib/seo";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getBrandsCached, getCategoriesCached } from "@/lib/catalog";
@@ -19,12 +21,28 @@ const OPCIONES_OTROS = [
 ] as const;
 
 export const dynamic = "force-dynamic";
-export async function generateMetadata() {
-  const { t } = await getT();
-  return { title: t("cat2.title") };
-}
-
 type SP = Promise<Record<string, string | undefined>>;
+
+// Solo la categoría (o la marca) crea una página distinta para Google. La
+// búsqueda, el orden y los demás filtros generan miles de combinaciones casi
+// iguales: se dejan rastrear para seguir los enlaces, pero no se indexan.
+const FILTROS_SIN_INDICE = ["q", "orden", "disponible", "oferta", "vista3d", "min", "max", "make", "model", "year", "pagina"];
+
+export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
+  const s = await searchParams;
+  const { t, lang } = await getT();
+  const categoria = s.categoria ? (await getCategoriesCached()).find((c) => c.slug === s.categoria) : undefined;
+  const marca = !categoria && s.marca ? (await getBrandsCached()).find((b) => b.slug === s.marca) : undefined;
+  const nombre = categoria ? nombreCategoria(categoria, lang) : marca ? nombreMarca(marca, lang) : null;
+  const ruta = categoria ? `/catalogo?categoria=${categoria.slug}` : marca ? `/catalogo?marca=${marca.slug}` : "/catalogo";
+  const meta = metaPagina({
+    ruta,
+    titulo: nombre ? `${nombre} · ${t("cat2.title")}` : t("cat2.title"),
+    descripcion: nombre ? t("seo.catalogCategory").replace("{category}", nombre) : t("seo.catalog"),
+  });
+  const filtrado = FILTROS_SIN_INDICE.some((k) => s[k]) || (s.categoria && s.marca);
+  return filtrado ? { ...meta, robots: { index: false, follow: true } } : meta;
+}
 
 const ORDENES: [string, string][] = [["novedad", "catalog.sortNew"], ["precio", "catalog.sortPriceAsc"], ["precio-desc", "catalog.sortPriceDesc"], ["popular", "catalog.sortPopular"]];
 

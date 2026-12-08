@@ -166,13 +166,13 @@ export const SECCIONES: Seccion[] = [
     maxItems: 8,
     defecto: {
       eyebrow: "Quiénes somos",
-      title: "Impulsamos la movilidad de Cuba con piezas confiables",
-      subtitle: "Impacto Automotriz S.U.R.L. es una tienda especializada en partes, piezas, accesorios automotrices y medios de transporte eléctrico. Nuestro objetivo es que encuentres la pieza correcta sin complicaciones, con información clara y entrega en todo el país.",
+      title: "Repuestos para tu carro, desde Artemisa a toda Cuba",
+      subtitle: "Impacto Automotriz S.U.R.L. vende partes, piezas y accesorios para carros, además de triciclos y otros vehículos eléctricos. Cada ficha dice para qué marca, modelo y año sirve la pieza, y si te queda alguna duda nos escribes antes de pagar. Enviamos a las 15 provincias.",
       items: [
-        { icono: "shield", titulo: "Piezas con garantía", texto: "Trabajamos con proveedores seleccionados y respaldamos cada producto que vendemos." },
+        { icono: "shield", titulo: "Piezas con garantía", texto: "Si una pieza sale defectuosa, nos escribes con el número de pedido y la revisamos." },
         { icono: "car", titulo: "Asesoría real", texto: "Te ayudamos a identificar la pieza correcta según la marca, modelo y año de tu vehículo." },
-        { icono: "bolt", titulo: "Movilidad eléctrica", texto: "Impulsamos los medios de transporte eléctrico como solución eficiente y económica." },
-        { icono: "truck", titulo: "Entrega nacional", texto: "Llegamos a toda Cuba con varias modalidades de entrega y seguimiento de tu pedido." },
+        { icono: "bolt", titulo: "Movilidad eléctrica", texto: "Vendemos y rentamos triciclos y vehículos eléctricos, con sus baterías, cargadores y repuestos." },
+        { icono: "truck", titulo: "Entrega nacional", texto: "Entrega a domicilio, mensajería a otra provincia o recogida en la tienda, y puedes seguir el pedido en línea." },
       ],
     },
   },
@@ -187,8 +187,8 @@ export const SECCIONES: Seccion[] = [
       items: [
         { titulo: "+100", texto: "productos en catálogo" },
         { titulo: "15", texto: "provincias con entrega" },
-        { titulo: "24/7", texto: "tienda abierta" },
-        { titulo: "100%", texto: "pago seguro" },
+        { titulo: "24/7", texto: "pedidos en línea" },
+        { titulo: "4", texto: "formas de pago" },
       ],
     },
   },
@@ -206,7 +206,7 @@ export const SECCIONES: Seccion[] = [
     defecto: {
       eyebrow: "Atención al cliente",
       title: "Estamos para ayudarte",
-      subtitle: "Consúltanos por WhatsApp con la marca, modelo y año de tu vehículo, o escríbenos por correo. Te respondemos lo antes posible.",
+      subtitle: "Escríbenos por WhatsApp con la marca, modelo y año de tu carro, o mándanos un correo. Respondemos en horario de tienda.",
       items: [
         { icono: "mail", titulo: "Correo", texto: SITE.email },
         { icono: "clock", titulo: "Horario", texto: SITE.horario },
@@ -231,7 +231,7 @@ export const SECCIONES: Seccion[] = [
     defecto: {
       eyebrow: "Ayuda",
       title: "Preguntas frecuentes",
-      subtitle: "Resolvemos las dudas más comunes sobre compras, pagos, entregas y compatibilidad de piezas.",
+      subtitle: "Lo que más nos preguntan sobre compras, pagos, entregas y compatibilidad de piezas.",
       items: [
         { titulo: "¿Cómo sé si una pieza es compatible con mi vehículo?", texto: "En cada ficha indicamos las marcas, modelos y años compatibles. Además, puedes buscar por vehículo desde el inicio o guardar tus vehículos en «Mi garaje» para ver solo piezas compatibles. Si tienes dudas, escríbenos por WhatsApp con la marca, modelo y año." },
         { titulo: "¿Qué métodos de pago aceptan?", texto: "Aceptamos Tropipay y QvaPay (pago en línea), transferencia bancaria y pago en efectivo contra entrega o en el local. La confirmación del pago en línea es automática; la transferencia y el efectivo los confirmamos manualmente." },
@@ -271,7 +271,7 @@ export const SECCIONES: Seccion[] = [
     camposItem: [...conIcono, { key: "href", label: "Enlace (vacío = cifra)", tipo: "url" }],
     maxItems: 8,
     defecto: {
-      eyebrow: "Tienda oficial · {total}+ productos",
+      eyebrow: "{total}+ productos en catálogo",
       title: "La pieza correcta\npara tu vehículo,\na la primera.",
       subtitle: "Catálogo de partes, piezas y accesorios con compatibilidad por vehículo y pago en línea.",
       items: [
@@ -292,7 +292,7 @@ export const SECCIONES: Seccion[] = [
       { key: "title", label: "Título", ancho: true },
       { key: "subtitle", label: "Entradilla", tipo: "parrafo", ancho: true },
     ],
-    defecto: { eyebrow: "Explora por categoría", title: "Encuentra lo que buscas" },
+    defecto: { eyebrow: "Categorías", title: "Compra por tipo de pieza" },
   },
   {
     key: "portada-destacados",
@@ -339,7 +339,7 @@ export const SECCIONES: Seccion[] = [
     label: "Portada · marcas",
     descripcion: "Texto que introduce la tira de marcas.",
     campos: [{ key: "title", label: "Texto", ancho: true }],
-    defecto: { title: "Trabajamos con las mejores marcas" },
+    defecto: { title: "Marcas que vendemos" },
   },
   {
     key: "portada-pasos",
@@ -455,7 +455,7 @@ export const SECCIONES: Seccion[] = [
     camposItem: [{ key: "titulo", label: "Texto del botón" }, { key: "href", label: "Enlace", tipo: "url" }],
     maxItems: 4,
     defecto: {
-      title: "¿Listo para encontrar tu pieza?",
+      title: "¿Buscas una pieza en concreto?",
       items: [
         { titulo: "Explorar catálogo", href: "/catalogo" },
         { titulo: "Hablar con nosotros", href: "/contacto" },
@@ -601,7 +601,7 @@ export const SECCIONES: Seccion[] = [
     maxItems: 2,
     defecto: {
       title: "¿Necesitas mover una carga?",
-      subtitle: "Cuéntanos qué llevas, desde dónde y hasta dónde. Te respondemos con la mejor opción y el costo.",
+      subtitle: "Cuéntanos qué llevas, desde dónde y hasta dónde. Te decimos con qué vehículo lo movemos y cuánto cuesta.",
       items: [{ titulo: "Solicitar una cotización", href: "/contacto" }],
     },
   },
@@ -617,7 +617,7 @@ export const SECCIONES: Seccion[] = [
     defecto: {
       eyebrow: "Ahorra en tus piezas",
       title: "Ofertas del momento",
-      subtitle: "Precios rebajados por tiempo limitado en partes, piezas y accesorios. Aprovecha antes de que se agoten.",
+      subtitle: "Partes, piezas y accesorios rebajados mientras quede existencia. Al lado de cada precio ves el anterior.",
     },
   },
   {
@@ -693,7 +693,7 @@ export const SECCIONES: Seccion[] = [
     maxItems: 20,
     defecto: {
       title: "Envíos y entrega",
-      subtitle: "Trabajamos con varias modalidades de entrega para que recibas tus piezas donde las necesites, en toda Cuba.",
+      subtitle: "Cómo llega tu pedido: a domicilio, por mensajería a otra provincia, en un punto acordado o recogido en la tienda.",
       items: [
         { titulo: "Modalidades", texto: "Entrega a domicilio, mensajería a otras provincias, entrega en punto acordado y recogida en tienda. La disponibilidad depende de tu provincia y municipio y se muestra durante el checkout." },
         { titulo: "Tarifas", texto: "El costo del envío se calcula automáticamente según el método elegido, la provincia y el municipio. Algunos métodos son gratuitos a partir de un importe mínimo de compra." },
@@ -741,7 +741,7 @@ export const SECCIONES: Seccion[] = [
     maxItems: 20,
     defecto: {
       title: "Política de privacidad",
-      subtitle: "Protegemos tus datos personales y los usamos solo para gestionar tus pedidos y mejorar tu experiencia.",
+      subtitle: "Qué datos personales guardamos, para qué los usamos y cómo pedir que los corrijamos o los borremos.",
       items: [
         { titulo: "Datos que recopilamos", texto: "Nombre, correo, teléfono y dirección de entrega, necesarios para procesar y entregar tu pedido. Si creas una cuenta, también guardamos tu garaje, lista de deseos y valoraciones." },
         { titulo: "Uso de los datos", texto: "Utilizamos tus datos para gestionar pedidos, enviarte notificaciones relacionadas y, si lo autorizas, enviarte novedades. No vendemos tus datos a terceros." },
