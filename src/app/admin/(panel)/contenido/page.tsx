@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
-import { requirePage, textoPanel } from "@/lib/auth";
+import Link from "next/link";
+import { can, requirePage, textoPanel } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
+import { admT } from "@/lib/admin/textos";
 import { PageHeader } from "@/components/admin/ui";
 import ContenidoEditor from "@/components/admin/ContenidoEditor";
-import { SECCIONES } from "@/lib/contenido";
-import { componerSecciones, type FilaContenido, type IdiomaContenido } from "@/lib/contenido-server";
-import { ordenarSecciones } from "@/lib/contenido-orden";
+import { SECCIONES_AJUSTES } from "@/lib/contenido-orden";
+import { datosEditor } from "@/lib/admin/contenido-editor";
 
 export const dynamic = "force-dynamic";
 
@@ -15,22 +15,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("meta.adminContenido") };
 }
 
-export default async function ContenidoPage() {
-  await requirePage("content");
-  const filas = (await prisma.contentBlock.findMany()) as unknown as FilaContenido[];
-  const secciones = ordenarSecciones(SECCIONES);
-
-  // El editor trabaja con los dos idiomas a la vez: cada uno con lo guardado y,
-  // donde no haya fila, con el texto de fábrica (traducido si es inglés) para
-  // que se vea lo que la web muestra ahora mismo.
-  const deIdioma = (lang: IdiomaContenido) =>
-    componerSecciones(filas.filter((f) => (f.lang === "en" ? "en" : "es") === lang), lang);
-  const valores = { es: deIdioma("es"), en: deIdioma("en") };
-  const defectos = { es: componerSecciones([], "es"), en: componerSecciones([], "en") };
-  const guardadas = {
-    es: filas.filter((f) => f.lang !== "en").map((f) => f.key),
-    en: filas.filter((f) => f.lang === "en").map((f) => f.key),
-  };
+export default async function ContenidoPage({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
+  const u = await requirePage("content");
+  const { lang } = await getT();
+  const tx = admT(lang);
+  const { s } = await searchParams;
+  const datos = await datosEditor((k) => !SECCIONES_AJUSTES.includes(k));
 
   return (
     <>
@@ -40,8 +30,9 @@ export default async function ContenidoPage() {
           "Textos, servicios, datos de contacto y preguntas frecuentes, en español y en inglés. Los cambios se publican al guardar.",
           "Texts, services, contact details and frequently asked questions, in Spanish and English. Changes go live when you save.",
         )}
+        actions={can(u, "content") ? <Link href="/admin/ajustes" className="btn btn-ghost btn-sm">{tx("con.goSettings")}</Link> : undefined}
       />
-      <ContenidoEditor secciones={secciones} valores={valores} defectos={defectos} guardadas={guardadas} />
+      <ContenidoEditor {...datos} inicial={s} ayuda={tx("con.help")} />
     </>
   );
 }

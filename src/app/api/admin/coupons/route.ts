@@ -8,7 +8,19 @@ const Body = z.object({
   maxUses: z.number().int().min(1).nullish(), startsAt: z.string().nullish(), expiresAt: z.string().nullish(), active: z.boolean().default(true),
 });
 
-export const GET = handle(async (req: Request) => { const u = await requireAdmin(req, "coupons"); return Response.json(await prisma.coupon.findMany({ orderBy: { id: "desc" } })); });
+export const GET = handle(async (req: Request) => {
+  await requireAdmin(req, "coupons");
+  // Cada cupón con los pedidos (no cancelados) que lo usaron y lo descontado.
+  const [cupones, usos] = await Promise.all([
+    prisma.coupon.findMany({ orderBy: { id: "desc" } }),
+    prisma.order.groupBy({ by: ["couponCode"], where: { couponCode: { not: null }, status: { not: "CANCELED" } }, _count: { _all: true }, _sum: { discountUsd: true } }),
+  ]);
+  const porCodigo = new Map(usos.map((u) => [String(u.couponCode).toUpperCase(), u]));
+  return Response.json(cupones.map((c) => {
+    const u = porCodigo.get(c.code.toUpperCase());
+    return { ...c, orders: u?._count._all ?? 0, discountedUsd: Number(u?._sum.discountUsd ?? 0) };
+  }));
+});
 export const POST = handle(async (req: Request) => {
   const u = await requireAdmin(req, "coupons");
   const parsed = Body.parse(await req.json());

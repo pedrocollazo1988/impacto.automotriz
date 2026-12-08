@@ -50,3 +50,14 @@ describe("grupoDe", () => {
     expect(grupoDe(seccion("suelta", "Suelta"))).toBe("Suelta");
   });
 });
+
+import { areaDe, SECCIONES_AJUSTES } from "@/lib/contenido-orden";
+import { SECCIONES as TODAS } from "@/lib/contenido";
+describe("zonas del editor de contenido", () => {
+  it("cada sección cae en una zona conocida", () => {
+    expect(TODAS.filter((s) => areaDe(s.key) === "other").map((s) => s.key)).toEqual([]);
+  });
+  it("la prefactura y el carrito son ajustes, no textos de la web", () => {
+    for (const k of SECCIONES_AJUSTES) expect(areaDe(k)).toBe("settings");
+  });
+});

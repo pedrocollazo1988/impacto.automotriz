@@ -1,10 +1,14 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { PageHeader, Panel, PanelPad, EmptyState, Badge, inputCls } from "@/components/admin/ui";
+import DataTable, { usd, type Columna, type Filtro } from "@/components/admin/DataTable";
+import { useAdmT } from "@/components/admin/useAdmT";
 import Icon from "@/components/brand/Icon";
 import { usePreferences } from "@/components/site/Preferences";
 
-type C = { id: number; code: string; percentOff: number | null; amountOffUsd: string | null; minSubtotalUsd: string | null; maxUses: number | null; used: number; expiresAt: string | null; active: boolean };
+type C = { id: number; code: string; percentOff: number | null; amountOffUsd: string | null; minSubtotalUsd: string | null; maxUses: number | null; used: number; expiresAt: string | null; active: boolean; orders: number; discountedUsd: number };
+
+const estadoDe = (c: C) => (!c.active ? "off" : c.expiresAt && new Date(c.expiresAt) < new Date() ? "expired" : c.maxUses && c.used >= c.maxUses ? "exhausted" : "active");
 export default function Cupones() {
   const { t } = usePreferences();
   const [list, setList] = useState<C[]>([]); const [f, setF] = useState({ code: "", kind: "percent", value: "", min: "", maxUses: "", expiresAt: "" }); const [err, setErr] = useState("");
@@ -31,12 +35,41 @@ export default function Cupones() {
       </PanelPad>
       <Panel>
         {!list.length ? <EmptyState icon="tag" title={t("adm.cupones.emptyTitle")} hint={t("adm.cupones.emptyHint")} /> : (
-          <div className="adm-scroll">
-            <table className="adm-table"><thead><tr><th>{t("adm.cupones.code")}</th><th>{t("adm.cupones.discount")}</th><th>{t("adm.cupones.minimum")}</th><th>{t("adm.cupones.uses")}</th><th>{t("adm.cupones.expires")}</th><th /></tr></thead>
-              <tbody>{list.map((c) => <tr key={c.id} className={c.active ? "" : "text-slate-400"}><td className="font-mono text-xs font-semibold">{c.code}</td><td>{c.percentOff ? `${c.percentOff}%` : `${Number(c.amountOffUsd).toFixed(2)} USD`}</td><td className="text-slate-500">{c.minSubtotalUsd ?? "—"}</td><td>{c.used}{c.maxUses ? `/${c.maxUses}` : ""}</td><td className="text-slate-500">{c.expiresAt?.slice(0, 10) ?? "—"}</td>
-                <td className="text-right">{c.active ? <button className="btn btn-danger btn-xs" onClick={async () => { await fetch(`/api/admin/coupons?id=${c.id}`, { method: "DELETE" }); load(); }}><Icon name="close" size={12} /> {t("adm.cupones.deactivate")}</button> : <Badge tone="mute">{t("adm.cupones.inactive")}</Badge>}</td></tr>)}</tbody></table>
-          </div>
+          <TablaCupones list={list} load={load} />
         )}
       </Panel>
     </>);
+}
+
+function TablaCupones({ list, load }: { list: C[]; load: () => void }) {
+  const { t } = usePreferences();
+  const { tx } = useAdmT();
+  const etiqueta = useMemo(() => ({ active: tx("cup.active"), expired: tx("cup.expired"), exhausted: tx("cup.exhausted"), off: t("adm.cupones.inactive") }), [t, tx]);
+  const tono = { active: "ok", expired: "warn", exhausted: "warn", off: "mute" } as const;
+  const columnas = useMemo<Columna<C>[]>(() => [
+    { key: "code", label: t("adm.cupones.code"), value: (c) => c.code, className: "font-mono text-xs font-semibold" },
+    { key: "discount", label: t("adm.cupones.discount"), value: (c) => (c.percentOff ? `${c.percentOff}%` : `${Number(c.amountOffUsd).toFixed(2)} USD`), sortable: false },
+    { key: "min", label: t("adm.cupones.minimum"), value: (c) => (c.minSubtotalUsd ? Number(c.minSubtotalUsd) : null), numeric: true },
+    { key: "uses", label: t("adm.cupones.uses"), value: (c) => c.used, exportValue: (c) => `${c.used}${c.maxUses ? `/${c.maxUses}` : ""}`, render: (c) => `${c.used}${c.maxUses ? `/${c.maxUses}` : ""}`, numeric: true },
+    { key: "orders", label: tx("cup.col.orders"), value: (c) => c.orders, numeric: true, format: "0" },
+    { key: "discounted", label: tx("cup.col.discounted"), value: (c) => c.discountedUsd, render: (c) => usd(c.discountedUsd), numeric: true },
+    { key: "expires", label: t("adm.cupones.expires"), value: (c) => c.expiresAt?.slice(0, 10) ?? null, className: "text-slate-500" },
+    { key: "status", label: tx("cup.col.status"), value: (c) => etiqueta[estadoDe(c)], render: (c) => <Badge tone={tono[estadoDe(c)]}>{etiqueta[estadoDe(c)]}</Badge> },
+  ], [t, tx, etiqueta]); // eslint-disable-line react-hooks/exhaustive-deps
+  const filtros = useMemo<Filtro<C>[]>(() => [
+    { key: "status", label: tx("cup.col.status"), get: estadoDe, options: (["active", "expired", "exhausted", "off"] as const).map((v) => ({ value: v, label: etiqueta[v] })) },
+  ], [tx, etiqueta]);
+  return (
+    <DataTable
+      rows={list}
+      columns={columnas}
+      rowKey={(c) => c.id}
+      filters={filtros}
+      exportName={t("adm.cupones.title")}
+      rowClassName={(c) => (c.active ? "" : "text-slate-400")}
+      actions={(c) => c.active ? (
+        <button className="btn btn-danger btn-xs" onClick={async () => { await fetch(`/api/admin/coupons?id=${c.id}`, { method: "DELETE" }); load(); }}><Icon name="close" size={12} /> {t("adm.cupones.deactivate")}</button>
+      ) : null}
+    />
+  );
 }

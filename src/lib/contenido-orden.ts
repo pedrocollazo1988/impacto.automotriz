@@ -68,3 +68,25 @@ export function ordenarSecciones(secciones: Seccion[]): Seccion[] {
 export function grupoDe(seccion: Seccion, lang = "es"): string {
   return panelTexto(seccion.label, lang).split(" · ")[0] || "General";
 }
+
+/** Secciones que no son texto de la web sino ajustes de la tienda: van en su
+ *  propia página del panel («Prefactura y carrito»), no en «Contenido». */
+export const SECCIONES_AJUSTES = ["facturacion", "carrito-config"];
+
+export type Area = "home" | "shop" | "services" | "company" | "help" | "menus" | "settings" | "other";
+
+const AREAS: [Area, string[]][] = [
+  ["home", ["portada-"]],
+  ["shop", ["catalogo-", "ofertas-", "novedades-", "marcas-", "despiece-"]],
+  ["services", ["servicios-", "renta-", "carga-"]],
+  ["company", ["nosotros-", "contacto-", "testimonios-", "blog-"]],
+  ["help", ["faq", "garantia-", "politicas-"]],
+  ["menus", ["menu-"]],
+  ["settings", SECCIONES_AJUSTES],
+];
+
+/** Zona del panel en la que se agrupa una sección (por la página que edita). */
+export function areaDe(key: string): Area {
+  for (const [area, prefijos] of AREAS) if (prefijos.some((p) => key === p || key.startsWith(p))) return area;
+  return "other";
+}

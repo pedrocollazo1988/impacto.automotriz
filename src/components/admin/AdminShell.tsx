@@ -9,13 +9,15 @@ import AdminThemeSwitch from "@/components/admin/AdminThemeSwitch";
 import { LanguageToggle, usePreferences } from "@/components/site/Preferences";
 
 export type NavLink = { href: string; label: string; icon: string; exact?: boolean };
+export type NavGroup = { label: string; links: NavLink[] };
 
-export default function AdminShell({ links, userName, role, children }: { links: NavLink[]; userName: string; role: string; children: React.ReactNode }) {
+export default function AdminShell({ groups, userName, role, children }: { groups: NavGroup[]; userName: string; role: string; children: React.ReactNode }) {
   const path = usePathname();
   const { t } = usePreferences();
   const [open, setOpen] = useState(false);
   useEffect(() => { setOpen(false); }, [path]);
 
+  const links = groups.flatMap((g) => g.links);
   const isActive = (l: NavLink) => (l.exact ? path === l.href : path === l.href || path.startsWith(l.href + "/"));
   const current = [...links].sort((a, b) => b.href.length - a.href.length).find(isActive);
   const initials = userName.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";
@@ -29,10 +31,15 @@ export default function AdminShell({ links, userName, role, children }: { links:
           <span className="pl-1 font-mono text-[10px] uppercase tracking-[0.2em] text-white/50">{t("adm.shell.tagline")}</span>
         </div>
         <nav className="adm-nav">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="adm-navlink" aria-current={isActive(l) ? "page" : undefined}>
-              <Icon name={l.icon} size={17} /> {l.label}
-            </Link>
+          {groups.map((g) => (
+            <div key={g.label} className="adm-navgroup">
+              <p className="adm-navgroup-title">{g.label}</p>
+              {g.links.map((l) => (
+                <Link key={l.href} href={l.href} className="adm-navlink" aria-current={l === current ? "page" : undefined}>
+                  <Icon name={l.icon} size={17} /> {l.label}
+                </Link>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="adm-user">

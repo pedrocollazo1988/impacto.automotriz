@@ -1,9 +1,10 @@
 "use client";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import Icon, { NOMBRES_ICONO } from "@/components/brand/Icon";
 import { Field, inputCls, Modal } from "@/components/admin/ui";
 import { usePreferences } from "@/components/site/Preferences";
-import { grupoDe } from "@/lib/contenido-orden";
+import { areaDe, SECCIONES_AJUSTES, type Area } from "@/lib/contenido-orden";
+import { useAdmT } from "./useAdmT";
 import { panelTexto } from "@/lib/contenido-en";
 import type { Bloque, Item, Seccion } from "@/lib/contenido";
 
@@ -14,7 +15,14 @@ type Props = {
   valores: PorIdioma<Record<string, Bloque>>;
   defectos: PorIdioma<Record<string, Bloque>>;
   guardadas: PorIdioma<string[]>;
+  /** Sección abierta al entrar (?s=clave). */
+  inicial?: string;
+  /** Nota de ayuda bajo el selector de idioma. */
+  ayuda?: React.ReactNode;
 };
+
+const ORDEN_ZONAS: Area[] = ["home", "shop", "services", "company", "help", "menus", "settings", "other"];
+const normalizarTexto = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 const ICONOS = NOMBRES_ICONO.filter((n) => n !== "spinner");
 // «Español» e «English» se quedan en su propio idioma: son los nombres de las
@@ -26,10 +34,12 @@ const IDIOMAS: { code: Idioma; label: string }[] = [
 
 const marcar = (claves: string[]) => Object.fromEntries(claves.map((k) => [k, true]));
 
-export default function ContenidoEditor({ secciones, valores, defectos, guardadas }: Props) {
+export default function ContenidoEditor({ secciones, valores, defectos, guardadas, inicial, ayuda }: Props) {
   const { t, lang } = usePreferences();
   const [idioma, setIdioma] = useState<Idioma>("es");
-  const [abierta, setAbierta] = useState<string | null>(secciones[0]?.key ?? null);
+  const [abierta, setAbierta] = useState<string | null>(
+    (inicial && secciones.some((x) => x.key === inicial) ? inicial : null) ?? secciones[0]?.key ?? null,
+  );
   const [estado, setEstado] = useState<PorIdioma<Record<string, Bloque>>>(valores);
   const [guardado, setGuardado] = useState<PorIdioma<Record<string, boolean>>>({
     es: marcar(guardadas.es),
@@ -39,7 +49,8 @@ export default function ContenidoEditor({ secciones, valores, defectos, guardada
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [subiendo, setSubiendo] = useState<string | null>(null);
   const [confirmar, setConfirmar] = useState<Seccion | null>(null);
-  const [avanzado, setAvanzado] = useState(false);
+  const [busca, setBusca] = useState("");
+  const { tx } = useAdmT();
 
   const nombreIdioma = IDIOMAS.find((i) => i.code === idioma)?.label ?? idioma;
   const delIdioma = estado[idioma];
@@ -142,7 +153,14 @@ export default function ContenidoEditor({ secciones, valores, defectos, guardada
     }
   };
 
-  let grupoAnterior = "";
+  // Lista lateral agrupada por zona de la web y filtrada por el buscador.
+  const q = normalizarTexto(busca);
+  const zonas = ORDEN_ZONAS.map((zona) => ({
+    zona,
+    secciones: secciones.filter((sec) => areaDe(sec.key) === zona && (!q || normalizarTexto(`${panelTexto(sec.label, lang)} ${panelTexto(sec.descripcion, lang)}`).includes(q))),
+  })).filter((z) => z.secciones.length);
+  const sec = secciones.find((x) => x.key === abierta) ?? null;
+
   return (
     <div className="space-y-3">
       <div className="adm-panel flex flex-wrap items-center gap-3 px-4 py-3">
@@ -170,18 +188,12 @@ export default function ContenidoEditor({ secciones, valores, defectos, guardada
         </div>
       </div>
 
-      <div className="adm-panel flex items-start gap-3 px-4 py-3 text-sm text-slate-600">
-        <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]"><Icon name="info" size={16} /></span>
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold text-navy">{t("adm.contenido.helpTitle")}</p>
-          <p className="mt-0.5 text-xs leading-relaxed">
-            {avanzado ? t("adm.contenido.helpAdvanced") : t("adm.contenido.helpSimple")}
-          </p>
-          <button type="button" onClick={() => setAvanzado((v) => !v)} className="btn btn-ghost btn-sm mt-2">
-            <Icon name={avanzado ? "eye" : "wrench"} size={14} /> {avanzado ? t("adm.contenido.simpleView") : t("adm.contenido.advancedView")}
-          </button>
+      {ayuda && (
+        <div className="adm-panel flex items-start gap-3 px-4 py-3 text-sm text-slate-600">
+          <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]"><Icon name="info" size={16} /></span>
+          <div className="min-w-0 flex-1 text-xs leading-relaxed">{ayuda}</div>
         </div>
-      </div>
+      )}
 
       {aviso && (
         <div className={`adm-panel px-4 py-3 text-sm font-medium ${aviso.tipo === "ok" ? "text-emerald-700" : "text-red-600"}`} role="status">
@@ -189,61 +201,73 @@ export default function ContenidoEditor({ secciones, valores, defectos, guardada
         </div>
       )}
 
-      {secciones.map((sec) => {
-        if (!avanzado && (sec.key === "facturacion" || sec.key === "carrito-config")) return null;
-        const b = delIdioma[sec.key];
-        const activa = abierta === sec.key;
-        const max = sec.maxItems ?? 30;
-        const fijo = sec.key === "facturacion" || sec.key === "carrito-config";
-        const camposItem = sec.camposItem ?? [];
-        const grupo = grupoDe(sec, lang);
-        const nuevoGrupo = grupo !== grupoAnterior;
-        grupoAnterior = grupo;
-        return (
-          <Fragment key={sec.key}>
-            {nuevoGrupo && (
-              <div className="flex items-center gap-3 px-1 pt-3 first:pt-0">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">{grupo}</span>
-                <span className="h-px flex-1 bg-slate-200" />
+      <div className="grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        {/* Índice de secciones */}
+        <nav className="adm-panel lg:sticky lg:top-20" aria-label={tx("con.sections")}>
+          {secciones.length > 4 && (
+            <div className="border-b border-slate-100 p-3">
+              <div className="relative">
+                <Icon name="search" size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input type="search" className="input input-sm w-full pl-8" placeholder={tx("con.search")} aria-label={tx("con.search")} value={busca} onChange={(e) => setBusca(e.target.value)} />
               </div>
-            )}
+            </div>
+          )}
+          <div className="max-h-[70vh] overflow-y-auto p-2">
+            {zonas.map((z) => (
+              <div key={z.zona} className="mb-2 last:mb-0">
+                {zonas.length > 1 && <p className="px-2 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">{tx(`con.area.${z.zona}` as "con.area.home")}</p>}
+                {z.secciones.map((x) => {
+                  const activa = x.key === abierta;
+                  const nombre = panelTexto(x.label, lang);
+                  // Se quita «Portada · » solo si toda la zona es de la misma página;
+                  // en «Tienda» hay varios «encabezado» y hace falta el nombre entero.
+                  const paginas = new Set(z.secciones.map((y) => panelTexto(y.label, lang).split(" · ")[0]));
+                  const corto = paginas.size === 1 && nombre.includes(" · ") ? nombre.split(" · ").slice(1).join(" · ") : nombre;
+                  return (
+                    <button
+                      key={x.key}
+                      type="button"
+                      onClick={() => setAbierta(x.key)}
+                      aria-current={activa ? "true" : undefined}
+                      className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition ${activa ? "bg-[color:var(--color-navy)] text-white" : "text-slate-700 hover:bg-slate-100"}`}
+                    >
+                      <span className="min-w-0 flex-1 truncate first-letter:uppercase">{zonas.length > 1 ? corto : nombre}</span>
+                      {!guardadoEn[x.key] ? (
+                        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${activa ? "bg-white/60" : "bg-slate-300"}`} title={t("adm.contenido.notSaved")} />
+                      ) : (
+                        <Icon name="check" size={13} className={activa ? "text-white/80" : "text-emerald-600"} />
+                      )}
+                      {!delIdioma[x.key]?.visible && <Icon name="eyeOff" size={13} className={activa ? "text-white/70" : "text-slate-400"} />}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </nav>
+
+        {/* Editor de la sección elegida */}
+        {!sec ? (
+          <div className="adm-panel adm-empty"><Icon name="edit" size={28} /><p>{tx("con.pick")}</p></div>
+        ) : (() => {
+          const b = delIdioma[sec.key];
+          const max = sec.maxItems ?? 30;
+          const fijo = SECCIONES_AJUSTES.includes(sec.key);
+          const camposItem = sec.camposItem ?? [];
+          return (
           <section className="adm-panel overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setAbierta(activa ? null : sec.key)}
-              aria-expanded={activa}
-              className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-slate-50"
-            >
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]">
-                <Icon name={guardadoEn[sec.key] ? "check" : "info"} size={16} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-display text-sm font-bold text-navy">{panelTexto(sec.label, lang)}</span>
-                <span className="block truncate text-xs text-slate-500">{panelTexto(sec.descripcion, lang)}</span>
-              </span>
-              {!guardadoEn[sec.key] && (
-                <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amber-700">
-                  {t("adm.contenido.notSaved")}
-                </span>
-              )}
-              <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                {camposItem.length ? t("adm.contenido.itemsCount").replace("{count}", String(b.items.length)) : t("adm.contenido.block")}
-              </span>
-              <Icon name={activa ? "minus" : "plus"} size={16} className="shrink-0 text-slate-400" />
-            </button>
+            <header className="flex flex-wrap items-start gap-3 border-b border-slate-100 px-4 py-3.5">
+              <div className="min-w-0 flex-1">
+                <h2 className="font-display text-base font-bold text-navy">{panelTexto(sec.label, lang)}</h2>
+                <p className="text-xs text-slate-500">{panelTexto(sec.descripcion, lang)}</p>
+              </div>
+              <span className="flex items-center gap-1 text-xs font-semibold text-slate-500"><Icon name="globe" size={13} /> {t("adm.contenido.editing").replace("{lang}", nombreIdioma)}</span>
+            </header>
 
-            {activa && (
-              <div className="space-y-4 border-t border-slate-100 px-4 py-4">
-                <p className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                  <Icon name="globe" size={13} />
-                  {t("adm.contenido.editing").replace("{lang}", nombreIdioma)}
-                </p>
-
+              <div className="space-y-4 px-4 py-4">
                 {sec.campos.length > 0 && (
                   <div className="grid gap-3 sm:grid-cols-2">
-                    {sec.campos.map((c) => {
-                      if (!avanzado && c.tipo === "icono") return null;
-                      return (
+                    {sec.campos.map((c) => (
                       <div key={c.key} className={c.ancho ? "sm:col-span-2" : ""}>
                         <Field label={panelTexto(c.label, lang)}>
                           {c.tipo === "parrafo" ? (
@@ -268,17 +292,40 @@ export default function ContenidoEditor({ secciones, valores, defectos, guardada
                           )}
                         </Field>
                       </div>
-                      );
-                    })}
+                    ))}
                   </div>
                 )}
 
-                {camposItem.length > 0 ? (
+                {fijo && camposItem.length > 0 ? (
+                  // Ajustes fijos (prefactura, carrito): cada dato con su valor, sin
+                  // poder renombrar ni quitar filas, que la prefactura busca por nombre.
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {b.items.map((it, i) => {
+                      // Largo según el texto de fábrica: si dependiera de lo escrito,
+                      // el campo cambiaría de tipo a mitad de frase y perdería el foco.
+                      const largo = (defectos[idioma][sec.key]?.items[i]?.texto ?? "").length > 60;
+                      return (
+                      <div key={i} className={largo ? "sm:col-span-2" : ""}>
+                        <Field label={it.titulo || t("adm.contenido.element").replace("{n}", String(i + 1))}>
+                          {largo ? (
+                            <textarea className={inputCls} rows={2} value={it.texto ?? ""} onChange={(e) => cambiarItem(sec.key, i, "texto", e.target.value)} />
+                          ) : (
+                            <input className={inputCls} value={it.texto ?? ""} onChange={(e) => cambiarItem(sec.key, i, "texto", e.target.value)} />
+                          )}
+                        </Field>
+                      </div>
+                      );
+                    })}
+                  </div>
+                ) : camposItem.length > 0 ? (
                   <div className="space-y-3">
                     {b.items.map((it, i) => (
                       <div key={i} className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
                         <div className="mb-2 flex items-center justify-between gap-2">
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">{it.titulo || t("adm.contenido.element").replace("{n}", String(i + 1))}</span>
+                          <span className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                            {it.icono && <Icon name={it.icono} size={14} className="text-[color:var(--color-action-deep)]" />}
+                            {it.titulo || t("adm.contenido.element").replace("{n}", String(i + 1))}
+                          </span>
                           {!fijo && (
                             <div className="flex gap-1">
                               <button type="button" className="btn btn-quiet btn-xs" onClick={() => mover(sec.key, i, -1)} disabled={i === 0} aria-label={t("adm.contenido.ariaUp")}>
@@ -294,9 +341,7 @@ export default function ContenidoEditor({ secciones, valores, defectos, guardada
                           )}
                         </div>
                         <div className="grid gap-2 sm:grid-cols-2">
-                          {camposItem.map((c) => {
-                            if (!avanzado && c.tipo === "icono") return null;
-                            return (
+                          {camposItem.map((c) => (
                             <div key={c.key} className={c.ancho ? "sm:col-span-2" : ""}>
                               <Field label={panelTexto(c.label, lang)}>
                                 {c.tipo === "icono" ? (
@@ -311,7 +356,7 @@ export default function ContenidoEditor({ secciones, valores, defectos, guardada
                                 ) : c.tipo === "parrafo" ? (
                                   <textarea
                                     className={inputCls}
-                                    rows={3}
+                                    rows={fijo ? 1 : 3}
                                     value={(it as Record<string, string | undefined>)[c.key] ?? ""}
                                     onChange={(e) => cambiarItem(sec.key, i, c.key as keyof Item, e.target.value)}
                                   />
@@ -322,6 +367,7 @@ export default function ContenidoEditor({ secciones, valores, defectos, guardada
                                       placeholder={c.tipo === "imagen" ? t("adm.contenido.imagePlaceholder") : undefined}
                                       value={(it as Record<string, string | undefined>)[c.key] ?? ""}
                                       onChange={(e) => cambiarItem(sec.key, i, c.key as keyof Item, e.target.value)}
+                                      readOnly={fijo && c.key === "titulo"}
                                     />
                                     {c.tipo === "imagen" && (
                                       <>
@@ -340,8 +386,7 @@ export default function ContenidoEditor({ secciones, valores, defectos, guardada
                                 )}
                               </Field>
                             </div>
-                            );
-                          })}
+                          ))}
                         </div>
                       </div>
                     ))}
@@ -354,31 +399,30 @@ export default function ContenidoEditor({ secciones, valores, defectos, guardada
                 ) : null}
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                  <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-                    <input
-                      type="checkbox"
-                      checked={b.visible}
-                      onChange={(e) => cambiar(sec.key, "visible", e.target.checked)}
-                    />
-                    {avanzado ? t("adm.contenido.visibleOnSite") : t("adm.contenido.showSection")}
-                  </label>
+                  {fijo ? <span /> : (
+                    <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                      <input
+                        type="checkbox"
+                        checked={b.visible}
+                        onChange={(e) => cambiar(sec.key, "visible", e.target.checked)}
+                      />
+                      {t("adm.contenido.showSection")}
+                    </label>
+                  )}
                   <div className="flex gap-2">
-                    {avanzado && (
-                      <button type="button" className="btn btn-quiet btn-sm" onClick={() => setConfirmar(sec)} disabled={!guardadoEn[sec.key]}>
-                        <Icon name="refresh" size={14} /> {t("adm.contenido.originalText")}
-                      </button>
-                    )}
+                    <button type="button" className="btn btn-quiet btn-sm" onClick={() => setConfirmar(sec)} disabled={!guardadoEn[sec.key]}>
+                      <Icon name="refresh" size={14} /> {t("adm.contenido.originalText")}
+                    </button>
                     <button type="button" className="btn btn-primary btn-sm" onClick={() => guardar(sec)} disabled={ocupado === sec.key}>
                       {ocupado === sec.key ? t("adm.contenido.saving") : t("adm.contenido.save")}
                     </button>
                   </div>
                 </div>
               </div>
-            )}
           </section>
-          </Fragment>
-        );
-      })}
+          );
+        })()}
+      </div>
 
       <Modal open={!!confirmar} title={t("adm.contenido.restoreTitle")} onClose={() => setConfirmar(null)}>
         <p className="text-sm text-slate-600">

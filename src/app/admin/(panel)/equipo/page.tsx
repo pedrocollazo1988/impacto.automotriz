@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { PageHeader, Panel, PanelPad, EmptyState, Badge, inputCls, Modal } from "@/components/admin/ui";
+import DataTable, { fechaHora } from "@/components/admin/DataTable";
 import Icon from "@/components/brand/Icon";
 import PasswordField from "@/components/PasswordField";
 import { usePreferences } from "@/components/site/Preferences";
@@ -34,12 +35,25 @@ export default function Equipo() {
       </PanelPad>
       <Panel>
         {!list.length ? <EmptyState icon="user" title={t("adm.equipo.emptyTitle")} hint={t("adm.equipo.emptyHint")} /> : (
-          <div className="adm-scroll">
-            <table className="adm-table"><thead><tr><th>{t("adm.equipo.name")}</th><th>{t("adm.equipo.email")}</th><th>{t("adm.equipo.role")}</th><th>{t("adm.equipo.lastLogin")}</th><th /></tr></thead>
-              <tbody>{list.map((u) => <tr key={u.id} className={u.active ? "" : "text-slate-400"}><td className="font-medium">{u.name}{!u.active && <Badge tone="mute">{t("adm.equipo.inactive")}</Badge>}</td><td className="text-slate-500">{u.email}</td>
-                <td><select className="input input-sm" value={u.role} onChange={(e) => send({ ...u, role: e.target.value })}>{ROLES.map(([v]) => <option key={v} value={v}>{ROLE_LABEL[v]}</option>)}</select></td><td className="whitespace-nowrap text-slate-500">{u.lastLoginAt?.slice(0, 16).replace("T", " ") ?? "—"}</td>
-                <td className="whitespace-nowrap text-right"><button className="btn btn-quiet btn-xs" onClick={() => { setPwFor(u); setPw(""); }}><Icon name="shield" size={12} /> {t("adm.equipo.changePassword")}</button><button className={`btn btn-xs ${u.active ? "btn-danger" : "btn-ghost"}`} onClick={() => send({ ...u, active: !u.active })}><Icon name={u.active ? "close" : "check"} size={12} /> {u.active ? t("adm.equipo.deactivate") : t("adm.equipo.activate")}</button></td></tr>)}</tbody></table>
-          </div>
+          <DataTable
+            rows={list}
+            rowKey={(u) => u.id}
+            exportName={t("adm.equipo.title")}
+            rowClassName={(u) => (u.active ? "" : "text-slate-400")}
+            filters={[{ key: "role", label: t("adm.equipo.role"), get: (u) => u.role, options: ROLES.map(([v]) => ({ value: v, label: ROLE_LABEL[v] })) }]}
+            columns={[
+              { key: "name", label: t("adm.equipo.name"), value: (u) => u.name, render: (u) => <span className="font-medium">{u.name} {!u.active && <Badge tone="mute">{t("adm.equipo.inactive")}</Badge>}</span> },
+              { key: "email", label: t("adm.equipo.email"), value: (u) => u.email, className: "text-slate-500" },
+              { key: "role", label: t("adm.equipo.role"), value: (u) => ROLE_LABEL[u.role] ?? u.role, render: (u) => <select className="input input-sm" value={u.role} onChange={(e) => send({ ...u, role: e.target.value })}>{ROLES.map(([v]) => <option key={v} value={v}>{ROLE_LABEL[v]}</option>)}</select> },
+              { key: "last", label: t("adm.equipo.lastLogin"), value: (u) => (u.lastLoginAt ? new Date(u.lastLoginAt) : null), exportValue: (u) => (u.lastLoginAt ? fechaHora(u.lastLoginAt) : ""), render: (u) => <span className="whitespace-nowrap text-slate-500">{u.lastLoginAt ? fechaHora(u.lastLoginAt) : "—"}</span> },
+            ]}
+            actions={(u) => (
+              <>
+                <button className="btn btn-quiet btn-xs" onClick={() => { setPwFor(u); setPw(""); }}><Icon name="shield" size={12} /> {t("adm.equipo.changePassword")}</button>
+                <button className={`btn btn-xs ${u.active ? "btn-danger" : "btn-ghost"}`} onClick={() => send({ ...u, active: !u.active })}><Icon name={u.active ? "close" : "check"} size={12} /> {u.active ? t("adm.equipo.deactivate") : t("adm.equipo.activate")}</button>
+              </>
+            )}
+          />
         )}
       </Panel>
       <Modal open={!!pwFor} title={t("adm.equipo.passwordTitle").replace("{name}", pwFor?.name ?? "")} onClose={() => setPwFor(null)}>

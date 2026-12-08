@@ -7,6 +7,7 @@ import { leerSeccion } from "@/lib/contenido-server";
 import { pagoTexto } from "@/lib/pagos-i18n";
 import { getT } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
+import { admT } from "@/lib/admin/textos";
 import PrintButton from "@/components/PrintButton";
 import Logo from "@/components/brand/Logo";
 
@@ -107,10 +108,15 @@ export default async function PrefacturaAdmin({ params }: { params: Promise<{ id
     <div className="min-h-screen bg-slate-100 print:bg-white">
       <div className="factura mx-auto my-6 max-w-[210mm] bg-white p-6 text-[12px] leading-snug text-slate-700 shadow-sm print:my-0 print:max-w-none print:p-0 print:shadow-none">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
-          <Link href="/admin" className="rounded border border-slate-300 px-3 py-1.5 text-sm font-semibold text-navy hover:bg-slate-50">
+          <Link href="/admin/pedidos" className="rounded border border-slate-300 px-3 py-1.5 text-sm font-semibold text-navy hover:bg-slate-50">
             ← {t("adm.pedidos.backToOrders")}
           </Link>
-          <PrintButton />
+          <span className="flex flex-wrap items-center gap-2">
+            <Link href="/admin/ajustes" className="rounded border border-slate-300 px-3 py-1.5 text-sm font-semibold text-navy hover:bg-slate-50">
+              {admT(lang)("ped.invoiceData")}
+            </Link>
+            <PrintButton />
+          </span>
         </div>
 
         {/* Cabecera */}
