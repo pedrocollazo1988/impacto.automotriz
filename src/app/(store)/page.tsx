@@ -161,7 +161,7 @@ export default async function Home() {
       {/* ── Banner: fotos de destacados detrás, titular en mayúsculas y buscador por vehículo ── */}
       <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
         <HeroBackdrop images={fotosHero} />
-        <div className={`container-x relative grid grid-cols-1 items-center gap-8 py-10 sm:py-14 lg:gap-12 lg:py-20 ${giro ? "lg:grid-cols-2 lg:gap-y-6" : "lg:grid-cols-[1.1fr_0.9fr]"}`}>
+        <div className={`container-x relative grid grid-cols-1 items-center gap-8 ${giro ? "pb-10 pt-5 sm:pb-14 sm:pt-8 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-6 lg:pb-16 lg:pt-8" : "py-10 sm:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-20"}`}>
           <div className={giro ? "lg:col-start-1" : ""}>
             <span className="eyebrow !text-[color:var(--color-emphasis)]">{heroEyebrow}</span>
             <h1 className="mt-3 font-display text-[2.3rem] font-extrabold uppercase leading-[0.98] tracking-tight sm:text-6xl lg:text-[3.4rem]">
@@ -175,7 +175,7 @@ export default async function Home() {
             {!giro && heroTexto}
           </div>
           {giro && (
-            <div className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+            <div className="order-first min-w-0 lg:order-none lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-start">
               <HeroGiro datos={giro} />
             </div>
           )}

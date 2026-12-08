@@ -8,6 +8,7 @@ import StoreBars from "@/components/site/StoreBars";
 import StoreChrome from "@/components/site/StoreChrome";
 import SiteFooter from "@/components/site/SiteFooter";
 import ActionRail from "@/components/site/ActionRail";
+import Intro from "@/components/site/Intro";
 import { getMenuEmpresa, getMenuPrincipal } from "@/lib/menu-server";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
@@ -21,6 +22,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   return (
     <VehicleProvider>
     <CartProvider ttlHoras={horas} aviso={aviso}>
+      <Intro />
       <PwaRegister />
       <Analytics />
       <SiteHeader navPrincipal={menuPrincipal} navEmpresa={menuEmpresa} />

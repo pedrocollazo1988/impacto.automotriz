@@ -491,3 +491,15 @@
 .dark .estado-tienda.is-closed { color: #fbbf24; }
 .dark .mapa-tienda { border-color: #24314a; }
 .dark .mapa-tienda iframe { filter: invert(0.9) hue-rotate(180deg) saturate(0.7) brightness(0.95); }
+
+/* Entrada con el logo (Intro.tsx): grande → tamaño normal, y el fondo se va. */
+.intro-ia {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+  background: var(--color-navy-deep); pointer-events: none;
+  animation: intro-salida 0.4s ease-in 0.95s forwards;
+}
+.intro-ia-logo { text-align: center; display: flex; flex-direction: column; align-items: center; animation: intro-logo 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes intro-logo { from { opacity: 0; transform: scale(2.2); } 35% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
+@keyframes intro-salida { to { opacity: 0; visibility: hidden; } }
+html[data-sin-intro] .intro-ia { display: none; }
+@media (prefers-reduced-motion: reduce) { .intro-ia { display: none; } }
