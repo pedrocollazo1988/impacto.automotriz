@@ -5,6 +5,7 @@
 // Con ORIGEN_DATABASE_URL (la base PostgreSQL de Vercel) copia todos los datos,
 // fotos y vídeos incluidos, una sola vez: deja una marca en AuditLog y no repite.
 import { execSync } from "node:child_process";
+import crypto from "node:crypto";
 
 const url = process.env.DATABASE_URL ?? "";
 if (process.env.CI || process.env.SKIP_MIGRATE || !/^mysql:\/\//.test(url)) {
@@ -35,5 +36,22 @@ if (process.env.CI || process.env.SKIP_MIGRATE || !/^mysql:\/\//.test(url)) {
     } else {
       console.log("[migrar] la base ya tiene datos: no se carga el catálogo inicial");
     }
+  }
+
+  // Con ASEGURAR_ADMIN=1, deja ADMIN_EMAIL como administrador con ADMIN_PASSWORD
+  // (lo crea o le cambia la clave). Sirve para recuperar el acceso al panel sin
+  // tocar la base a mano. Quitar la variable después de usarla.
+  if (process.env.ASEGURAR_ADMIN === "1" && process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
+    const email = process.env.ADMIN_EMAIL.trim().toLowerCase();
+    const salt = crypto.randomBytes(16).toString("hex");
+    const passwordHash = `${salt}:${crypto.scryptSync(process.env.ADMIN_PASSWORD, salt, 64).toString("hex")}`;
+    const prisma = new PrismaClient();
+    await prisma.staffUser.upsert({
+      where: { email },
+      create: { email, name: "Administrador", role: "ADMIN", passwordHash },
+      update: { passwordHash, role: "ADMIN", active: true },
+    });
+    await prisma.$disconnect();
+    console.log(`[migrar] administrador ${email} listo`);
   }
 }
