@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { metaPagina } from "@/lib/seo";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import Icon from "@/components/brand/Icon";
@@ -8,7 +9,7 @@ import { nombreProducto } from "@/lib/datos-i18n";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("reviews2.meta") };
+  return metaPagina({ ruta: "/testimonios", titulo: t("reviews2.meta"), descripcion: t("seo.reviews") });
 }
 export const dynamic = "force-dynamic";
 

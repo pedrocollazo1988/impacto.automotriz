@@ -9,7 +9,7 @@ import { motivoTexto } from "./pedido-i18n";
 
 const BRAND = {
   azul: "#0b2a5b",
-  turquesa: "#0e7490",
+  turquesa: "#1f5fad", // azul de acción de la paleta (6,4:1 sobre blanco)
   fondo: "#eef3f9",
   texto: "#334155",
   textoSuave: "#475569",

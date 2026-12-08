@@ -5,7 +5,7 @@ import { useVehicle, type MiVehiculo } from "@/components/VehicleProvider";
 import { usePreferences } from "@/components/site/Preferences";
 
 // Barra compacta que recuerda el vehículo del cliente en todo el sitio.
-export default function MiVehiculoBar({ vehicles }: { vehicles: MiVehiculo[] }) {
+export default function MiVehiculoBar({ vehicles, inline = false }: { vehicles: MiVehiculo[]; inline?: boolean }) {
   const { vehicle, setVehicle } = useVehicle();
   const { t } = usePreferences();
   // La barra se pinta desde el servidor con el mismo alto que tendrá luego: si
@@ -14,8 +14,9 @@ export default function MiVehiculoBar({ vehicles }: { vehicles: MiVehiculo[] }) 
   if (vehicles.length === 0) return null;
 
   return (
-    <div className="border-b border-slate-200 bg-slate-50/80 print:hidden">
-      <div className="container-x flex flex-wrap items-center gap-2 py-1.5 text-xs">
+    // `inline`: comparte franja con las categorías (sin barra propia).
+    <div className={inline ? "border-t border-slate-100 lg:shrink-0 lg:border-0 print:hidden" : "border-b border-slate-200 bg-slate-50/80 print:hidden"}>
+      <div className={`${inline ? "" : "container-x "}flex flex-wrap items-center gap-2 py-1.5 text-xs`}>
         <span className="flex items-center gap-1.5 font-semibold text-slate-500">
           <Icon name="car" size={13} /> {t("vehicleBar.label")}
         </span>
@@ -48,7 +49,7 @@ export default function MiVehiculoBar({ vehicles }: { vehicles: MiVehiculo[] }) 
             </button>
           </>
         ) : (
-          <span className="hidden text-slate-500 sm:inline">{t("vehicleBar.hint")}</span>
+          <span className={`hidden text-slate-500 sm:inline${inline ? " lg:hidden" : ""}`}>{t("vehicleBar.hint")}</span>
         )}
       </div>
     </div>

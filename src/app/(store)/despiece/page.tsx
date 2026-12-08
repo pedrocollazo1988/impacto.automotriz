@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { metaPagina } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getVehiclesConLaminasCached } from "@/lib/despiece";
 import Icon from "@/components/brand/Icon";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t, lang } = await getT();
-  return { title: t("parts.meta"), description: t("parts.metaDesc") };
+  return metaPagina({ ruta: "/despiece", titulo: t("parts.meta"), descripcion: t("parts.metaDesc") });
 }
 
 export default async function DespieceIndex() {

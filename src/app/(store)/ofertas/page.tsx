@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { metaPagina } from "@/lib/seo";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import ProductCard from "@/components/ProductCard";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("deals.meta") };
+  return metaPagina({ ruta: "/ofertas", titulo: t("deals.meta"), descripcion: t("seo.deals") });
 }
 
 export default async function Ofertas() {

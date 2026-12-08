@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { metaPagina } from "@/lib/seo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import Icon from "@/components/brand/Icon";
@@ -15,9 +16,10 @@ const CLAVES: Record<string, string> = {
 export function generateStaticParams() { return Object.keys(CLAVES).map((slug) => ({ slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { t } = await getT();
-  const clave = CLAVES[(await params).slug];
+  const slug = (await params).slug;
+  const clave = CLAVES[slug];
   const d = clave ? await leerSeccion(clave) : null;
-  return { title: d?.title ?? t("policy.metaTitle") };
+  return metaPagina({ ruta: `/politicas/${slug}`, titulo: d?.title || t("policy.metaTitle"), descripcion: d?.subtitle || undefined });
 }
 
 export default async function Politica({ params }: { params: Promise<{ slug: string }> }) {

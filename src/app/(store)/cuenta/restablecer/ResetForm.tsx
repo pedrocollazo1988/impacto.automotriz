@@ -22,7 +22,7 @@ export default function ResetForm({ token }: { token: string }) {
     <div className="card mx-auto max-w-sm space-y-4 p-6">
       <h1 className="font-display text-2xl font-extrabold text-navy">{t("reset.title")}</h1>
       <div>
-        <PasswordField placeholder={t("reset.passwordPlaceholder")} autoComplete="new-password" value={p} onChange={(e) => setP(e.target.value)} />
+        <PasswordField medidor placeholder={t("reset.passwordPlaceholder")} autoComplete="new-password" value={p} onChange={(e) => setP(e.target.value)} />
         {err && <p role="alert" className="mt-1.5 text-xs text-red-600">{err}</p>}
       </div>
       <Turnstile key={captchaKey} onToken={setCaptcha} />

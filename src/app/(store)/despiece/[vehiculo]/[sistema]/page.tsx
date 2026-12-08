@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       .replace("{system}", sistemaEn.toLowerCase())
       .replace("{brand}", d.vehicle.brand)
       .replace("{model}", d.vehicle.model),
+    alternates: { canonical: `/despiece/${vehiculo}/${sistema}` },
   };
 }
 

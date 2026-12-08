@@ -1,14 +1,12 @@
 import Icon from "@/components/brand/Icon";
+import { metaPagina } from "@/lib/seo";
 import GarantiaForm from "./GarantiaForm";
 import { leerSeccion } from "@/lib/contenido-server";
 import { getT } from "@/lib/i18n";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return {
-    title: t("warranty.metaTitle"),
-    description: t("warranty.metaDescription"),
-  };
+  return metaPagina({ ruta: "/garantia", titulo: t("warranty.metaTitle"), descripcion: t("warranty.metaDescription") });
 }
 
 export default async function Garantia() {

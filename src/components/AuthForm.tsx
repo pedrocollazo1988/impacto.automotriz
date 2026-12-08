@@ -242,7 +242,7 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
             disabled={busy}
           />
           {otp.proposito === "reset" && (
-            <PasswordField placeholder={t("otp.newPassword")} autoComplete="new-password" value={f.password} onChange={(e) => set("password", e.target.value)} />
+            <PasswordField medidor placeholder={t("otp.newPassword")} autoComplete="new-password" value={f.password} onChange={(e) => set("password", e.target.value)} />
           )}
           <button disabled={busy || codigo.length !== 6} onClick={() => verificar(codigo)} className="btn btn-primary w-full disabled:opacity-50">
             {busy ? `${t("otp.verify")}…` : otp.proposito === "reset" ? t("otp.reset") : t("otp.verify")}
@@ -292,20 +292,20 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
 
           {canal === "email" && modo !== "forgot" && (
             <div>
-              <PasswordField placeholder={t("auth.password")} autoComplete={modo === "login" ? "current-password" : "new-password"} value={f.password} onChange={(e) => set("password", e.target.value)} />
+              <PasswordField medidor placeholder={t("auth.password")} autoComplete={modo === "login" ? "current-password" : "new-password"} value={f.password} onChange={(e) => set("password", e.target.value)} />
               {intento && errores.password && <span className="mt-1 block text-xs text-red-600">{errores.password}</span>}
             </div>
           )}
 
           {canal === "phone" && modo === "login" && conClave && (
             <div>
-              <PasswordField placeholder={t("auth.password")} autoComplete="current-password" value={f.password} onChange={(e) => set("password", e.target.value)} />
+              <PasswordField medidor placeholder={t("auth.password")} autoComplete="current-password" value={f.password} onChange={(e) => set("password", e.target.value)} />
               {intento && errores.passwordTel && <span className="mt-1 block text-xs text-red-600">{errores.passwordTel}</span>}
             </div>
           )}
 
           {canal === "phone" && modo === "register" && (
-            <PasswordField placeholder={t("auth.passwordOptional")} autoComplete="new-password" value={f.password} onChange={(e) => set("password", e.target.value)} />
+            <PasswordField medidor placeholder={t("auth.passwordOptional")} autoComplete="new-password" value={f.password} onChange={(e) => set("password", e.target.value)} />
           )}
 
           {modo === "register" && (

@@ -58,10 +58,11 @@ export default function UserMenu({ variante = "boton" }: { variante?: "boton" | 
     return (
       <Link
         href="/cuenta"
-        className="btn btn-accent inline-flex items-center gap-2 rounded-full px-3 text-sm font-bold shadow-[0_10px_22px_-12px_rgb(14_116_144_/_0.9)] transition hover:shadow-[0_14px_28px_-12px_rgb(14_116_144_/_1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] focus-visible:ring-offset-2 active:scale-[.98]"
+        aria-label={t("menu.entrar")}
+        title={t("menu.entrar")}
+        className="btn btn-accent grid h-9 w-9 place-items-center rounded-full !p-0 shadow-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] focus-visible:ring-offset-2 active:scale-[.97]"
       >
-        <Icon name="user" size={18} />
-        <span className="hidden sm:inline">{t("menu.entrar")}</span>
+        <Icon name="user" size={16} />
       </Link>
     );
   }
@@ -120,7 +121,7 @@ export default function UserMenu({ variante = "boton" }: { variante?: "boton" | 
             if (!abierto) { e.preventDefault(); setAbierto(true); setTimeout(() => mover(0), 0); }
           }
         }}
-        className="flex items-center gap-2 rounded-full border-2 border-[color:var(--color-accent)]/45 bg-white py-1 pl-1 pr-2.5 shadow-[0_10px_22px_-14px_rgb(14_116_144_/_1)] transition hover:border-[color:var(--color-accent)]/80 hover:bg-[color:var(--color-accent-soft)] hover:shadow-[0_14px_28px_-14px_rgb(14_116_144_/_1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] focus-visible:ring-offset-2 active:scale-[.98]"
+        className="flex items-center gap-2 rounded-full border-2 border-[color:var(--color-accent)]/45 bg-white py-1 pl-1 pr-2.5 shadow-[0_10px_22px_-14px_rgb(31_95_173_/_1)] transition hover:border-[color:var(--color-accent)]/80 hover:bg-[color:var(--color-accent-soft)] hover:shadow-[0_14px_28px_-14px_rgb(31_95_173_/_1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] focus-visible:ring-offset-2 active:scale-[.98]"
       >
         {cliente.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element

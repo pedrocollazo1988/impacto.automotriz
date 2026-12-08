@@ -4,7 +4,7 @@
 export const SITE = {
   nombre: "Impacto Automotriz",
   razonSocial: "Impacto Automotriz S.U.R.L.",
-  direccion: "Calle 29 No. 5408 e/ 54 y 56, Artemisa, Cuba",
+  direccion: "Calle 33 No. 4008 e/ 40 y 42, Artemisa, Cuba",
   email: "ventas@impactoautomotriz.cu",
   horario: "Lunes a viernes de 8:30 a 16:30",
   horarioEn: "Monday to Friday, 8:30 am to 4:30 pm",

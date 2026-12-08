@@ -38,6 +38,10 @@ export default function SiteHeader({
   ].map((l) => [l.href, l] as const)).values());
   const navEmpresaUnico = Array.from(new Map(navEmpresa.map((l) => [l.href, l] as const)).values());
   const navPrincipalUnico = Array.from(new Map(navPrincipal.map((l) => [l.href, l] as const)).values());
+  // La barra superior solo lleva lo que no está ya en el menú principal: Blog y
+  // Novedades salían dos veces, y "Mi cuenta" repetía el botón de usuario.
+  const enMenuPrincipal = new Set(navPrincipalUnico.map((l) => l.href));
+  const navEmpresaSinRepetir = navEmpresaUnico.filter((l) => !enMenuPrincipal.has(l.href) && !enMenuPrincipal.has(l.href.split("#")[0]) && l.href !== "/cuenta");
 
   useEffect(() => setOpen(false), [path]);
 
@@ -79,46 +83,54 @@ export default function SiteHeader({
               </a>
             </p>
             <nav className="flex items-center gap-4">
-              {navEmpresaUnico.filter((l) => l.href !== "/novedades").map((l) => (
+              <Link href="/renta" className="flex items-center gap-1.5 font-semibold text-[color:var(--color-emphasis)] transition hover:text-white"><Icon name="truck" size={13} /> {t("nav.renta")}</Link>
+              {navEmpresaSinRepetir.map((l) => (
                 <Link key={l.href} href={l.href} className="transition hover:text-white">{tr(l.href, l.label)}</Link>
               ))}
               <ThemeToggle />
               <LanguageToggle />
-              <Link href="/cuenta" className="flex items-center gap-1.5 font-semibold text-white transition hover:text-[color:var(--color-action-hi)]">
-                <Icon name="user" size={13} /> {t("header.account")}
-              </Link>
             </nav>
         </div>
       </div>
 
-      {/* Barra principal: logo, buscador y acciones */}
+      {/* Barra principal: logo a la izquierda y acciones a la derecha. En
+          escritorio el buscador baja a la barra oscura del menú. */}
       <div className="border-b border-slate-200/80 bg-white">
-        <div className="container-x flex items-center gap-2 py-3 sm:gap-5">
+        <div className="container-x flex items-center gap-2 py-3 sm:gap-5 lg:py-4">
           <Logo size="sm" tagline={false} className="min-w-0" />
 
-          <form action="/catalogo" role="search" className="relative hidden flex-1 md:block">
+          <form action="/catalogo" role="search" className="relative hidden flex-1 md:block lg:hidden">
             <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
             <input
               name="q"
               placeholder={t("header.search")}
               aria-label={t("header.searchShort")}
-              className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-11 pr-28 text-sm outline-none transition focus:border-[color:var(--color-action)] focus:bg-white focus:ring-4 focus:ring-[color:var(--color-action)]/15"
+              className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm outline-none transition focus:border-[color:var(--color-action)] focus:bg-white focus:ring-4 focus:ring-[color:var(--color-action)]/15"
             />
-            <button className="btn btn-accent absolute right-1 top-1/2 h-9 -translate-y-1/2 rounded-full px-4 text-xs">{t("header.searchBtn")}</button>
           </form>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1 lg:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-1">
+            {telefono && (
+              <a href={`tel:${telefono.replace(/\s/g, "")}`} className="hidden items-center gap-2 rounded-xl px-2 py-1.5 text-navy transition hover:bg-slate-100 xl:flex">
+                <Icon name="phone" size={20} />
+                <span className="flex flex-col leading-tight">
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{t("header.callUs")}</span>
+                  <span className="text-sm font-bold">{telefono}</span>
+                </span>
+              </a>
+            )}
             <Link href="/comparar" aria-label={t("header.compare")} className="hidden h-12 w-12 place-items-center rounded-xl text-slate-700 lg:h-11 lg:w-11 transition hover:bg-slate-100 hover:text-navy sm:grid">
               <Icon name="compare" size={20} />
             </Link>
-            <Link href="/carrito" aria-label={t("header.cart")} title={t("header.cart")} className="relative grid h-10 w-10 place-items-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-navy sm:h-12 sm:w-12 lg:h-11 lg:w-11">
-              <Icon name="cart" size={20} />
-              {count > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[color:var(--color-action)] px-1 text-[11px] font-bold text-white ring-2 ring-white sm:right-1 sm:top-1">{count}</span>}
-            </Link>
-            <Link href="/cuenta#deseos" aria-label={t("header.wishlist")} title={t("header.wishlist")} className="hidden h-12 w-12 place-items-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-[color:var(--color-action)] sm:grid lg:h-11 lg:w-11">
+            <Link href="/cuenta#deseos" aria-label={t("header.wishlist")} title={t("header.wishlist")} className="hidden h-12 w-12 place-items-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-navy sm:grid lg:h-11 lg:w-11">
               <Icon name="heart" size={20} />
             </Link>
             <UserMenu />
+            <Link href="/carrito" title={t("header.cart")} className="relative flex h-10 items-center gap-1.5 rounded-xl px-2 text-navy transition hover:bg-slate-100 sm:h-12 lg:h-11">
+              <Icon name="cart" size={21} />
+              <span className="sr-only">{t("header.cart")}</span>
+              <span className="grid h-6 min-w-6 place-items-center rounded-full bg-[color:var(--color-navy)] px-1.5 text-[11px] font-bold text-white">{count}</span>
+            </Link>
             <button onClick={() => setOpen((v) => !v)} aria-label={t("header.menu")} aria-expanded={open} className="grid h-10 w-10 place-items-center rounded-xl text-navy transition hover:bg-slate-100 sm:h-12 sm:w-12 lg:hidden">
               <Icon name={open ? "close" : "menu"} size={22} />
             </button>
@@ -134,29 +146,36 @@ export default function SiteHeader({
         </form>
       </div>
 
-      {/* Menú principal en escritorio */}
-      <nav className="hidden border-b border-slate-200 bg-white lg:block">
+      {/* Menú principal en escritorio: barra oscura con enlaces en mayúsculas
+          y el buscador a la derecha. */}
+      <nav aria-label={t("header.menu")} className="hidden bg-[color:var(--color-navy)] lg:block">
         <div className="container-x flex items-center gap-1">
           {navPrincipalUnico.map((l) => {
             const activo = path === l.href || (l.href !== "/" && path.startsWith(l.href));
+            const oferta = l.href === "/ofertas";
             return (
               <Link
                 key={l.href}
                 href={l.href}
                 aria-current={activo ? "page" : undefined}
-                className={`border-b-2 px-3 py-2.5 text-sm font-semibold transition ${
-                  activo
-                    ? "border-[color:var(--color-action)] text-[color:var(--color-action)]"
-                    : "border-transparent text-slate-700 hover:border-[color:var(--color-action)]/40 hover:text-navy"
+                className={`relative flex items-center gap-1.5 border-b-2 px-3 py-3.5 text-[13px] font-bold uppercase tracking-wide transition ${
+                  activo ? "border-[color:var(--color-emphasis)] text-white" : "border-transparent text-white/80 hover:text-white"
                 }`}
               >
+                {oferta && <span aria-hidden className="absolute -top-0.5 left-1/2 -translate-x-1/2 rounded-sm bg-[color:var(--color-emphasis)] px-1 text-[9px] font-extrabold leading-[1.3] text-[#061a3d]">%</span>}
                 {tr(l.href, l.label)}
               </Link>
             );
           })}
-          <Link href="/renta" className="ml-auto flex items-center gap-1.5 py-2.5 text-sm font-bold text-[color:var(--color-action)] transition hover:text-navy">
-            <Icon name="truck" size={16} /> {t("nav.renta")}
-          </Link>
+          <form action="/catalogo" role="search" className="relative ml-auto w-64 xl:w-72">
+            <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" size={17} />
+            <input
+              name="q"
+              placeholder={t("header.searchShort")}
+              aria-label={t("header.searchShort")}
+              className="h-10 w-full rounded-full border-0 bg-white pl-10 pr-4 text-sm text-[color:var(--color-ink)] outline-none placeholder:uppercase placeholder:text-xs placeholder:font-semibold placeholder:tracking-wide focus:ring-4 focus:ring-white/25"
+            />
+          </form>
         </div>
       </nav>
 

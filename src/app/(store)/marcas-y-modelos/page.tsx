@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { metaPagina } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
 import { getBrandsCached } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
@@ -10,7 +11,7 @@ import { nombreMarca } from "@/lib/datos-i18n";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: t("brands.title") };
+  return metaPagina({ ruta: "/marcas-y-modelos", titulo: t("brands.title"), descripcion: t("seo.brands") });
 }
 export const dynamic = "force-dynamic";
 

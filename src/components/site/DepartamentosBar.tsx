@@ -28,16 +28,17 @@ function deduplicar<T extends { id: number; slug: string; name: string }>(catego
 
 // Franja de departamentos separada de la cabecera: la superficie ocupa todo el
 // ancho de la pantalla y el contenido se alinea con el resto de la tienda.
-export default async function DepartamentosBar() {
+export default async function DepartamentosBar({ bare = false }: { bare?: boolean } = {}) {
   const categorias = await getCategoriesCached().catch(() => []);
   const unicas = deduplicar(categorias);
   if (unicas.length === 0) return null;
+  const marquee = <CategoryMarquee categories={unicas.map((c) => ({ slug: c.slug, name: c.name, nameEn: c.nameEn }))} />;
+  // `bare`: solo la marquesina, para compartir fila con el selector de vehículo.
+  if (bare) return marquee;
 
   return (
     <div className="border-b border-slate-200 bg-white print:hidden">
-      <div className="container-x">
-        <CategoryMarquee categories={unicas.map((c) => ({ slug: c.slug, name: c.name, nameEn: c.nameEn }))} />
-      </div>
+      <div className="container-x">{marquee}</div>
     </div>
   );
 }

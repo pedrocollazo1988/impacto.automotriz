@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { recortar } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getVehicle, getVehiclesCached } from "@/lib/despiece";
@@ -20,11 +21,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       .replace("{brand}", v.brand)
       .replace("{model}", v.model)
       .replace("{version}", versionVehiculo(v, lang)),
-    description: t("parts.vehicleMetaDesc")
+    description: recortar(t("parts.vehicleMetaDesc")
       .replace("{brand}", v.brand)
       .replace("{model}", v.model)
-      .replace("{summary}", resumenVehiculo(v, lang))
-      .slice(0, 160),
+      .replace("{summary}", resumenVehiculo(v, lang))),
+    alternates: { canonical: `/despiece/${v.slug}` },
   };
 }
 

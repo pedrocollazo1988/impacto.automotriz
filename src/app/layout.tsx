@@ -1,16 +1,20 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { SITE } from "@/lib/site";
+import { SITE, WHATSAPP, telefono } from "@/lib/site";
+import { SITE_URL, jsonLd } from "@/lib/seo";
 import { PreferencesProvider } from "@/components/site/Preferences";
 import { getLang, getT } from "@/lib/i18n";
+import { DICCIONARIO } from "@/lib/i18n-dict";
+import { getUbicacionTienda } from "@/lib/ubicacion-server";
+import { calleDe, type Ubicacion } from "@/lib/ubicacion";
 
 // Fuentes autoalojadas (variables) para que el build no dependa de la red de Google Fonts.
 const archivo = localFont({ src: "./fonts/archivo-latin.woff2", weight: "500 800", variable: "--font-archivo", display: "swap" });
 const manrope = localFont({ src: "./fonts/manrope-latin.woff2", weight: "400 700", variable: "--font-manrope", display: "swap" });
 const mono = localFont({ src: "./fonts/jetbrains-latin.woff2", weight: "500 600", variable: "--font-mono", display: "swap" });
 
-const site = process.env.PUBLIC_URL ?? "http://localhost:3000";
+const site = SITE_URL;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang, t } = await getT();
@@ -22,7 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     applicationName: "Impacto Automotriz",
     keywords: t("meta.keywords").split(",").map((k) => k.trim()).filter(Boolean),
-    alternates: { languages: { es: "/", en: "/" } },
+    // Sin «alternates.languages»: español e inglés comparten URL (el idioma va
+    // en una cookie), y un hreflang que apunta dos idiomas a la misma dirección
+    // es una señal contradictoria para Google.
     openGraph: {
       type: "website", siteName: "Impacto Automotriz", title, description,
       locale: lang === "en" ? "en_US" : "es_CU",
@@ -38,29 +44,60 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: "#0b2a5b", colorScheme: "light" };
 
 // Identidad del negocio para buscadores y asistentes de IA: sin esto no hay
-// forma fiable de atribuir la tienda a una dirección y un correo concretos.
-const organizacion = {
+// forma fiable de atribuir la tienda a una dirección, un teléfono y un horario
+// concretos. El @id permite que las fichas de producto la citen como vendedor.
+const organizacion = (tienda: Ubicacion) => ({
   "@context": "https://schema.org",
-  "@type": "Store",
+  "@type": "AutoPartsStore",
+  "@id": `${site}/#tienda`,
   name: SITE.nombre,
   legalName: SITE.razonSocial,
   url: site,
+  logo: `${site}/brand/logo.png`,
+  image: `${site}/brand/logo.png`,
   email: SITE.email,
+  telephone: telefono,
+  description: "Tienda de Artemisa que vende piezas, repuestos y accesorios para autos, además de triciclos y otros vehículos eléctricos, con envío a las 15 provincias de Cuba.",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Calle 29 No. 5408 e/ 54 y 56",
+    streetAddress: calleDe(tienda.direccion),
     addressLocality: "Artemisa",
+    addressRegion: "Artemisa",
+    postalCode: "33800",
     addressCountry: "CU",
   },
-  openingHours: SITE.horario,
+  // La dirección y el pin salen del panel (Contacto · mapa). Sin pin no se
+  // publican coordenadas: un punto aproximado confunde más que no tenerlo.
+  ...(tienda.coords ? { geo: { "@type": "GeoCoordinates", latitude: tienda.coords.lat, longitude: tienda.coords.lon } } : {}),
+  hasMap: tienda.verMapa,
+  openingHoursSpecification: [{
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    opens: "08:30",
+    closes: "16:30",
+  }],
+  contactPoint: [{
+    "@type": "ContactPoint",
+    contactType: "customer service",
+    telephone: telefono,
+    email: SITE.email,
+    url: `https://wa.me/${WHATSAPP}`,
+    availableLanguage: ["es", "en"],
+    areaServed: "CU",
+  }],
+  currenciesAccepted: "USD",
+  paymentAccepted: "Tropipay, QvaPay, transferencia bancaria, efectivo",
   areaServed: { "@type": "Country", name: "Cuba" },
-};
+});
 
 const sitioWeb = {
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": `${site}/#sitio`,
   name: SITE.nombre,
   url: site,
+  inLanguage: ["es", "en"],
+  publisher: { "@id": `${site}/#tienda` },
   potentialAction: {
     "@type": "SearchAction",
     target: { "@type": "EntryPoint", urlTemplate: `${site}/catalogo?q={search_term_string}` },
@@ -71,14 +108,14 @@ const sitioWeb = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // El idioma viaja en la cookie para que el primer HTML salga ya traducido:
   // los componentes cliente lo reciben como valor inicial y no cambian al hidratar.
-  const lang = await getLang();
+  const [lang, tienda] = await Promise.all([getLang(), getUbicacionTienda()]);
   return (
     <html lang={lang} suppressHydrationWarning className={`${archivo.variable} ${manrope.variable} ${mono.variable}`}>
       <body className="min-h-screen antialiased">
         {/* Antes de pintar: evita el destello blanco al entrar en modo noche. */}
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem("theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}})()` }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([organizacion, sitioWeb]).replace(/</g, "\\u003c") }} />
-        <PreferencesProvider initialLang={lang}>{children}</PreferencesProvider>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([organizacion(tienda), sitioWeb]) }} />
+        <PreferencesProvider initialLang={lang} dict={lang === "es" ? DICCIONARIO.es : { ...DICCIONARIO.es, ...DICCIONARIO.en }}>{children}</PreferencesProvider>
       </body>
     </html>
   );

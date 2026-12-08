@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { metaPagina } from "@/lib/seo";
 import Icon from "@/components/brand/Icon";
 import { SITE } from "@/lib/site";
 import { leerSeccion } from "@/lib/contenido-server";
@@ -6,7 +7,7 @@ import { getT } from "@/lib/i18n";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: t("services.metaTitle") };
+  return metaPagina({ ruta: "/servicios", titulo: t("services.metaTitle"), descripcion: t("seo.services") });
 }
 
 export default async function Servicios() {

@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-
-const site = process.env.PUBLIC_URL ?? "http://localhost:3000";
+import { SITE_URL as site } from "@/lib/seo";
 
 const PRIVADO = ["/admin", "/api", "/cuenta", "/checkout", "/carrito", "/pedido", "/comparar"];
 
