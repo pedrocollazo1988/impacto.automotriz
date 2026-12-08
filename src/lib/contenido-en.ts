@@ -48,7 +48,7 @@ export const TEXTO_EN: Record<string, string> = {
   "Estamos para ayudarte": "We're here to help",
   "Escríbenos por WhatsApp con la marca, modelo y año de tu carro, o mándanos un correo. Respondemos en horario de tienda.": "Message us on WhatsApp with your car's make, model and year, or send us an email. We reply during store hours.",
   "Correo": "Email",
-  "ventas@impactoautomotriz.cu": "ventas@impactoautomotriz.cu",
+  "ventas@impactoautomotriz.com": "ventas@impactoautomotriz.com",
   "Horario": "Opening hours",
   "Lunes a viernes de 8:30 a 16:30": "Monday to Friday, 8:30 am to 4:30 pm",
   "Tienda": "Shop",
