@@ -49,7 +49,7 @@ export default async function ProductPanel({
                   <Image src={img} alt={variante === "precio" ? "" : nombre} fill
                     sizes={variante === "precio" ? "(max-width:640px) 45vw, (max-width:1024px) 22vw, 140px" : "(max-width:640px) 45vw, (max-width:1024px) 30vw, 190px"}
                     className="object-cover transition-transform duration-500 group-hover:scale-105" unoptimized={img.endsWith(".svg")} />
-                  {off > 0 && <span className="badge absolute left-1.5 top-1.5 bg-[color:var(--color-action-hi)] text-[color:var(--color-navy-deep)]">-{off}%</span>}
+                  {off > 0 && <span className="badge badge-deal absolute left-1.5 top-1.5">-{off}%</span>}
                 </span>
                 {variante === "nombre" && (
                   <span className="mt-2 line-clamp-2 text-[13px] font-semibold leading-snug text-slate-800 group-hover:text-[color:var(--color-action)]">{nombre}</span>

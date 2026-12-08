@@ -114,7 +114,7 @@ export default function SiteHeader({
             </Link>
             <Link href="/carrito" aria-label={t("header.cart")} title={t("header.cart")} className="relative grid h-10 w-10 place-items-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-navy sm:h-12 sm:w-12 lg:h-11 lg:w-11">
               <Icon name="cart" size={20} />
-              {count > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[color:var(--color-action)] px-1 text-[11px] font-bold text-white ring-2 ring-white sm:right-1 sm:top-1">{count}</span>}
+              {count > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full badge-deal px-1 text-[11px] font-bold ring-2 ring-white sm:right-1 sm:top-1">{count}</span>}
             </Link>
             <Link href="/cuenta#deseos" aria-label={t("header.wishlist")} title={t("header.wishlist")} className="hidden h-12 w-12 place-items-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-[color:var(--color-action)] sm:grid lg:h-11 lg:w-11">
               <Icon name="heart" size={20} />
@@ -148,9 +148,12 @@ export default function SiteHeader({
                 className={`border-b-2 px-3 py-2.5 text-sm font-semibold transition ${
                   activo
                     ? "border-[color:var(--color-action)] text-[color:var(--color-action)]"
-                    : "border-transparent text-slate-700 hover:border-[color:var(--color-action)]/40 hover:text-navy"
-                }`}
+                    : l.href === "/ofertas"
+                      ? "border-transparent text-[color:var(--color-emphasis-ink)] hover:border-[color:var(--color-emphasis)]/50"
+                      : "border-transparent text-slate-700 hover:border-[color:var(--color-action)]/40 hover:text-navy"
+                } ${l.href === "/ofertas" ? "inline-flex items-center gap-1.5" : ""}`}
               >
+                {l.href === "/ofertas" && <Icon name="tag" size={15} />}
                 {tr(l.href, l.label)}
               </Link>
             );
