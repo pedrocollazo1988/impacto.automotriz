@@ -36,7 +36,18 @@ async function main() {
     const { rows: existe } = await pg.query("SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = $1", [t]);
     if (!existe.length) { resumen.push(`${t}: no existe en el origen, se deja vacía`); continue; }
     const [colsMy] = await my.query<mysql.RowDataPacket[]>(
-      "SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?", [t]);
+      "SELECT COLUMN_NAME AS c, IS_NULLABLE AS n, DATA_TYPE AS tipo, COLUMN_DEFAULT AS d FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?", [t]);
+    // Columnas NOT NULL: un NULL del origen (columna añadida después en
+    // Postgres, p. ej. listas vacías) se guarda con el valor por defecto de la
+    // columna, o con una lista JSON vacía / texto vacío si no tiene.
+    type Col = { c: string; n: string; tipo: string; d: string | null };
+    const relleno = new Map<string, string>();
+    for (const r of colsMy as Col[]) {
+      if (r.n !== "NO") continue;
+      if (r.d !== null && r.d !== "NULL") relleno.set(r.c, "DEFAULT");
+      else if (/json|longtext/i.test(r.tipo)) relleno.set(r.c, "'[]'");
+      else if (/char|text/i.test(r.tipo)) relleno.set(r.c, "''");
+    }
     const { rows: colsPg } = await pg.query<{ c: string }>(
       "SELECT column_name AS c FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1", [t]);
     const enPg = new Set(colsPg.map((r) => r.c));
@@ -50,10 +61,16 @@ async function main() {
     const lote = t === "MediaFile" ? 1 : 200;
     for (let i = 0; i < rows.length; i += lote) {
       const parte = rows.slice(i, i + lote);
-      const marcas = parte.map(() => `(${cols.map(() => "?").join(", ")})`).join(", ");
+      const valores: unknown[] = [];
+      const marcas = parte.map((r) => `(${cols.map((c) => {
+        const v = aValor(r[c]);
+        if (v === null && relleno.has(c)) return relleno.get(c)!;
+        valores.push(v);
+        return "?";
+      }).join(", ")})`).join(", ");
       await my.query(
         `INSERT INTO \`${t}\` (${cols.map((c) => `\`${c}\``).join(", ")}) VALUES ${marcas}`,
-        parte.flatMap((r) => cols.map((c) => aValor(r[c]))),
+        valores,
       );
     }
     resumen.push(`${t}: ${rows.length} filas${faltan.length ? ` (sin origen, quedan con su valor por defecto: ${faltan.join(", ")})` : ""}`);
