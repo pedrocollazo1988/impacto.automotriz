@@ -37,7 +37,11 @@ const config: NextConfig = {
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
-      "connect-src 'self' https:",
+      // El visor 3D lee las texturas incrustadas en el GLB como blob: y data:,
+      // y descomprime Draco/KTX2 en workers blob:. Sin esto el modelo sale sin
+      // texturas (o no sale).
+      "connect-src 'self' https: blob: data:",
+      "worker-src 'self' blob:",
       "form-action 'self'",
       // Turnstile pinta el desafío en un iframe de Cloudflare; el mapa de la
       // tienda es un iframe de Google Maps (sin él, el recuadro sale vacío).

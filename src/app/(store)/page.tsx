@@ -10,6 +10,7 @@ import FeaturedSlider, { type Slide } from "@/components/site/FeaturedSlider";
 import Countdown from "@/components/site/Countdown";
 import { BrandBand, CategoryRow, CategoryTiles, CompactList, ProductRail, ServiceBento, type Tile } from "@/components/site/HomeBlocks";
 import HeroBackdrop from "@/components/site/HeroBackdrop";
+import HeroGiro, { type HeroGiroDatos } from "@/components/site/HeroGiro";
 import { skusConGiro } from "@/lib/photo360";
 import { leerSeccion } from "@/lib/contenido-server";
 import { getT } from "@/lib/i18n";
@@ -50,6 +51,17 @@ export default async function Home() {
     .filter((c) => c.items.length >= 2)
     .sort((a, b) => b.items.length - a.items.length)
     .slice(0, 4);
+  // Escaparate del banner: el triciclo Kvitova girando 360° en cuanto se entra.
+  // Solo aparece cuando su ficha tiene material real subido en el panel (GLB del
+  // visor 3D o vídeo girando); sin él, el banner queda como siempre.
+  const esKvitova = (p: (typeof todos)[number]) => /kvitova/i.test(`${p.brand?.name ?? ""} ${p.name}`);
+  const conGiro = todos.filter((p) => esKvitova(p) && (p.model3dUrl || p.spin360Video || p.model3dVideo));
+  const kvitova = conGiro.find((p) => p.model3dUrl) ?? conGiro.find((p) => p.featured) ?? conGiro[0];
+  const giro: HeroGiroDatos | null = kvitova ? {
+    slug: kvitova.slug, nombre: nombreProducto(kvitova, lang), precio: Number(kvitova.priceUsd),
+    modelo: kvitova.model3dUrl, video: kvitova.spin360Video || kvitova.model3dVideo,
+    foto: kvitova.images.find((src) => !src.endsWith(".svg")) ?? kvitova.images[0] ?? null,
+  } : null;
   const heroLineas = hero.title.split("\n");
   const heroCtas = hero.items.filter((i) => i.href);
   const heroEyebrow = hero.eyebrow.replace("{total}", String(total));
@@ -121,13 +133,30 @@ export default async function Home() {
       }))
     : [];
 
+  // Subtítulo y botones del banner. Con el triciclo girando van debajo de él en
+  // el móvil, para que el giro quede a la vista sin desplazarse.
+  const heroTexto = (
+    <>
+      <p className={`${giro ? "" : "mt-5 "}max-w-xl text-base leading-relaxed text-white/80 sm:text-lg`}>
+        {hero.subtitle} {hayGiro || giro ? t("home.hero360") : t("home.heroPhotos")}
+      </p>
+      <div className="mt-7 flex flex-wrap gap-3">
+        {heroCtas.map((it, i) => (
+          <Link key={it.titulo} href={it.href!} className={`btn ${i === 0 ? "btn-emphasis" : "btn-outline-light"}`}>
+            {it.titulo} <Icon name="chevronRight" size={16} />
+          </Link>
+        ))}
+      </div>
+    </>
+  );
+
   return (
     <div className="pb-4">
       {/* ── Banner: fotos de destacados detrás, titular en mayúsculas y buscador por vehículo ── */}
       <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
         <HeroBackdrop images={fotosHero} />
-        <div className="container-x relative grid items-center gap-8 py-10 sm:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-20">
-          <div>
+        <div className={`container-x relative grid grid-cols-1 items-center gap-8 py-10 sm:py-14 lg:gap-12 lg:py-20 ${giro ? "lg:grid-cols-2 lg:gap-y-6" : "lg:grid-cols-[1.1fr_0.9fr]"}`}>
+          <div className={giro ? "lg:col-start-1" : ""}>
             <span className="eyebrow !text-[color:var(--color-emphasis)]">{heroEyebrow}</span>
             <h1 className="mt-3 font-display text-[2.3rem] font-extrabold uppercase leading-[0.98] tracking-tight sm:text-6xl lg:text-[3.4rem]">
               {heroLineas.map((linea, i) => (
@@ -137,18 +166,15 @@ export default async function Home() {
                 </span>
               ))}
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-              {hero.subtitle} {hayGiro ? t("home.hero360") : t("home.heroPhotos")}
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              {heroCtas.map((it, i) => (
-                <Link key={it.titulo} href={it.href!} className={`btn ${i === 0 ? "btn-emphasis" : "btn-outline-light"}`}>
-                  {it.titulo} <Icon name="chevronRight" size={16} />
-                </Link>
-              ))}
-            </div>
+            {!giro && heroTexto}
           </div>
-          <div>
+          {giro && (
+            <div className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+              <HeroGiro datos={giro} />
+            </div>
+          )}
+          {giro && <div className="lg:col-start-1">{heroTexto}</div>}
+          <div className={giro ? "lg:col-start-1" : ""}>
             <VehicleFinder />
           </div>
         </div>

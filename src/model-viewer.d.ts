@@ -15,6 +15,9 @@ declare module "react" {
         "interaction-prompt"?: string;
         "shadow-intensity"?: string;
         exposure?: string;
+        "auto-rotate-delay"?: string;
+        "rotation-per-second"?: string;
+        "disable-zoom"?: boolean;
       };
     }
   }
