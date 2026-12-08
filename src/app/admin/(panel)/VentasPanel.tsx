@@ -13,8 +13,8 @@ import type { Grupo, Kpis, Resumen } from "@/lib/admin/ventas";
 import { variacion } from "@/lib/admin/ventas";
 import { TONO_ESTADO } from "./pedidos/TablaPedidos";
 
-type Reciente = { id: string; number: number; createdAt: string; customerName: string; totalUsd: number; status: string; paid: boolean; payment: string };
-type Detalle = { number: number; createdAt: string; customerName: string; status: string; paid: boolean; totalUsd: number; discountUsd: number; shippingUsd: number; payment: string; delivery: string; province: string; units: number };
+type Reciente = { id: string; number: string; createdAt: string; customerName: string; totalUsd: number; status: string; paid: boolean; payment: string };
+type Detalle = { number: string; createdAt: string; customerName: string; status: string; paid: boolean; totalUsd: number; discountUsd: number; shippingUsd: number; payment: string; delivery: string; province: string; units: number };
 type Props = { periodo: { clave: string; desde: string; hasta: string }; resumen: Resumen; previo: Kpis | null; recientes: Reciente[]; detalle: Detalle[] };
 
 const PERIODOS = ["7", "30", "90", "365", "ytd"] as const;
@@ -196,7 +196,7 @@ export default function VentasPanel({ periodo, resumen, previo, recientes, detal
         { nombre: tx("v.sheet.products"), columnas: [{ titulo: tx("v.t.product") }, { titulo: tx("v.t.units"), numero: true, formato: "0" }, { titulo: tx("v.t.revenue"), numero: true }], filas: resumen.productos.map((p) => [p.name, p.units, p.usd]) },
         {
           nombre: tx("v.sheet.orders"),
-          columnas: [{ titulo: tx("ped.col.number"), numero: true, formato: "0" }, { titulo: tx("ped.col.date") }, { titulo: tx("ped.col.customer") }, { titulo: tx("ped.col.status") }, { titulo: tx("ped.col.paid") }, { titulo: tx("ped.col.payment") }, { titulo: tx("ped.col.delivery") }, { titulo: tx("ped.col.province") }, { titulo: tx("v.t.units"), numero: true, formato: "0" }, { titulo: tx("ped.col.discount"), numero: true }, { titulo: tx("ped.col.shipping"), numero: true }, { titulo: tx("ped.col.total"), numero: true }],
+          columnas: [{ titulo: tx("ped.col.number") }, { titulo: tx("ped.col.date") }, { titulo: tx("ped.col.customer") }, { titulo: tx("ped.col.status") }, { titulo: tx("ped.col.paid") }, { titulo: tx("ped.col.payment") }, { titulo: tx("ped.col.delivery") }, { titulo: tx("ped.col.province") }, { titulo: tx("v.t.units"), numero: true, formato: "0" }, { titulo: tx("ped.col.discount"), numero: true }, { titulo: tx("ped.col.shipping"), numero: true }, { titulo: tx("ped.col.total"), numero: true }],
           filas: detalle.map((d) => [d.number, fechaHora(d.createdAt), d.customerName, estado(d.status), d.paid ? tx("ped.paid") : tx("ped.unpaid"), d.payment, d.delivery, d.province, d.units, d.discountUsd, d.shippingUsd, d.totalUsd]),
         },
       ];

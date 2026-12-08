@@ -9,7 +9,7 @@ type PasarelaConCreds = Pasarela & { creds: Record<string, string> | null };
 // tocar este archivo. Las credenciales vienen cifradas de la base de datos.
 export async function createOnlinePayment(o: {
   id: string;
-  number: number;
+  number: number | string;
   totalUsd: number;
   gateway: PasarelaConCreds;
 }): Promise<{ url: string; ref?: string }> {

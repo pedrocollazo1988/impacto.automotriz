@@ -14,6 +14,7 @@ import ProductCard from "@/components/ProductCard";
 import VerifyBanner from "@/components/VerifyBanner";
 import Icon from "@/components/brand/Icon";
 import LogoutButton from "./LogoutButton";
+import { numeroPedido } from "@/lib/numeracion";
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const { t } = await getT();
@@ -87,7 +88,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
 
       <section id="pedidos" className="mt-8 scroll-mt-28">
         <h2 className="flex items-center gap-2 font-display text-lg font-bold text-navy"><Icon name="box" size={18} /> {t("cuenta.pedidos")}</h2>
-        <PedidosCuenta pedidos={orders.map((o) => ({ id: o.id, number: o.number, status: o.status, createdAt: o.createdAt.toISOString(), totalUsd: Number(o.totalUsd) }))} />
+        <PedidosCuenta pedidos={orders.map((o) => ({ id: o.id, number: numeroPedido(o), status: o.status, createdAt: o.createdAt.toISOString(), totalUsd: Number(o.totalUsd) }))} />
       </section>
 
       <section className="mt-8">

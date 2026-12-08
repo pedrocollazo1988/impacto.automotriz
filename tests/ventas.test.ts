@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { calcularKpis, periodoDe, resumirVentas, variacion, type PedidoVenta } from "@/lib/admin/ventas";
 
 const base = (o: Partial<PedidoVenta>): PedidoVenta => ({
-  id: "x", number: 1, createdAt: new Date("2026-12-01T15:00:00Z"), status: "PAID", paid: true, totalUsd: 100, discountUsd: 0, shippingUsd: 0,
+  id: "x", number: "2026-0001", createdAt: new Date("2026-12-01T15:00:00Z"), status: "PAID", paid: true, totalUsd: 100, discountUsd: 0, shippingUsd: 0,
   payment: "Tropipay", delivery: "Domicilio", province: "Artemisa", customerName: "A",
   items: [{ productId: 1, name: "Filtro", qty: 2, unitUsd: 50, category: "Filtros" }], ...o,
 });

@@ -4,7 +4,7 @@ export type QvapayCreds = { appId: string; appSecret: string };
 
 const base = () => process.env.QVAPAY_BASE_URL ?? "https://qvapay.com";
 
-export async function createInvoice(o: { orderId: string; number: number; totalUsd: number; creds: QvapayCreds }) {
+export async function createInvoice(o: { orderId: string; number: number | string; totalUsd: number; creds: QvapayCreds }) {
   const r = await fetch(`${base()}/api/v1/create_invoice`, {
     method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({ app_id: o.creds.appId, app_secret: o.creds.appSecret, amount: o.totalUsd, description: `Pedido #${o.number} - Impacto Automotriz`, remote_id: o.orderId, signed: 1 }),

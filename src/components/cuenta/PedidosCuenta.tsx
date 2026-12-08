@@ -8,7 +8,7 @@ import {
   contarPorEstado, estadosVisibles, filtrarPedidos, FILTRO_VACIO, type EstadoPedido, type FiltroPedidos,
 } from "@/lib/pedidos";
 
-export type PedidoCuenta = { id: string; number: number; status: string; createdAt: string; totalUsd: number };
+export type PedidoCuenta = { id: string; number: string; status: string; createdAt: string; totalUsd: number };
 
 const CLASE: Record<string, string> = {
   PENDING_PAYMENT: "bg-amber-100 text-amber-700",

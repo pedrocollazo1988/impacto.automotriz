@@ -4,16 +4,22 @@ import ProductForm from "../ProductForm";
 import { PageHeader, PanelPad } from "@/components/admin/ui";
 import HistorialProducto from "@/components/admin/HistorialProducto";
 import { getT } from "@/lib/i18n";
+import { numeroPedido } from "@/lib/numeracion";
 export const dynamic = "force-dynamic";
 export default async function Editar({ params }: { params: Promise<{ id: string }> }) {
   const { t } = await getT();
   const p = await prisma.product.findUnique({ where: { id: Number((await params).id) }, include: { fits: true, category: true, brand: true, variants: { where: { active: true } } } });
   if (!p) notFound();
-  const [c, b, movimientos] = await Promise.all([
+  const [c, b, movs] = await Promise.all([
     prisma.category.findMany(),
     prisma.brand.findMany(),
     prisma.productMovement.findMany({ where: { productId: p.id }, orderBy: { createdAt: "desc" }, take: 100 }),
   ]);
+  // El historial guarda el número interno; se muestra el código del año (2026-0001).
+  const ids = [...new Set(movs.map((m) => m.orderId).filter((x): x is string => !!x))];
+  const pedidos = ids.length ? await prisma.order.findMany({ where: { id: { in: ids } }, select: { id: true, number: true, code: true } }) : [];
+  const codigo = new Map(pedidos.map((o) => [o.id, numeroPedido(o)]));
+  const movimientos = movs.map((m) => ({ ...m, orderNumber: m.orderId ? codigo.get(m.orderId) ?? (m.orderNumber != null ? String(m.orderNumber) : null) : null }));
   return (
     <>
       <PageHeader title={t("adm.prod.editTitle")} subtitle={p.name} />

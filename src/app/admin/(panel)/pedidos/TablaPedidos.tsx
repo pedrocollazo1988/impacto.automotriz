@@ -10,7 +10,7 @@ import OrderActions from "../OrderActions";
 
 export type FilaPedido = {
   id: string;
-  number: number;
+  number: string;
   createdAt: string;
   customerName: string;
   customerEmail: string;
@@ -49,7 +49,7 @@ export default function TablaPedidos({ filas, puedeQuitar, consulta }: { filas: 
   const estado = (s: string) => t(`ord.st.${s}`);
 
   const columnas = useMemo<Columna<FilaPedido>[]>(() => [
-    { key: "number", label: tx("ped.col.number"), value: (r) => r.number, render: (r) => <span className="font-mono text-xs font-semibold text-navy">#{r.number}</span>, numeric: true, format: "0", align: "left" },
+    { key: "number", label: tx("ped.col.number"), value: (r) => r.number, render: (r) => <span className="whitespace-nowrap font-mono text-xs font-semibold text-navy">#{r.number}</span>, align: "left" },
     { key: "date", label: tx("ped.col.date"), value: (r) => new Date(r.createdAt), render: (r) => <span className="whitespace-nowrap text-slate-500">{fechaHora(r.createdAt)}</span>, exportValue: (r) => fechaHora(r.createdAt) },
     {
       key: "customer", label: tx("ped.col.customer"), value: (r) => r.customerName,

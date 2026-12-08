@@ -11,7 +11,7 @@ export type MovimientoProducto = {
   stockAfter: number;
   detail: string;
   orderId: string | null;
-  orderNumber: number | null;
+  orderNumber: string | null;
   actor: string;
   source: string;
   createdAt: Date;
@@ -87,7 +87,7 @@ export default async function HistorialProducto({ movimientos, stock, creadoEn }
                   <td className="whitespace-nowrap px-4 py-3 text-xs">
                     {m.orderId && m.orderNumber ? (
                       <Link href={`/admin/pedidos/${m.orderId}/prefactura`} className="font-semibold text-[color:var(--color-action)] hover:underline">
-                        {t("adm.prod.historyOrderLink").replace("{n}", String(m.orderNumber))}
+                        {t("adm.prod.historyOrderLink").replace("{n}", m.orderNumber)}
                       </Link>
                     ) : "—"}
                   </td>

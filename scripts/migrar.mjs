@@ -38,6 +38,15 @@ if (process.env.CI || process.env.SKIP_MIGRATE || !/^mysql:\/\//.test(url)) {
     }
   }
 
+  // Limpieza única del historial de clientes y pedidos (2026-12-08), con copia
+  // de seguridad previa en tablas respaldo_*. Deja marca en AuditLog y no se repite.
+  // Con SIN_LIMPIEZA=1 no se ejecuta.
+  if (process.env.SIN_LIMPIEZA !== "1") {
+    const { limpiarHistorial } = await import("./limpiar-historial.mjs");
+    const prisma = new PrismaClient();
+    try { await limpiarHistorial(prisma); } finally { await prisma.$disconnect(); }
+  }
+
   // Con ASEGURAR_ADMIN=1, deja ADMIN_EMAIL como administrador con ADMIN_PASSWORD
   // (lo crea o le cambia la clave). Sirve para recuperar el acceso al panel sin
   // tocar la base a mano. Quitar la variable después de usarla.

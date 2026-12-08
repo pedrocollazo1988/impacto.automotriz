@@ -5,6 +5,7 @@ import { notifyBackInStock, sendTransactional } from "@/lib/mailer";
 import { orderItemRemovedEmail, orderStatusEmail } from "@/lib/email-templates";
 import { emailLang, emailT, orderStatusEmailLabel } from "@/lib/email-i18n";
 import { orderToken } from "@/lib/order-access";
+import { numeroPedido } from "@/lib/numeracion";
 
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("status"), id: z.string(), value: z.enum(["PAID", "PREPARING", "SHIPPED", "DELIVERED", "CANCELED"]) }),
@@ -36,7 +37,7 @@ export const POST = handle(async (req: Request) => {
         data: {
           productId: item.productId, variantId: item.variantId, productName: prod.name, sku: prod.sku,
           kind: "DEVOLUCION", delta: item.qty, stockBefore: prod.stock - item.qty, stockAfter: prod.stock,
-          detail: await textoPanel(`Retirado del pedido #${o.number}: ${item.name}`, `Removed from order #${o.number}: ${item.name}`), orderId: o.id, orderNumber: o.number,
+          detail: await textoPanel(`Retirado del pedido #${numeroPedido(o)}: ${item.name}`, `Removed from order #${numeroPedido(o)}: ${item.name}`), orderId: o.id, orderNumber: o.number,
           actor: u.name, source: "admin",
         },
       });
@@ -46,11 +47,11 @@ export const POST = handle(async (req: Request) => {
       const total = r2(Math.max(0, subtotal - discount + Number(o.shippingUsd) + Number(o.paymentFeeUsd)));
       await tx.order.update({ where: { id: o.id }, data: { subtotalUsd: subtotal, discountUsd: discount, totalUsd: total } });
     });
-    await audit(u, "pedido.quitar-producto", `#${o.number} · ${item.name} × ${item.qty} · ${b.reason}`);
+    await audit(u, "pedido.quitar-producto", `#${numeroPedido(o)} · ${item.name} × ${item.qty} · ${b.reason}`);
     const lang = emailLang(o.lang);
     const actualizado = await prisma.order.findUnique({ where: { id: o.id }, select: { totalUsd: true } });
-    await sendTransactional(o.customerEmail, emailT(lang, "removed.subject", { number: o.number }), orderItemRemovedEmail({
-      name: o.customerName, orderNumber: o.number, itemName: item.name, qty: item.qty, reason: b.reason,
+    await sendTransactional(o.customerEmail, emailT(lang, "removed.subject", { number: numeroPedido(o) }), orderItemRemovedEmail({
+      name: o.customerName, orderNumber: numeroPedido(o), itemName: item.name, qty: item.qty, reason: b.reason,
       total: actualizado ? `${Number(actualizado.totalUsd).toFixed(2)} USD` : undefined,
       trackingUrl: `${process.env.PUBLIC_URL}/pedido/${o.id}?t=${orderToken(o.id)}`, lang,
     }));
@@ -81,7 +82,7 @@ export const POST = handle(async (req: Request) => {
             data: {
               productId: i.productId, variantId: i.variantId, productName: prod.name, sku: prod.sku,
               kind: "CANCELACION", delta: i.qty, stockBefore: prod.stock - i.qty, stockAfter: prod.stock,
-              detail: await textoPanel(`Pedido #${o.number} cancelado: ${i.name}`, `Order #${o.number} canceled: ${i.name}`), orderId: o.id, orderNumber: o.number,
+              detail: await textoPanel(`Pedido #${numeroPedido(o)} cancelado: ${i.name}`, `Order #${numeroPedido(o)} canceled: ${i.name}`), orderId: o.id, orderNumber: o.number,
               actor: u.name, source: "admin",
             },
           });
@@ -94,12 +95,12 @@ export const POST = handle(async (req: Request) => {
   for (const [productId, p] of reposiciones) {
     await notifyBackInStock(String(productId), p.name, `${base}/producto/${p.slug}`).catch(() => {});
   }
-  await audit(u, `pedido.${b.action}`, `#${o.number}${b.action === "status" ? " → " + b.value : ""}`);
+  await audit(u, `pedido.${b.action}`, `#${numeroPedido(o)}${b.action === "status" ? " → " + b.value : ""}`);
   const estado = b.action === "status" ? b.value : b.action === "deliver" ? "DELIVERED" : "PAID";
   const lang = emailLang(o.lang);
   const label = orderStatusEmailLabel(lang, estado);
-  await sendTransactional(o.customerEmail, emailT(lang, "status.subject", { number: o.number, status: label }), orderStatusEmail({
-    name: o.customerName, orderNumber: o.number, status: estado,
+  await sendTransactional(o.customerEmail, emailT(lang, "status.subject", { number: numeroPedido(o), status: label }), orderStatusEmail({
+    name: o.customerName, orderNumber: numeroPedido(o), status: estado,
     trackingUrl: `${process.env.PUBLIC_URL}/pedido/${o.id}?t=${orderToken(o.id)}`,
     deliveryPin: ["PAID", "PREPARING", "SHIPPED"].includes(estado) ? o.delivery?.confirmationCode : undefined, lang,
   }));

@@ -135,9 +135,29 @@ export const ADMIN_TEXTOS = {
     "act.subtitle": "Movimientos del equipo (los 2000 más recientes)",
 
     // Ajustes de la tienda
-    "aj.title": "Prefactura y carrito",
-    "aj.subtitle": "Datos fiscales de la MIPYME que salen en cada prefactura y la caducidad del carrito.",
+    "aj.title": "Prefactura, numeración y carrito",
+    "aj.subtitle": "Numeración de pedidos por año, datos fiscales de la MIPYME que salen en cada prefactura y caducidad del carrito.",
     "aj.seeInvoice": "Ver una prefactura de ejemplo",
+
+    // Numeración de pedidos
+    "num.title": "Numeración de pedidos",
+    "num.help": "Cada pedido recibe un número del año ({year}-0001, {year}-0002…) que vuelve a empezar el 1 de enero, hora de Cuba. Sale en la prefactura, la factura, los correos y la cuenta del cliente. Los números no se repiten: un pedido cancelado conserva el suyo.",
+    "num.nextLabel": "Próximo pedido",
+    "num.year": "Año en curso",
+    "num.last": "Último número usado",
+    "num.none": "Aún no hay pedidos este año",
+    "num.changed": "Último cambio por",
+    "num.prefix": "Prefijo (opcional)",
+    "num.prefixHint": "Letras, cifras o guion, p. ej. IA-",
+    "num.digits": "Cifras",
+    "num.digitsHint": "Se rellenan con ceros a la izquierda",
+    "num.next": "Siguiente número",
+    "num.nextHint": "Puedes subirlo (p. ej. para seguir una numeración en papel). Mínimo {min}.",
+    "num.tooLow": "Debe ser {min} o más para no repetir números.",
+    "num.save": "Guardar numeración",
+    "num.saved": "Numeración guardada.",
+    "num.err": "No se pudo guardar la numeración.",
+    "num.readOnly": "Solo un administrador o gerente puede cambiar la numeración.",
 
     // Contenido
     "con.search": "Buscar sección…",
@@ -352,9 +372,28 @@ export const ADMIN_TEXTOS = {
 
     "act.subtitle": "Team activity (latest 2000 entries)",
 
-    "aj.title": "Pro forma & cart",
-    "aj.subtitle": "Company tax details printed on every pro forma invoice, and how long the cart is kept.",
+    "aj.title": "Pro forma, numbering & cart",
+    "aj.subtitle": "Yearly order numbering, company tax details printed on every pro forma invoice, and how long the cart is kept.",
     "aj.seeInvoice": "Open a sample pro forma",
+
+    "num.title": "Order numbering",
+    "num.help": "Each order gets a number for the year ({year}-0001, {year}-0002…) that starts over on January 1, Cuba time. It appears on the pro forma, the invoice, emails and the customer's account. Numbers are never reused: a canceled order keeps its number.",
+    "num.nextLabel": "Next order",
+    "num.year": "Current year",
+    "num.last": "Last number used",
+    "num.none": "No orders yet this year",
+    "num.changed": "Last changed by",
+    "num.prefix": "Prefix (optional)",
+    "num.prefixHint": "Letters, digits or hyphen, e.g. IA-",
+    "num.digits": "Digits",
+    "num.digitsHint": "Padded with leading zeros",
+    "num.next": "Next number",
+    "num.nextHint": "You can raise it (e.g. to continue a paper numbering). Minimum {min}.",
+    "num.tooLow": "It must be {min} or more so no number repeats.",
+    "num.save": "Save numbering",
+    "num.saved": "Numbering saved.",
+    "num.err": "Could not save the numbering.",
+    "num.readOnly": "Only an administrator or manager can change the numbering.",
 
     "con.search": "Search section…",
     "con.sections": "Website sections",

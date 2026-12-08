@@ -5,6 +5,7 @@ import { pagoTexto } from "@/lib/pagos-i18n";
 import { admT } from "@/lib/admin/textos";
 import { PageHeader, Panel } from "@/components/admin/ui";
 import TablaPedidos, { type FilaPedido } from "./TablaPedidos";
+import { numeroPedido } from "@/lib/numeracion";
 export const dynamic = "force-dynamic";
 
 // Límite de filas que viajan al navegador. La tabla filtra y pagina en el
@@ -29,7 +30,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
   const mun = new Map(municipios.map((m) => [m.id, m.name]));
   const filas: FilaPedido[] = orders.map((o) => ({
     id: o.id,
-    number: o.number,
+    number: numeroPedido(o),
     createdAt: o.createdAt.toISOString(),
     customerName: o.customerName,
     customerEmail: o.customerEmail,
