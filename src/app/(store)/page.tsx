@@ -54,12 +54,16 @@ export default async function Home() {
   // Escaparate del banner: el triciclo Kvitova girando 360° en cuanto se entra.
   // Solo aparece cuando su ficha tiene material real subido en el panel (GLB del
   // visor 3D o vídeo girando); sin él, el banner queda como siempre.
-  const esKvitova = (p: (typeof todos)[number]) => /kvitova/i.test(`${p.brand?.name ?? ""} ${p.name}`);
-  const conGiro = todos.filter((p) => esKvitova(p) && (p.model3dUrl || p.spin360Video || p.model3dVideo));
-  const kvitova = conGiro.find((p) => p.model3dUrl) ?? conGiro.find((p) => p.featured) ?? conGiro[0];
+  // Vale el vídeo del giro 360, el del visor 3D o, si no hay, el primer vídeo
+  // de la ficha (el que se grabó dando la vuelta al triciclo).
+  const esKvitova = (p: (typeof todos)[number]) =>
+    /kvitova/i.test(`${p.brand?.name ?? ""} ${p.name}`) && (p.category?.slug === "triciclos-electricos" || /triciclo/i.test(p.name));
+  const videoGiro = (p: (typeof todos)[number]) => p.spin360Video || p.model3dVideo || p.videos[0] || null;
+  const conGiro = todos.filter((p) => esKvitova(p) && (p.model3dUrl || videoGiro(p)));
+  const kvitova = conGiro.find((p) => p.model3dUrl) ?? conGiro.find((p) => p.slug === "triciclo-electrico-cargo") ?? conGiro.find((p) => p.featured) ?? conGiro[0];
   const giro: HeroGiroDatos | null = kvitova ? {
     slug: kvitova.slug, nombre: nombreProducto(kvitova, lang), precio: Number(kvitova.priceUsd),
-    modelo: kvitova.model3dUrl, video: kvitova.spin360Video || kvitova.model3dVideo,
+    modelo: kvitova.model3dUrl, video: videoGiro(kvitova),
     foto: kvitova.images.find((src) => !src.endsWith(".svg")) ?? kvitova.images[0] ?? null,
   } : null;
   const heroLineas = hero.title.split("\n");
@@ -68,8 +72,10 @@ export default async function Home() {
 
   // El producto de la semana lo marca el panel; si nadie lo marcó, se enseña el
   // último que tenga vídeo, que es el que puede lucirlo a la derecha.
-  const semana = todos.find((p) => p.weekProduct && p.images[0])
-    ?? [...todos].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).find((p) => p.videos.length > 0 && p.images[0]);
+  // El triciclo que ya gira en el banner no se repite aquí abajo.
+  const candidatos = todos.filter((p) => p.id !== kvitova?.id);
+  const semana = candidatos.find((p) => p.weekProduct && p.images[0])
+    ?? [...candidatos].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).find((p) => p.videos.length > 0 && p.images[0]);
   const videoSemana = semana?.videos?.[0];
 
   // Carrusel de destacados: una diapositiva por categoría con fotos. Primero los

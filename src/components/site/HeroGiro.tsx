@@ -116,7 +116,7 @@ export default function HeroGiro({ datos }: { datos: HeroGiroDatos }) {
         )}
         {verVideo && (
           <video ref={videoRef} src={datos.video!} poster={datos.foto ?? undefined} aria-label={titulo}
-            className="absolute inset-0 h-full w-full object-cover" muted loop playsInline autoPlay={!quieto} preload="auto" />
+            className="absolute inset-0 h-full w-full object-contain" muted loop playsInline autoPlay={!quieto} preload="auto" />
         )}
         {lenta && !cargar && (
           <button type="button" onClick={() => setCargar(true)}
