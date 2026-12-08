@@ -5,6 +5,7 @@ import { sendTransactional } from "@/lib/mailer";
 import { orderStatusEmail } from "@/lib/email-templates";
 import { emailLang, emailT } from "@/lib/email-i18n";
 import { orderToken } from "@/lib/order-access";
+import { numeroPedido } from "@/lib/numeracion";
 
 // Webhook de Tropipay: marca el pedido como pagado SOLO si la firma y el importe coinciden.
 export async function POST(req: Request) {
@@ -22,8 +23,8 @@ export async function POST(req: Request) {
   if (Math.round(Number(order.totalUsd) * 100) !== Number(data.originalCurrencyAmount)) return new Response("Amount mismatch", { status: 422 });
   await prisma.order.update({ where: { id: order.id }, data: { paid: true, paidAt: new Date(), status: "PAID" } });
   const lang = emailLang(order.lang);
-  await sendTransactional(order.customerEmail, emailT(lang, "status.subject", { number: order.number, status: emailT(lang, "status.PAID") }), orderStatusEmail({
-    name: order.customerName, orderNumber: order.number, status: "PAID",
+  await sendTransactional(order.customerEmail, emailT(lang, "status.subject", { number: numeroPedido(order), status: emailT(lang, "status.PAID") }), orderStatusEmail({
+    name: order.customerName, orderNumber: numeroPedido(order), status: "PAID",
     trackingUrl: `${process.env.PUBLIC_URL}/pedido/${order.id}?t=${orderToken(order.id)}`, lang,
   })).catch(() => null);
   return Response.json({ ok: true });

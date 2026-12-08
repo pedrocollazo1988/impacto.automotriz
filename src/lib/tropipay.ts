@@ -19,7 +19,7 @@ async function token(c: TropipayCreds, sandbox: boolean) {
   return (await r.json()).access_token as string;
 }
 
-export async function createPaymentLink(o: { orderId: string; number: number; totalUsd: number; creds: TropipayCreds; sandbox: boolean }) {
+export async function createPaymentLink(o: { orderId: string; number: number | string; totalUsd: number; creds: TropipayCreds; sandbox: boolean }) {
   const url = process.env.PUBLIC_URL;
   const r = await fetch(`${base(o.sandbox)}/api/v2/paymentcards`, {
     method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token(o.creds, o.sandbox)}` },

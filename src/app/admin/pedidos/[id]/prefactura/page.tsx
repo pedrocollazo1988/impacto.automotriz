@@ -10,6 +10,7 @@ import { SITE } from "@/lib/site";
 import { admT } from "@/lib/admin/textos";
 import PrintButton from "@/components/PrintButton";
 import Logo from "@/components/brand/Logo";
+import { numeroPedido } from "@/lib/numeracion";
 
 export const dynamic = "force-dynamic";
 
@@ -133,7 +134,7 @@ export default async function PrefacturaAdmin({ params }: { params: Promise<{ id
           </div>
           <div className="text-right">
             <p className="font-display text-2xl font-extrabold uppercase tracking-wide text-navy">{datos?.title || t("order.invoiceHeading")}</p>
-            <p className="font-mono text-sm font-bold">{t("ord.number")} #{o.number}</p>
+            <p className="font-mono text-sm font-bold">{t("ord.number")} #{numeroPedido(o)}</p>
             <p className="text-[11px] text-slate-500">{fechaHora(o.createdAt)}</p>
             <p className="mt-1 inline-block rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
               {tr(`ord.st.${o.status}`, o.status)}
@@ -277,7 +278,7 @@ export default async function PrefacturaAdmin({ params }: { params: Promise<{ id
             {t("adm.pedidos.footerBefore")} <b className="text-slate-500">{t("adm.pedidos.footerWord")}</b> {t("adm.pedidos.footerAfter")}
             {datos?.subtitle ? ` ${datos.subtitle}` : ` ${t("adm.pedidos.footerConfirm")}`}
           </p>
-          <p className="mt-1">{t("ord.number")} #{o.number} · {t("adm.pedidos.generatedAt")} {fechaHora(new Date())} · {SITE.nombre}</p>
+          <p className="mt-1">{t("ord.number")} #{numeroPedido(o)} · {t("adm.pedidos.generatedAt")} {fechaHora(new Date())} · {SITE.nombre}</p>
         </div>
       </div>
     </div>

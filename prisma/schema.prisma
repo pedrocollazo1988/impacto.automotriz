@@ -149,7 +149,13 @@ enum OrderStatus {
 
 model Order {
   id            String         @id @default(cuid())
+  // Número interno (no se reinicia): referencia para pasarelas y enlaces antiguos.
   number        Int            @unique @default(autoincrement())
+  // Consecutivo del año (hora de Cuba): year + seq, y el código visible ya
+  // formateado (p. ej. 2026-0001) tal como se emitió, aunque luego cambie el formato.
+  year          Int?
+  seq           Int?
+  code          String?        @unique @db.VarChar(40)
   status        OrderStatus    @default(PENDING_PAYMENT)
   // Clave del método de pago (PaymentGateway.key). String, no enum: el panel
   // puede crear métodos nuevos sin una migración de base de datos.
@@ -178,6 +184,19 @@ model Order {
   createdAt     DateTime       @default(now())
   items         OrderItem[]
   delivery      OrderDelivery?
+
+  @@unique([year, seq])
+}
+
+// Numeración de pedidos por año. Una fila por año: el siguiente número y el
+// formato (prefijo y cifras). Se gestiona en Panel → Ajustes.
+model OrderSeries {
+  year      Int      @id
+  next      Int      @default(1)
+  prefix    String   @default("") @db.VarChar(12)
+  digits    Int      @default(4)
+  updatedAt DateTime @updatedAt
+  updatedBy String   @default("") @db.Text
 }
 
 model OrderItem {

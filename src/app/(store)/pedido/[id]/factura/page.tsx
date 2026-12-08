@@ -6,6 +6,7 @@ import { pagoTexto } from "@/lib/pagos-i18n";
 import { getT } from "@/lib/i18n";
 import PrintButton from "@/components/PrintButton";
 import Logo from "@/components/brand/Logo";
+import { numeroPedido } from "@/lib/numeracion";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
@@ -44,7 +45,7 @@ export default async function Factura({ params, searchParams }: { params: Promis
         </div>
         <div className="text-right">
           <p className="font-display text-2xl font-extrabold uppercase tracking-wide text-navy">{datos?.title || t("order.invoiceHeading")}</p>
-          <p className="font-mono text-sm font-bold">#{o.number}</p>
+          <p className="font-mono text-sm font-bold">#{numeroPedido(o)}</p>
           <p className="text-[11px] text-slate-500">{fecha(o.createdAt)} · {hora(o.createdAt)}</p>
           <p className="mt-1 inline-block rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">{o.paid ? t("ord.st.PAID") : t("ord.st.PENDING_PAYMENT")}</p>
         </div>

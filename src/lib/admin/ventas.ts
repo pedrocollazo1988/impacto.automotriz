@@ -12,7 +12,7 @@ export const ESTADOS_FLUJO = ["PENDING_PAYMENT", "PAID", "PREPARING", "SHIPPED",
 
 export type PedidoVenta = {
   id: string;
-  number: number;
+  number: string;
   createdAt: Date;
   status: string;
   paid: boolean;

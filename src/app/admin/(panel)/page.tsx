@@ -7,6 +7,7 @@ import { admT } from "@/lib/admin/textos";
 import { calcularKpis, periodoDe, resumirVentas, type PedidoVenta } from "@/lib/admin/ventas";
 import { PageHeader } from "@/components/admin/ui";
 import VentasPanel from "./VentasPanel";
+import { numeroPedido } from "@/lib/numeracion";
 export const dynamic = "force-dynamic";
 
 type Busqueda = Promise<{ p?: string; desde?: string; hasta?: string }>;
@@ -25,7 +26,7 @@ export default async function Inicio({ searchParams }: { searchParams: Busqueda 
       where: { createdAt: { gte: periodo.anteriorInicio, lt: periodo.fin } },
       orderBy: { createdAt: "desc" },
       select: {
-        id: true, number: true, createdAt: true, status: true, paid: true, totalUsd: true, discountUsd: true, shippingUsd: true,
+        id: true, number: true, code: true, createdAt: true, status: true, paid: true, totalUsd: true, discountUsd: true, shippingUsd: true,
         paymentMethod: true, paymentMethodName: true, customerName: true,
         items: { select: { productId: true, name: true, qty: true, unitUsd: true, product: { select: { category: { select: { name: true } } } } } },
         delivery: { select: { methodName: true, provinceId: true } },
@@ -36,7 +37,7 @@ export default async function Inicio({ searchParams }: { searchParams: Busqueda 
   const prov = new Map(provincias.map((p) => [p.id, p.name]));
   const pedidos: PedidoVenta[] = filas.map((o) => ({
     id: o.id,
-    number: o.number,
+    number: numeroPedido(o),
     createdAt: o.createdAt,
     status: o.status,
     paid: o.paid,

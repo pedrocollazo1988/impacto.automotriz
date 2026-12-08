@@ -9,6 +9,7 @@ import { descripcionEntrega, instruccionesPago, nombreEntrega, nombrePago, nombr
 import { getT } from "@/lib/i18n";
 import Icon from "@/components/brand/Icon";
 import PayRetry from "./PayRetry";
+import { numeroPedido } from "@/lib/numeracion";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
@@ -69,7 +70,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
     <div className="container-x py-8">
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><span className="eyebrow">{t("ord.number")}</span><h1 className="mt-1 h-sec">#{o.number}</h1></div>
+          <div><span className="eyebrow">{t("ord.number")}</span><h1 className="mt-1 h-sec">#{numeroPedido(o)}</h1></div>
           <Link href={`/pedido/${o.id}/factura${tok ? `?t=${tok}` : ""}`} className="btn btn-ghost"><Icon name="box" size={16} /> {t("order.viewInvoice")}</Link>
         </div>
 
@@ -141,7 +142,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
                 ))}
               </dl>
             )}
-            <p className="mt-3">{t("order.reference").replace("{number}", String(o.number))}</p>
+            <p className="mt-3">{t("order.reference").replace("{number}", numeroPedido(o))}</p>
             {redirigeAlPagar(gw) && gw.config?.url && (
               <a href={gw.config.url} target="_blank" rel="noreferrer" className="btn btn-primary mt-3">
                 <Icon name="arrowRight" size={16} /> {gw.config.referencia ? pagoTexto(gw.config.referencia, lang) : t("order.goToPay")}

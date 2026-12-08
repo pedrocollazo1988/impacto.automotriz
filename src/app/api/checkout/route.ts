@@ -16,6 +16,7 @@ import { idiomaDeCookie, type Idioma } from "@/lib/i18n";
 import { idiomaDe } from "@/lib/i18n-dict";
 import { orderToken, rememberOrder } from "@/lib/order-access";
 import { requireTurnstile } from "@/lib/turnstile";
+import { anioCuba, asegurarSerie, numeroPedido, siguienteNumero } from "@/lib/numeracion";
 
 const Body = z.object({
   items: z.array(z.object({ productId: z.number().int(), variantId: z.number().int().nullish(), qty: z.number().int().min(1).max(99) })).min(1).max(50),
@@ -61,11 +62,18 @@ export const POST = handle(async (req: Request) => {
   if (idiomaVisita && idiomaVisita !== me.preferredLanguage) {
     await prisma.customer.update({ where: { id: me.id }, data: { preferredLanguage: idiomaVisita } }).catch(() => {});
   }
+  // La serie del año tiene que existir antes de la transacción (ver numeracion.ts).
+  // Se fija el año aquí para que un pedido a medianoche del 31 no cambie de año a medias.
+  const anio = anioCuba();
+  await asegurarSerie(prisma, anio);
   // 2) Pedido + stock + cupón en una sola transacción (si algo falla, se revierte todo).
   const order = await prisma.$transaction(async (tx) => {
+    // Número del año (2026-0001…): se reserva aquí para que, si algo falla, no se gaste.
+    const num = await siguienteNumero(tx, anio);
     // El pedido se crea primero para tener número y poder enlazar cada movimiento.
     const created = await tx.order.create({
       data: {
+        year: num.year, seq: num.seq, code: num.code,
         paymentMethod: gw.key, paymentMethodName: gw.name, customerName: b.customer.name || me.name, customerEmail: me.email ?? "", customerPhone: b.customer.phone || me.phone || "", customerId: me.id, lang,
         subtotalUsd: cart.subtotalUsd, discountUsd: coupon.discountUsd, couponCode: coupon.code, shippingUsd: delivery.feeUsd, paymentFeeUsd: feeUsd, totalUsd,
         items: { create: lineas.map((l) => ({ productId: l.productId, variantId: l.variantId, name: l.name, unitUsd: l.unitUsd, qty: l.qty })) },
@@ -85,7 +93,7 @@ export const POST = handle(async (req: Request) => {
         data: {
           productId: l.productId, variantId: l.variantId ?? null, productName: after?.name ?? l.name, sku: after?.sku ?? "",
           kind: "VENTA", delta: -l.qty, stockBefore: stockAfter + l.qty, stockAfter,
-          detail: `Pedido #${created.number}${l.variantId ? ` · variante #${l.variantId}` : ""}`,
+          detail: `Pedido #${numeroPedido(created)}${l.variantId ? ` · variante #${l.variantId}` : ""}`,
           orderId: created.id, orderNumber: created.number, actor: me.name, source: "checkout",
         },
       });
@@ -96,12 +104,13 @@ export const POST = handle(async (req: Request) => {
     }
     return created;
   });
+  const visible = numeroPedido(order);
 
   // 3) Pago en línea (si falla, el pedido queda pendiente y se puede reintentar desde /pedido/[id]).
   let paymentUrl: string | null = null;
   if (esCobroAutomatico(gw)) {
     try {
-      const pay = await createOnlinePayment({ id: order.id, number: order.number, totalUsd, gateway: gw });
+      const pay = await createOnlinePayment({ id: order.id, number: visible, totalUsd, gateway: gw });
       paymentUrl = pay.url;
       await prisma.order.update({ where: { id: order.id }, data: { paymentRef: pay.url, providerRef: pay.ref } });
     } catch (e) {
@@ -111,9 +120,9 @@ export const POST = handle(async (req: Request) => {
     paymentUrl = gw.config.url;
     await prisma.order.update({ where: { id: order.id }, data: { paymentRef: paymentUrl } });
   }
-  if (me.email) await sendTransactional(me.email, emailT(lang, "order.subject", { number: order.number }), orderConfirmationEmail({
+  if (me.email) await sendTransactional(me.email, emailT(lang, "order.subject", { number: visible }), orderConfirmationEmail({
     name: b.customer.name || me.name,
-    orderNumber: order.number,
+    orderNumber: visible,
     total: `${totalUsd.toFixed(2)} USD`,
     items: lineas.map((l) => ({ name: l.name, qty: l.qty, price: `${l.totalUsd.toFixed(2)} USD` })),
     trackingUrl: `${process.env.PUBLIC_URL}/pedido/${order.id}?t=${orderToken(order.id)}`,
@@ -122,8 +131,8 @@ export const POST = handle(async (req: Request) => {
   }));
   const adminEmail = process.env.ADMIN_EMAIL?.trim();
   if (adminEmail) {
-    await sendTransactional(adminEmail, emailT("es", "adminOrder.subject", { number: order.number }), adminOrderEmail({
-      orderNumber: order.number,
+    await sendTransactional(adminEmail, emailT("es", "adminOrder.subject", { number: visible }), adminOrderEmail({
+      orderNumber: visible,
       customerName: b.customer.name || me.name,
       customerEmail: me.email ?? "",
       total: `${totalUsd.toFixed(2)} USD`,
