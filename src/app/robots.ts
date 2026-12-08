@@ -9,6 +9,8 @@ const PRIVADO = ["/admin", "/api", "/cuenta", "/checkout", "/carrito", "/pedido"
 const IA = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "PerplexityBot", "Google-Extended", "Applebot-Extended", "CCBot"];
 
 export default function robots(): MetadataRoute.Robots {
+  // Sitio de vista previa (SITE_PREVIEW=1): que ningún buscador lo indexe.
+  if (process.env.SITE_PREVIEW === "1") return { rules: { userAgent: "*", disallow: "/" } };
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow: PRIVADO },

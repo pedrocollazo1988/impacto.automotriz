@@ -60,6 +60,8 @@ const config: NextConfig = {
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
       { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
       { key: "X-DNS-Prefetch-Control", value: "on" },
+      // Vista previa (SITE_PREVIEW=1): fuera de los buscadores aunque enlacen la URL.
+      ...(process.env.SITE_PREVIEW === "1" ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
     ] }];
   },
 };
