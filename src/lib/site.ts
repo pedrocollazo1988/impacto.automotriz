@@ -10,6 +10,13 @@ export const SITE = {
   horarioEn: "Monday to Friday, 8:30 am to 4:30 pm",
 } as const;
 
+/** Sucursal de Artemisa (datos de Pedro, dic 2026). Sus teléfonos son los de
+ *  la tienda física; el de la cabecera y WhatsApp sigue siendo `telefono`. */
+export const SUCURSAL = {
+  nombre: "Impacto Automotriz S.U.R.L. (Tienda Artemisa)",
+  telefonos: ["+53 50387663", "+53 49367806"],
+} as const;
+
 /** Número de WhatsApp de atención, en formato internacional sin signos. */
 export const WHATSAPP = "5354099988";
 export const telefono = "+53 5 4099988";

@@ -2,7 +2,7 @@ import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Icon from "@/components/brand/Icon";
 import { metaPagina } from "@/lib/seo";
 import { leerSeccion } from "@/lib/contenido-server";
-import { SITE, telefono, waHref } from "@/lib/site";
+import { SITE, SUCURSAL, telefono, waHref } from "@/lib/site";
 import { getT } from "@/lib/i18n";
 import { getUbicacionTienda } from "@/lib/ubicacion-server";
 import { abiertoAhora } from "@/lib/ubicacion";
@@ -83,11 +83,23 @@ export default async function Contacto() {
             <div>
               <span className="eyebrow">{t("contact.visitEyebrow")}</span>
               <h2 id="tienda-titulo" className="mt-1.5 font-display text-2xl font-extrabold text-navy">{mapa.title || t("contact.storeFallback")}</h2>
+              <p className="mt-1 text-sm font-semibold text-slate-700">{SUCURSAL.nombre}</p>
             </div>
             <address className="flex gap-3 not-italic">
               <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]"><Icon name="pin" size={18} /></span>
               <span className="text-[15px] leading-relaxed text-slate-700">{tienda.direccion}</span>
             </address>
+            <div className="flex gap-3">
+              <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]"><Icon name="phone" size={18} /></span>
+              <div className="text-[15px] leading-relaxed text-slate-700">
+                <p className="text-sm font-semibold">{t("contact.storePhones")}</p>
+                <p className="flex flex-wrap gap-x-3">
+                  {SUCURSAL.telefonos.map((tel) => (
+                    <a key={tel} href={`tel:${tel.replace(/\s/g, "")}`} className="link-underline">{tel}</a>
+                  ))}
+                </p>
+              </div>
+            </div>
             <div className="flex gap-3">
               <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]"><Icon name="clock" size={18} /></span>
               <div className="text-[15px] leading-relaxed text-slate-700">
