@@ -191,7 +191,7 @@ export default function FeaturedSlider({ slides }: { slides: Slide[] }) {
           <div className="flex items-center gap-1">
             {slides.map((s, k) => (
               <button key={s.slug} type="button" onClick={() => ir(k)} aria-label={`${t("home.promoSlide")} ${k + 1}: ${s.nombre}`} aria-current={k === i}
-                className="grid h-8 place-items-center px-1">
+                className="grid h-8 min-w-6 place-items-center px-1">
                 <span className={`block h-1.5 rounded-full transition-all duration-300 ${k === i ? "w-7 bg-[color:var(--color-emphasis)]" : "w-2.5 bg-white/35 hover:bg-white/60"}`} />
               </button>
             ))}

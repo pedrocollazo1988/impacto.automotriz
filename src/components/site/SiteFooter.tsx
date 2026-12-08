@@ -82,21 +82,21 @@ export default async function SiteFooter() {
         </div>
 
         <div>
-          <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-white/50">{t("footer.shop")}</h2>
+          <h2 className="font-display text-sm font-extrabold uppercase text-white">{t("footer.shop")}</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
             {TIENDA.map(([h, c]) => <li key={h}><Link href={h} className="text-white/70 transition hover:text-[color:var(--color-action-hi)]">{t(c)}</Link></li>)}
           </ul>
         </div>
 
         <div>
-          <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-white/50">{t("footer.services")}</h2>
+          <h2 className="font-display text-sm font-extrabold uppercase text-white">{t("footer.services")}</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
             {SERVICIOS.map((s) => <li key={`${s.href}-${s.clave}`}><Link href={s.href} className="text-white/70 transition hover:text-[color:var(--color-action-hi)]">{t(s.clave)}</Link></li>)}
           </ul>
         </div>
 
         <div>
-          <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-white/50">{t("footer.help")}</h2>
+          <h2 className="font-display text-sm font-extrabold uppercase text-white">{t("footer.help")}</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
             {AYUDA.map(([h, c]) => <li key={h}><Link href={h} className="text-white/70 transition hover:text-[color:var(--color-action-hi)]">{t(c)}</Link></li>)}
           </ul>

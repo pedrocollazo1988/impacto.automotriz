@@ -50,7 +50,7 @@ export default function Logo({ variant = "dark", size = "md", href = "/", animat
         )}
       </span>
       <span className="hidden min-[360px]:flex min-w-0 flex-col leading-none">
-        <span className={`logo-name whitespace-nowrap font-display font-extrabold uppercase tracking-[0.04em] ${s.name}`}>
+        <span className={`logo-name max-[419px]:whitespace-normal whitespace-nowrap font-display font-extrabold uppercase tracking-[0.04em] ${s.name}`}>
           <span className={`logo-impacto ${light ? "text-white" : "text-[color:var(--color-navy)]"}`}>Impacto</span>{" "}
           <span className={`logo-automotriz font-bold ${light ? "text-[#c9cdd3]" : "text-[color:var(--color-graphite)]"}`}>Automotriz</span>
         </span>

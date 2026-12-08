@@ -35,38 +35,44 @@ export default async function ProductCard({ p, priority = false }: { p: CardProd
   const video = p.videos?.find(Boolean);
   const off = discountPct(p.priceUsd, p.compareAtUsd);
   const low = p.stock > 0 && p.stock <= 3;
+  const precio = Number(p.priceUsd);
+  const antes = Number(p.compareAtUsd) || 0;
+  const ahorro = off > 0 ? antes - precio : 0;
+  // Como en las tiendas de repuestos de referencia: foto sobre blanco, marca en
+  // versalitas, nombre y el precio grande. La tarjeta no tiene marco en reposo;
+  // al pasar el ratón aparece el borde y una sombra suave, sin saltos.
+  const linea = p.brand ? nombreMarca(p.brand, lang) : eyebrow;
   return (
-    <Link href={`/producto/${p.slug}`} className="group card card-hover relative flex flex-col overflow-hidden">
-      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200">
+    <Link href={`/producto/${p.slug}`} className="group relative flex h-full flex-col rounded-xl border border-transparent bg-white p-2.5 transition duration-200 hover:border-slate-200 hover:shadow-[0_12px_32px_-16px_rgb(2_27_72_/_0.35)] sm:p-3">
+      <div className="relative aspect-square overflow-hidden rounded-lg bg-[color:var(--color-canvas)]">
         {video ? (
           <CardVideo src={video} poster={img} alt={nombre} />
         ) : (
-          <Image src={img} alt={nombre} fill sizes="(max-width:768px) calc(50vw - 1.5rem), (max-width:1024px) calc(33vw - 1.5rem), calc(25vw - 1.5rem)" className="object-cover transition-transform duration-500 group-hover:scale-[1.06]" unoptimized={img.endsWith(".svg")} priority={priority} />
+          <Image src={img} alt={nombre} fill sizes="(max-width:640px) 46vw, (max-width:1024px) 30vw, 240px" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" unoptimized={img.endsWith(".svg")} priority={priority} />
         )}
-        <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
-          {off > 0 && <span className="badge badge-deal shadow">-{off}%</span>}
+        <div className="absolute left-2 top-2 flex flex-col items-start gap-1.5">
+          {ahorro > 0 && <span className="tag-save">{t("card.save").replace("{n}", ahorro.toFixed(2))}</span>}
           {p.stock <= 0 && <span className="badge bg-slate-900/85 text-white">{t("card.outOfStock")}</span>}
-          {low && <span className="badge bg-white/90 text-amber-700">{t("card.lowStock")} {p.stock}</span>}
+          {low && <span className="badge bg-white/95 text-amber-700">{t("card.lowStock")} {p.stock}</span>}
         </div>
+        {off > 0 && (
+          <span aria-hidden className="absolute bottom-2 right-2 grid h-11 w-11 place-items-center rounded-full bg-[color:var(--color-emphasis)] font-display text-[13px] font-extrabold text-[#061a3d]">-{off}%</span>
+        )}
         {tieneVista360(p.category?.slug) && fotos360(p.sku).length > 0 && (
-          <span className="badge absolute right-2 top-2 flex items-center gap-1 bg-[color:var(--color-navy)]/90 text-white shadow" title={t("card.spin360")}>
+          <span className="badge absolute right-2 top-2 flex items-center gap-1 bg-[color:var(--color-navy)]/90 text-white" title={t("card.spin360")}>
             <Icon name="cube" size={12} /> 360°
           </span>
         )}
-        <span className="pointer-events-none absolute inset-0 -translate-y-full bg-gradient-to-t from-navy/70 via-navy/10 to-transparent opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100" />
-        <span className="absolute bottom-2 right-2 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-          <span className="badge flex items-center gap-1 bg-white/95 text-navy shadow"><Icon name="cube" size={12} /> {t("card.view")}</span>
-        </span>
       </div>
-      <div className="flex flex-1 flex-col p-3.5">
-        <span className="eyebrow mb-1 !text-[10px] text-slate-500">{eyebrow}</span>
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-slate-800 transition group-hover:text-navy">{nombre}</h3>
-        <div className="mt-auto pt-3">
-          <div className="flex items-end gap-2">
-            <span className="font-display text-lg font-extrabold text-navy">{Number(p.priceUsd).toFixed(2)} <span className="text-xs font-bold text-slate-500">USD</span></span>
-            {off > 0 && <s className="pb-0.5 text-xs text-slate-500">{Number(p.compareAtUsd).toFixed(2)}</s>}
-          </div>
-          <p className={`mt-1 flex items-center gap-1 text-xs font-medium ${p.stock > 0 ? "text-emerald-700" : "text-red-600"}`}>
+      <div className="flex flex-1 flex-col px-0.5 pt-3">
+        <span className="truncate text-[11px] font-bold uppercase tracking-wide text-slate-500">{linea}</span>
+        <h3 className="mt-0.5 line-clamp-2 text-sm leading-snug text-slate-800 transition group-hover:text-[color:var(--color-action)]">{nombre}</h3>
+        <div className="mt-auto pt-2.5">
+          {off > 0 && <s className="block text-xs text-slate-500">{antes.toFixed(2)} USD</s>}
+          <span className={`font-display text-[1.35rem] font-extrabold leading-none sm:text-2xl ${off > 0 ? "text-[color:var(--color-emphasis-ink)]" : "text-navy"}`}>
+            {precio.toFixed(2)} <span className="text-xs font-bold text-slate-500">USD</span>
+          </span>
+          <p className={`mt-1.5 flex items-center gap-1 text-xs font-medium ${p.stock > 0 ? "text-emerald-700" : "text-red-600"}`}>
             <span className={`inline-block h-1.5 w-1.5 rounded-full ${p.stock > 0 ? "bg-[color:var(--color-ok)]" : "bg-red-500"}`} />
             {p.stock > 0 ? t("card.inStock") : t("card.outOfStock")}
           </p>

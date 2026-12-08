@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/brand/Icon";
-import { DICCIONARIO, type Idioma } from "@/lib/i18n-dict";
+import type { Idioma } from "@/lib/i18n-dict";
 
 export type Tema = "light" | "dark" | "system";
 export type { Idioma };
@@ -34,7 +34,8 @@ export function PreferencesProvider({
   children,
   initialLang = "es",
   initialTheme = "system",
-}: { children: ReactNode; initialLang?: Idioma; initialTheme?: Tema }) {
+  dict = {},
+}: { children: ReactNode; initialLang?: Idioma; initialTheme?: Tema; dict?: Record<string, string> }) {
   const router = useRouter();
   const [theme, setThemeState] = useState<Tema>(initialTheme);
   const [lang, setLangState] = useState<Idioma>(initialLang);
@@ -78,7 +79,12 @@ export function PreferencesProvider({
     document.cookie = `lang=${l};path=/;max-age=31536000;samesite=lax`;
     router.refresh();
   };
-  const t = (key: string) => DICCIONARIO[lang][key] ?? DICCIONARIO.es[key] ?? key;
+  // El diccionario llega del servidor ya resuelto para el idioma de la petición
+  // (con el español de respaldo mezclado). Antes se empaquetaban los dos idiomas
+  // enteros en el JavaScript de todas las páginas: ~150 KB que el móvil tenía
+  // que evaluar antes de responder. Al cambiar de idioma, router.refresh()
+  // trae el diccionario nuevo.
+  const t = (key: string) => dict[key] ?? key;
   return <C.Provider value={{ theme, setTheme, lang, setLang, t }}>{children}</C.Provider>;
 }
 

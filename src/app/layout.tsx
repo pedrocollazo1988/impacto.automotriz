@@ -5,6 +5,7 @@ import { SITE, WHATSAPP, telefono } from "@/lib/site";
 import { SITE_URL, jsonLd } from "@/lib/seo";
 import { PreferencesProvider } from "@/components/site/Preferences";
 import { getLang, getT } from "@/lib/i18n";
+import { DICCIONARIO } from "@/lib/i18n-dict";
 import { getUbicacionTienda } from "@/lib/ubicacion-server";
 import { calleDe, type Ubicacion } from "@/lib/ubicacion";
 
@@ -114,7 +115,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Antes de pintar: evita el destello blanco al entrar en modo noche. */}
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem("theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}})()` }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([organizacion(tienda), sitioWeb]) }} />
-        <PreferencesProvider initialLang={lang}>{children}</PreferencesProvider>
+        <PreferencesProvider initialLang={lang} dict={lang === "es" ? DICCIONARIO.es : { ...DICCIONARIO.es, ...DICCIONARIO.en }}>{children}</PreferencesProvider>
       </body>
     </html>
   );
