@@ -2,12 +2,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { getBrandsCached, getCategoriesCached } from "@/lib/catalog";
-import ProductCard from "@/components/ProductCard";
 import Icon from "@/components/brand/Icon";
 import VehicleFinder from "@/components/site/VehicleFinder";
-import SectionHead from "@/components/site/SectionHead";
 import PasosCompra from "@/components/site/PasosCompra";
-import StoreBars from "@/components/site/StoreBars";
 import WeekVideo from "@/components/site/WeekVideo";
 import FeaturedSlider, { type Slide } from "@/components/site/FeaturedSlider";
 import TopCategories, { type CategoriaTop } from "@/components/site/TopCategories";
@@ -23,8 +20,7 @@ const CAT_ICON: Record<string, string> = { frenos: "gauge", "sistema-electrico":
 export default async function Home() {
   const { t, lang } = await getT();
   const hayGiro = skusConGiro().length > 0;
-  const [valor, confianza, accesos, hero, catHead, destHead, ofertasHead, novHead, marcasHead, pasos, cierre] = await Promise.all([
-    leerSeccion("portada-valor"),
+  const [confianza, accesos, hero, catHead, destHead, ofertasHead, novHead, marcasHead, pasos, cierre] = await Promise.all([
     leerSeccion("portada-confianza"),
     leerSeccion("portada-accesos"),
     leerSeccion("portada-hero"),
@@ -44,7 +40,6 @@ export default async function Home() {
     prisma.product.count({ where: { active: true } }),
   ]);
 
-  const featured = todos.filter((p) => p.featured).slice(0, 8);
   const latest = [...todos].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).slice(0, 8);
 
   // Filas por departamento, como las secciones de la tienda de MCV: cada una
@@ -57,7 +52,6 @@ export default async function Home() {
   const marquee = brands.length >= 4 ? brands : [...brands, ...brands];
   const heroLineas = hero.title.split("\n");
   const heroCtas = hero.items.filter((i) => i.href);
-  const heroCifras = hero.items.filter((i) => !i.href);
   const heroEyebrow = hero.eyebrow.replace("{total}", String(total));
 
   // El producto de la semana lo marca el panel; si nadie lo marcó, se enseña el
@@ -100,8 +94,6 @@ export default async function Home() {
 
   return (
     <div className="pb-4">
-      <StoreBars />
-
       {/* ── Hero ── */}
       <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
         <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[color:var(--color-navy-deep)] via-[color:var(--color-navy-deep)]/90 to-[color:var(--color-navy-deep)]/55" />
@@ -127,13 +119,6 @@ export default async function Home() {
                 </Link>
               ))}
             </div>
-            {heroCifras.length > 0 && (
-              <dl className="mt-8 hidden max-w-lg grid-cols-3 gap-4 border-t border-white/10 pt-6 sm:grid">
-                {heroCifras.map((it) => (
-                  <div key={it.titulo}><dt className="font-mono text-[10px] uppercase tracking-widest text-white/45">{it.titulo}</dt><dd className="mt-1 text-sm font-semibold text-white/90">{it.texto}</dd></div>
-                ))}
-              </dl>
-            )}
           </div>
           <div className="animate-fade-up delay-2">
             <VehicleFinder />
@@ -227,24 +212,6 @@ export default async function Home() {
         </section>
       )}
 
-      {/* ── Valor ── */}
-      {valor.visible && valor.items.length > 0 && (
-        <section className="container-x mt-4 relative z-10">
-          <h2 className="sr-only">{valor.title || t("home.why")}</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {valor.items.map((it, i) => (
-              <div key={it.titulo} className={`card flex gap-3 p-4 sm:block sm:p-5 animate-fade-up delay-${(i % 4) + 1}`}>
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]"><Icon name={it.icono || "check"} size={22} /></span>
-                <div className="min-w-0">
-                  <h3 className="font-display text-sm font-bold text-navy sm:mt-3.5">{it.titulo}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-500">{it.texto}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
       {/* ── Departamentos: un panel por categoría con su tira de productos ── */}
       {departamentos.length > 0 && (
         <div className="container-x mt-10 space-y-5">
@@ -266,16 +233,6 @@ export default async function Home() {
             <ProductPanel variante="precio" title={novHead.title} subtitle={novHead.subtitle} href="/novedades" items={latest.slice(0, 4)} />
           )}
         </div>
-      )}
-
-      {/* ── Destacados ── */}
-      {destHead.visible && featured.length > 0 && (
-        <section className="container-x mt-16">
-          <SectionHead eyebrow={destHead.eyebrow} title={destHead.title} subtitle={destHead.subtitle} href="/catalogo" linkLabel={t("home.seeCatalog")} />
-          <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {featured.map((p) => <ProductCard key={p.id} p={p} />)}
-          </div>
-        </section>
       )}
 
       {/* ── Marcas ── */}

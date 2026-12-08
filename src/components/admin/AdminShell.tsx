@@ -49,7 +49,7 @@ export default function AdminShell({ links, userName, role, children }: { links:
           <button className="btn btn-ghost btn-sm lg:hidden" onClick={() => setOpen((v) => !v)} aria-label={t("adm.shell.openMenu")} aria-expanded={open}>
             <Icon name={open ? "close" : "menu"} size={18} />
           </button>
-          <span className="lg:hidden"><Logo variant="dark" size="sm" href="/admin" tagline={false} className="[&_.font-display]:hidden sm:[&_.font-display]:block sm:[&_.font-display]:text-[12px]" /></span>
+          <span className="lg:hidden"><Logo variant="dark" size="sm" href="/admin" tagline={false} className="[&_.font-display]:hidden sm:[&_.font-display]:block sm:[&_.font-display]:text-[12px] [&_.logo-surl]:hidden sm:[&_.logo-surl]:block" /></span>
           <span className="hidden font-display text-sm font-bold text-navy lg:inline">{current?.label ?? t("adm.shell.title")}</span>
           <div className="ml-auto flex items-center gap-2">
             <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-slate-600 [&>button]:h-8 [&>button]:min-h-8">

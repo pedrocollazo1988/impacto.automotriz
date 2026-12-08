@@ -38,6 +38,10 @@ export default function SiteHeader({
   ].map((l) => [l.href, l] as const)).values());
   const navEmpresaUnico = Array.from(new Map(navEmpresa.map((l) => [l.href, l] as const)).values());
   const navPrincipalUnico = Array.from(new Map(navPrincipal.map((l) => [l.href, l] as const)).values());
+  // La barra superior solo lleva lo que no está ya en el menú principal: Blog y
+  // Novedades salían dos veces, y "Mi cuenta" repetía el botón de usuario.
+  const enMenuPrincipal = new Set(navPrincipalUnico.map((l) => l.href));
+  const navEmpresaSinRepetir = navEmpresaUnico.filter((l) => !enMenuPrincipal.has(l.href) && !enMenuPrincipal.has(l.href.split("#")[0]) && l.href !== "/cuenta");
 
   useEffect(() => setOpen(false), [path]);
 
@@ -79,14 +83,11 @@ export default function SiteHeader({
               </a>
             </p>
             <nav className="flex items-center gap-4">
-              {navEmpresaUnico.filter((l) => l.href !== "/novedades").map((l) => (
+              {navEmpresaSinRepetir.map((l) => (
                 <Link key={l.href} href={l.href} className="transition hover:text-white">{tr(l.href, l.label)}</Link>
               ))}
               <ThemeToggle />
               <LanguageToggle />
-              <Link href="/cuenta" className="flex items-center gap-1.5 font-semibold text-white transition hover:text-[color:var(--color-action-hi)]">
-                <Icon name="user" size={13} /> {t("header.account")}
-              </Link>
             </nav>
         </div>
       </div>

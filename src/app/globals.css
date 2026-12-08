@@ -441,13 +441,16 @@
 .dark .text-red-600 svg,
 .dark .text-red-700 svg { color: #f87171; }
 
-/* La marca oscura se vuelve blanca en modo noche. La prefactura es papel
-   blanco incluso con el tema oscuro, así que conserva el logo original. */
-.dark .logo-default .logo-mark { filter: brightness(0) invert(1); }
-.dark .logo-default .logo-name,
-.dark .logo-default .logo-dot { color: #fff !important; }
-.dark .logo-default .logo-tagline { color: rgb(255 255 255 / 0.65) !important; }
-.dark .factura .logo-default .logo-mark { filter: none; }
-.dark .factura .logo-default .logo-name { color: #0a2c5e !important; }
-.dark .factura .logo-default .logo-dot { color: var(--color-brand) !important; }
-.dark .factura .logo-default .logo-tagline { color: #5a6b80 !important; }
+/* Modo noche: el símbolo cambia a su versión clara de dos tonos (azul claro
+   y gris perla, mark-night.png) y el nombre pasa a blanco y gris claro. La
+   prefactura es papel blanco incluso con el tema oscuro: conserva el original. */
+.dark .logo-default .logo-mark { display: none; }
+.dark .logo-default .logo-mark-night { display: inline-block; }
+.dark .logo-default .logo-impacto { color: #fff !important; }
+.dark .logo-default .logo-automotriz { color: #c9cdd3 !important; }
+.dark .logo-default .logo-surl { color: var(--color-action-hi) !important; }
+.dark .factura .logo-default .logo-mark { display: inline-block; }
+.dark .factura .logo-default .logo-mark-night { display: none; }
+.dark .factura .logo-default .logo-impacto { color: #0b2a5b !important; }
+.dark .factura .logo-default .logo-automotriz { color: #4a4e55 !important; }
+.dark .factura .logo-default .logo-surl { color: #0b2a5b !important; }
