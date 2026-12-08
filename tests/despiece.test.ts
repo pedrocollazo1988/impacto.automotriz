@@ -3,10 +3,10 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PARTS } from "@/lib/despiece-seed";
 
-// La lámina dibuja su propia insignia numerada (círculo navy r=13 + número blanco)
-// dentro de un grupo `sheet-body` que va desplazado y escalado. El pin interactivo
-// debe caer sobre la insignia ya transformada, tal como la ve el visitante: si se
-// desalinea, el cliente toca un número y resalta otro sitio.
+// La lámina dibuja su propio globo numerado (círculo r=15 + número), a veces
+// dentro de un grupo `sheet-body` desplazado y escalado. El pin interactivo debe
+// caer sobre el globo tal como lo ve el visitante: si se desalinea, el cliente
+// toca un número y resalta otro sitio.
 const LAMINA_ANCHO = 1200;
 const LAMINA_ALTO = 800;
 const TOLERANCIA_PORCENTAJE = 0.5;
@@ -23,7 +23,7 @@ const transformDelCuerpo = (svg: string) => {
 const insigniasDibujadas = (sistema: string) => {
   const svg = leerLamina(sistema);
   const { tx, ty, escala } = transformDelCuerpo(svg);
-  const patron = /<circle\s+cx="([\d.]+)"\s+cy="([\d.]+)"\s+r="13"\s+fill="#0b2a5b"\s*\/>\s*<text[^>]*>\s*(\d+)\s*<\/text>/g;
+  const patron = /<circle\s+cx="([\d.]+)"\s+cy="([\d.]+)"\s+r="15"[^>]*\/>\s*<text[^>]*>\s*(\d+)\s*<\/text>/g;
   const salida = new Map<number, { x: number; y: number }>();
   for (const [, cx, cy, numero] of svg.matchAll(patron)) {
     salida.set(Number(numero), {
