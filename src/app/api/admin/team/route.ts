@@ -16,12 +16,12 @@ const Body = z.object({
 export const POST = handle(async (req: Request) => {
   const me = await requireAdmin(req, "team");
   const { id, password, ...d } = Body.parse(await req.json());
-  // El equipo sigue la misma política que los clientes (12 a 64, no común, sin su nombre ni correo).
+  // El equipo sigue la misma política que los clientes (mínimo 8, que no sea fácil).
   if (password && !esContrasenaValida(password, { email: d.email, name: d.name })) {
-    throw await errorPanel(400, "La contraseña debe tener entre 12 y 64 caracteres, no ser común ni una serie y no incluir el nombre ni el correo", "The password must be 12 to 64 characters, not common or a sequence, and must not include the name or email");
+    throw await errorPanel(400, "La contraseña necesita al menos 8 caracteres y no puede ser una clave fácil como 12345678", "The password needs at least 8 characters and cannot be an easy one like 12345678");
   }
   if (!id) {
-    if (!password) throw await errorPanel(400, "Indica una contraseña inicial (mínimo 12 caracteres)", "Enter an initial password (at least 12 characters)");
+    if (!password) throw await errorPanel(400, "Indica una contraseña inicial (mínimo 8 caracteres)", "Enter an initial password (at least 8 characters)");
     const row = await prisma.staffUser.create({ data: { ...d, passwordHash: hashPassword(password) } });
     await audit(me, "equipo.crear", `${row.email} (${row.role})`);
     return Response.json({ id: row.id });
