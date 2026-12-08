@@ -9,6 +9,7 @@ import WeekVideo from "@/components/site/WeekVideo";
 import FeaturedSlider, { type Slide } from "@/components/site/FeaturedSlider";
 import TopCategories, { type CategoriaTop } from "@/components/site/TopCategories";
 import ProductPanel from "@/components/site/ProductPanel";
+import HeroBackdrop from "@/components/site/HeroBackdrop";
 import { skusConGiro } from "@/lib/photo360";
 import { leerSeccion } from "@/lib/contenido-server";
 import { getT } from "@/lib/i18n";
@@ -86,6 +87,14 @@ export default async function Home() {
     .slice(0, 6)
     .map(({ destacados: _d, ...s }) => s);
 
+  // Fondo del banner: fotos de destacados (las marcadas en el panel primero),
+  // una por producto, sin repetir y sin ilustraciones SVG de relleno.
+  const fotosHero = Array.from(new Set(
+    [...conFoto.filter((p) => p.featured), ...conFoto]
+      .map((p) => p.images[0])
+      .filter((src) => !src.endsWith(".svg")),
+  )).slice(0, 5);
+
   // Círculos de "Categorías principales": la foto de un producto de cada una.
   const topCategorias: CategoriaTop[] = categories.map((c) => {
     const foto = conFoto.find((p) => p.category?.slug === c.slug && p.featured) ?? conFoto.find((p) => p.category?.slug === c.slug);
@@ -96,14 +105,13 @@ export default async function Home() {
     <div className="pb-4">
       {/* ── Hero ── */}
       <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[color:var(--color-navy-deep)] via-[color:var(--color-navy-deep)]/90 to-[color:var(--color-navy-deep)]/55" />
-        <div className="absolute inset-0 blueprint opacity-40" aria-hidden />
+        <HeroBackdrop images={fotosHero} />
         <div className={`container-x relative grid items-center gap-8 pt-10 sm:pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pt-14 ${catHead.visible && topCategorias.length > 0 ? "pb-24 sm:pb-28" : "pb-12 lg:pb-16"}`}>
           <div className="animate-fade-up">
-            <span className="eyebrow eyebrow-light">{heroEyebrow}</span>
+            <span className="eyebrow inline-flex items-center gap-2 !text-[color:var(--color-emphasis)]"><span aria-hidden className="h-0.5 w-6 rounded bg-[color:var(--color-emphasis)]" />{heroEyebrow}</span>
             <h1 className="mt-4 font-display text-[2.1rem] font-extrabold leading-[1.05] sm:text-5xl lg:text-[3.4rem]">
               {heroLineas.map((linea, i) => (
-                <span key={i} className={i === heroLineas.length - 1 ? "text-[color:var(--color-action-hi)]" : ""}>
+                <span key={i} className={i === heroLineas.length - 1 ? "text-[color:var(--color-emphasis)]" : ""}>
                   {i > 0 && <br />}
                   {linea}
                 </span>
@@ -114,7 +122,7 @@ export default async function Home() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               {heroCtas.map((it, i) => (
-                <Link key={it.titulo} href={it.href!} className={`btn text-base ${i === 0 ? "btn-accent" : "btn-outline-light"}`}>
+                <Link key={it.titulo} href={it.href!} className={`btn text-base ${i === 0 ? "btn-emphasis" : "btn-outline-light"}`}>
                   <Icon name={it.icono || "grid"} size={18} /> {it.titulo}
                 </Link>
               ))}

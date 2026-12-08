@@ -122,7 +122,7 @@ export default async function Producto({ params }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <Link href={`/catalogo?categoria=${p.category.slug}`} className="badge bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]">{categoria}</Link>
             {marca && <span className="badge bg-slate-100 text-slate-600">{marca}</span>}
-            {off > 0 && <span className="badge bg-[color:var(--color-action-hi)] text-[color:var(--color-navy-deep)]">-{off}%</span>}
+            {off > 0 && <span className="badge badge-deal">-{off}%</span>}
             {p.featured && <span className="badge bg-[color:var(--color-navy)] text-white">{t("pdp.featured")}</span>}
           </div>
 

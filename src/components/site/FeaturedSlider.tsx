@@ -141,7 +141,7 @@ export default function FeaturedSlider({ slides }: { slides: Slide[] }) {
                   )}
                   <div className="relative flex flex-wrap gap-2.5">
                     {principal && (
-                      <Link href={`/producto/${principal.slug}`} className="btn btn-accent" tabIndex={visible ? 0 : -1}>
+                      <Link href={`/producto/${principal.slug}`} className="btn btn-emphasis" tabIndex={visible ? 0 : -1}>
                         {t("home.weekCta")} <Icon name="arrowRight" size={16} />
                       </Link>
                     )}
@@ -158,7 +158,7 @@ export default function FeaturedSlider({ slides }: { slides: Slide[] }) {
                       <Image src={principal.img} alt={principal.nombre} fill sizes="(max-width:768px) 62vw, 36vw" priority={k === 0}
                         className="object-cover transition-transform duration-700 group-hover:scale-105" unoptimized={principal.img.endsWith(".svg")} />
                       {principal.antes && principal.antes > principal.precio && (
-                        <span className="badge absolute left-2.5 top-2.5 bg-[color:var(--color-action-hi)] text-[color:var(--color-navy-deep)] shadow">
+                        <span className="badge badge-deal absolute left-2.5 top-2.5 shadow">
                           -{Math.round(((principal.antes - principal.precio) / principal.antes) * 100)}%
                         </span>
                       )}
@@ -192,7 +192,7 @@ export default function FeaturedSlider({ slides }: { slides: Slide[] }) {
             {slides.map((s, k) => (
               <button key={s.slug} type="button" onClick={() => ir(k)} aria-label={`${t("home.promoSlide")} ${k + 1}: ${s.nombre}`} aria-current={k === i}
                 className="grid h-8 place-items-center px-1">
-                <span className={`block h-1.5 rounded-full transition-all duration-300 ${k === i ? "w-7 bg-[#ffffff]" : "w-2.5 bg-white/35 hover:bg-white/60"}`} />
+                <span className={`block h-1.5 rounded-full transition-all duration-300 ${k === i ? "w-7 bg-[color:var(--color-emphasis)]" : "w-2.5 bg-white/35 hover:bg-white/60"}`} />
               </button>
             ))}
           </div>
