@@ -114,7 +114,8 @@ export type Segment = { provinceIds?: number[]; tags?: string[] };
 export const audienceWhere = (s?: Segment | null): Prisma.SubscriberWhereInput => ({
   status: "ACTIVE",
   ...(s?.provinceIds?.length ? { provinceId: { in: s.provinceIds } } : {}),
-  ...(s?.tags?.length ? { tags: { hasSome: s.tags } } : {}),
+  // Las etiquetas se guardan como lista JSON: basta con que coincida una.
+  ...(s?.tags?.length ? { OR: s.tags.map((t) => ({ tags: { array_contains: [t] } })) } : {}),
 });
 
 // Sin nombre en la ficha, el saludo usa un genérico en el idioma del correo.

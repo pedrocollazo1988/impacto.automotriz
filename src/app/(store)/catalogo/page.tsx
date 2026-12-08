@@ -68,8 +68,8 @@ export default async function Catalogo({ searchParams }: { searchParams: SP }) {
   ...(s.vista3d === "1" ? { sku: { in: skusConGiro() } } : {}),
     ...(min !== undefined || max !== undefined ? { priceUsd: { ...(min !== undefined ? { gte: min } : {}), ...(max !== undefined ? { lte: max } : {}) } } : {}),
     ...(s.make || s.model || year ? { fits: { some: {
-      ...(s.make ? { make: { contains: s.make, mode: "insensitive" as const } } : {}),
-      ...(s.model ? { model: { contains: s.model, mode: "insensitive" as const } } : {}),
+      ...(s.make ? { make: { contains: s.make } } : {}),
+      ...(s.model ? { model: { contains: s.model } } : {}),
       ...(year ? { yearFrom: { lte: year }, yearTo: { gte: year } } : {}),
     } } } : {}),
   };

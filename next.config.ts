@@ -8,6 +8,8 @@ const config: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
       { protocol: "https", hostname: "impacto-automotriz.vercel.app" },
+      { protocol: "https", hostname: "impactoautomotriz.com" },
+      { protocol: "https", hostname: "www.impactoautomotriz.com" },
     ],
     // Escalones más finos en la zona móvil: sin 320/360/420 el navegador salta
     // de 256 a 384 px y descarga hasta un 40 % más de bytes de los necesarios.

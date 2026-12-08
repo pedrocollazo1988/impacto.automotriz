@@ -24,43 +24,23 @@ const KINDS = [
 export const MIME: Record<string, string> = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", glb: "model/gltf-binary", gltf: "model/gltf+json", mp4: "video/mp4", webm: "video/webm" };
 export const uploadDir = () => path.resolve(process.env.UPLOAD_DIR ?? "./uploads");
 
-// La tabla se crea en el primer uso. El build de Vercel no aplica migraciones, así
-// que una migración normal nunca llegaría a Preview ni a Producción.
-let tablaLista: Promise<void> | null = null;
-const asegurarTabla = () => (tablaLista ??= (async () => {
-  await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "MediaFile" (
-    "id" TEXT NOT NULL,
-    "mime" TEXT NOT NULL,
-    "size" INTEGER NOT NULL,
-    "data" BYTEA NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "MediaFile_pkey" PRIMARY KEY ("id")
-  )`);
-  await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "MediaFile_createdAt_idx" ON "MediaFile"("createdAt")`);
-})().catch((e) => { tablaLista = null; throw e; }));
-
 type Fila = { mime: string; data: Uint8Array };
 
 export async function readMedia(name: string): Promise<Fila | null> {
-  await asegurarTabla();
-  const [f] = await prisma.$queryRawUnsafe<Fila[]>(`SELECT "mime", "data" FROM "MediaFile" WHERE "id" = $1`, name);
+  const f = await prisma.mediaFile.findUnique({ where: { id: name }, select: { mime: true, data: true } });
   if (f) return f;
   try {
     return { mime: MIME[name.split(".").pop() ?? ""] ?? "application/octet-stream", data: await fs.readFile(path.join(uploadDir(), name)) };
   } catch { return null; }
 }
 
-// Con BLOB_READ_WRITE_TOKEN guarda en Vercel Blob; sin él, en la base de datos
-// (Vercel no tiene disco escribible). El disco queda como respaldo local.
+// Con BLOB_READ_WRITE_TOKEN guarda en Vercel Blob; sin él, en la base de datos.
+// El disco (UPLOAD_DIR) queda como respaldo si la base rechaza el archivo.
 async function store(name: string, buf: Buffer, mime: string) {
   if (process.env.BLOB_READ_WRITE_TOKEN) return (await put(`productos/${name}`, buf, { access: "public", contentType: mime })).url;
   try {
-    await asegurarTabla();
-    await prisma.$executeRawUnsafe(
-      `INSERT INTO "MediaFile" ("id","mime","size","data") VALUES ($1,$2,$3,$4)
-       ON CONFLICT ("id") DO UPDATE SET "mime"=$2, "size"=$3, "data"=$4`,
-      name, mime, buf.length, buf,
-    );
+    const datos = { mime, size: buf.length, data: new Uint8Array(buf) };
+    await prisma.mediaFile.upsert({ where: { id: name }, create: { id: name, ...datos }, update: datos });
     return `/media/${name}`;
   } catch {
     await fs.mkdir(uploadDir(), { recursive: true });

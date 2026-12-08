@@ -31,21 +31,14 @@ export function agruparCategorias<T extends CategoriaResumen & { position: numbe
   return [...porNombre.values()].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name));
 }
 
-// Búsqueda insensible a acentos (español: "bateria" debe encontrar "Batería").
-// Usa translate() de Postgres para plegar los acentos; no requiere la extensión unaccent.
-const ACCENTS = "áàäâãåéèëêíìïîóòöôõúùüûñçýÿ";
-const FOLDED = "aaaaaaeeeeiiiiooooouuuuncyy";
-
+// Búsqueda insensible a acentos y mayúsculas (español: "bateria" debe encontrar
+// "Batería"). La cotejación utf8mb4_unicode_ci de las tablas ya compara así en
+// MySQL/MariaDB, de modo que basta un LIKE.
 export async function searchProductIds(term: string): Promise<number[]> {
   const q = `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
   const rows = await prisma.$queryRawUnsafe<{ id: number }[]>(
-    `SELECT id FROM "Product"
-     WHERE active = true AND (
-       translate(lower(name), $1, $2) LIKE translate(lower($3), $1, $2)
-       OR translate(lower(sku), $1, $2) LIKE translate(lower($3), $1, $2)
-       OR translate(lower(coalesce(description, '')), $1, $2) LIKE translate(lower($3), $1, $2)
-     )`,
-    ACCENTS, FOLDED, q,
+    "SELECT id FROM `Product` WHERE active = true AND (name LIKE ? OR sku LIKE ? OR description LIKE ?)",
+    q, q, q,
   );
   return rows.map((r) => r.id);
 }

@@ -4,8 +4,14 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// MySQL/MariaDB no tiene columnas de tipo lista: las listas de texto se guardan
+// como JSON y este generador les devuelve su tipo (string[]) en TypeScript.
+generator json {
+  provider = "prisma-json-types-generator"
+}
+
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -13,7 +19,7 @@ datasource db {
 model Province {
   id             Int            @id @default(autoincrement())
   code           String         @unique // ISO 3166-2:CU
-  name           String
+  name           String @db.Text
   municipalities Municipality[]
   rules          DeliveryRule[]
   pickupPoints   PickupPoint[]
@@ -49,11 +55,11 @@ enum DeliveryStatus {
 model DeliveryMethod {
   id              Int            @id @default(autoincrement())
   code            String         @unique
-  name            String
-  nameEn          String?
+  name            String @db.Text
+  nameEn          String? @db.Text
   kind            DeliveryKind
-  description     String?
-  descriptionEn   String?
+  description     String? @db.Text
+  descriptionEn   String? @db.Text
   active          Boolean        @default(true)
   sortOrder       Int            @default(0)
   baseFee         Decimal        @default(0) @db.Decimal(10, 2)
@@ -83,20 +89,20 @@ model DeliveryRule {
   minOrderUsd    Decimal?       @db.Decimal(10, 2)
   etaMinDays     Int?
   etaMaxDays     Int?
-  note           String?
+  note           String? @db.Text
 
   @@unique([methodId, scopeKey])
 }
 
 model PickupPoint {
   id             Int      @id @default(autoincrement())
-  name           String
-  address        String
+  name           String @db.Text
+  address        String @db.Text
   provinceId     Int
   province       Province @relation(fields: [provinceId], references: [id])
   municipalityId Int?
-  phone          String?
-  hours          String?
+  phone          String? @db.Text
+  hours          String? @db.Text
   readyHours     Int      @default(24)
   active         Boolean  @default(true)
   sortOrder      Int      @default(0)
@@ -106,7 +112,7 @@ model DeliverySlot {
   id        Int            @id @default(autoincrement())
   methodId  Int
   method    DeliveryMethod @relation(fields: [methodId], references: [id], onDelete: Cascade)
-  label     String
+  label     String @db.Text
   startMin  Int
   maxOrders Int            @default(10)
   active    Boolean        @default(true)
@@ -115,8 +121,8 @@ model DeliverySlot {
 model ServiceAddon {
   id          Int     @id @default(autoincrement())
   code        String  @unique
-  name        String
-  description String?
+  name        String @db.Text
+  description String? @db.Text
   priceUsd    Decimal @default(0) @db.Decimal(10, 2)
   active      Boolean @default(true)
 }
@@ -125,7 +131,7 @@ model StockAlert {
   id         Int       @id @default(autoincrement())
   productId  String
   email      String
-  lang       String    @default("es")
+  lang       String    @default("es") @db.Text
   createdAt  DateTime  @default(now())
   notifiedAt DateTime?
 
@@ -147,28 +153,28 @@ model Order {
   status        OrderStatus    @default(PENDING_PAYMENT)
   // Clave del método de pago (PaymentGateway.key). String, no enum: el panel
   // puede crear métodos nuevos sin una migración de base de datos.
-  paymentMethod String
+  paymentMethod String @db.Text
   // Nombre visible en el momento de la compra, por si el método se renombra o
   // se archiva después.
-  paymentMethodName String?
+  paymentMethodName String? @db.Text
   paid          Boolean        @default(false)
-  paymentRef    String?
-  providerRef   String?
+  paymentRef    String? @db.Text
+  providerRef   String? @db.Text
   paidAt        DateTime?
-  customerName  String
-  customerEmail String
-  customerPhone String
+  customerName  String @db.Text
+  customerEmail String @db.Text
+  customerPhone String @db.Text
   subtotalUsd   Decimal        @db.Decimal(10, 2)
   shippingUsd   Decimal        @default(0) @db.Decimal(10, 2)
   totalUsd      Decimal        @db.Decimal(10, 2)
   discountUsd   Decimal        @default(0) @db.Decimal(10, 2)
   // Comisión de la pasarela, para que el total cuadre con el desglose.
   paymentFeeUsd Decimal        @default(0) @db.Decimal(10, 2)
-  couponCode    String?
+  couponCode    String? @db.Text
   customerId    String?
   customer      Customer?      @relation(fields: [customerId], references: [id])
   // Idioma con el que se compró: los correos de estado salen en ese idioma.
-  lang          String         @default("es")
+  lang          String         @default("es") @db.Text
   createdAt     DateTime       @default(now())
   items         OrderItem[]
   delivery      OrderDelivery?
@@ -181,7 +187,7 @@ model OrderItem {
   productId Int
   product   Product @relation(fields: [productId], references: [id])
   variantId Int?
-  name      String
+  name      String @db.Text
   unitUsd   Decimal @db.Decimal(10, 2)
   qty       Int
 }
@@ -190,21 +196,21 @@ model OrderItem {
 model Brand {
   id       Int       @id @default(autoincrement())
   slug     String    @unique
-  name     String
+  name     String @db.Text
   // Nombre en inglés. Vacío = se muestra el español (nunca queda en blanco).
-  nameEn   String?
+  nameEn   String? @db.Text
   products Product[]
 }
 
 model Category {
   id          Int       @id @default(autoincrement())
   slug        String    @unique
-  name        String
+  name        String @db.Text
   // Versión inglesa de la categoría; si falta, se usa la española.
-  nameEn        String?
-  descriptionEn String?
-  description String    @default("")
-  icon        String    @default("")
+  nameEn        String? @db.Text
+  descriptionEn String? @db.Text
+  description String    @default("") @db.Text
+  icon        String    @default("") @db.Text
   position    Int       @default(0)
   visible     Boolean   @default(true)
   products    Product[]
@@ -216,32 +222,35 @@ model Product {
   id             Int                    @id @default(autoincrement())
   slug           String                 @unique
   sku            String                 @unique
-  name           String
-  description    String                 @default("")
+  name           String @db.Text
+  description    String                 @default("") @db.Text
   // Textos ingleses de la ficha. Nulos = se muestran los españoles.
-  nameEn         String?
-  descriptionEn  String?
+  nameEn         String? @db.Text
+  descriptionEn  String? @db.Text
   specsEn        Json?
   priceUsd       Decimal                @db.Decimal(10, 2)
   compareAtUsd   Decimal?               @db.Decimal(10, 2)
   stock          Int                    @default(0)
   lowStockAt     Int                    @default(3)
-  images         String[] // hasta 5 fotos; la primera es la principal
+  /// ![string[]]
+  images         Json @default("[]") // hasta 5 fotos; la primera es la principal
   // Vídeos de la ficha (MP4/WebM subidos al panel). Se muestran como miniaturas
   // junto a las fotos, con un icono de reproducción encima.
-  videos         String[]
+  /// ![string[]]
+  videos         Json @default("[]")
   // Modelo 3D de la ficha: URL de un .glb/.gltf subido al panel o servido desde /models.
-  model3dUrl     String?
+  model3dUrl     String? @db.Text
   // Alternativa al modelo 3D: un vídeo que muestra la pieza girando. Se reproduce
   // en el mismo panel que el visor 3D, así que el comprador ve lo mismo con o sin GLB.
-  model3dVideo   String?
+  model3dVideo   String? @db.Text
   // Giro 360 con fotogramas subidos desde el panel (además de la secuencia
   // automática de /public/products/360). El vídeo 360 es la vía barata: un MP4
   // que se reproduce en bucle al arrastrar, sin descargar 36 fotogramas.
-  spin360Frames  String[]
-  spin360Video   String?
+  /// ![string[]]
+  spin360Frames  Json @default("[]")
+  spin360Video   String? @db.Text
   // Qué enseña la ficha por defecto: la galería de fotos, el visor 3D o el giro 360.
-  viewerMode     String                 @default("photos")
+  viewerMode     String                 @default("photos") @db.Text
   specs          Json? // { "Medida": "...", "Voltaje": "..." }
   featured       Boolean                @default(false)
   // «Producto de la semana»: solo uno a la vez (lo garantiza saveProduct).
@@ -262,7 +271,7 @@ model Product {
   variants       ProductVariant[]
   systemId       Int? // sistema del despiece (Propulsión, Frenos…) para agrupar repuestos
   system         PartSystem?            @relation(fields: [systemId], references: [id])
-  connectorImage String? // foto en primer plano de los pines o enchufes
+  connectorImage String? @db.Text// foto en primer plano de los pines o enchufes
   packQty        Int? // si la pieza se vende en juego (p. ej. banco de 6 baterías)
   pins           DiagramPin[]
   compatWith     ProductCompatibility[] @relation("compatSource")
@@ -277,17 +286,17 @@ model ProductMovement {
   productId   Int
   product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   variantId   Int?
-  productName String
-  sku         String
-  kind        String   @default("AJUSTE") // ALTA, EDICION, AJUSTE, VENTA, DEVOLUCION, CANCELACION, BAJA
+  productName String @db.Text
+  sku         String @db.Text
+  kind        String   @default("AJUSTE") @db.Text // ALTA, EDICION, AJUSTE, VENTA, DEVOLUCION, CANCELACION, BAJA
   delta       Int      @default(0)
   stockBefore Int
   stockAfter  Int
-  detail      String   @default("")
+  detail      String   @default("") @db.Text
   orderId     String?
   orderNumber Int?
-  actor       String   @default("")
-  source      String   @default("admin") // admin, import, checkout, sistema
+  actor       String   @default("") @db.Text
+  source      String   @default("admin") @db.Text // admin, import, checkout, sistema
   createdAt   DateTime @default(now())
 
   @@index([productId, createdAt])
@@ -298,8 +307,8 @@ model ProductFit {
   id        Int     @id @default(autoincrement())
   productId Int
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  make      String
-  model     String
+  make      String @db.Text
+  model     String @db.Text
   yearFrom  Int
   yearTo    Int
 }
@@ -309,21 +318,21 @@ model OrderDelivery {
   orderId          String         @unique
   order            Order          @relation(fields: [orderId], references: [id])
   methodId         Int
-  methodName       String
+  methodName       String @db.Text
   kind             DeliveryKind
   provinceId       Int
   municipalityId   Int
-  address          String?
-  reference        String?
-  recipientName    String
-  recipientPhone   String
-  recipientCi      String?
+  address          String? @db.Text
+  reference        String? @db.Text
+  recipientName    String @db.Text
+  recipientPhone   String @db.Text
+  recipientCi      String? @db.Text
   isGift           Boolean        @default(false)
   slotId           Int?
   scheduledDate    DateTime?      @db.Date
   pickupPointId    Int?
   feeUsd           Decimal        @db.Decimal(10, 2)
-  confirmationCode String
+  confirmationCode String @db.Text
   status           DeliveryStatus @default(PENDING)
   deliveredAt      DateTime?
 }
@@ -345,39 +354,40 @@ enum CampaignStatus {
 
 model EmailSettings {
   id          Int     @id @default(1)
-  fromName    String
-  fromEmail   String
-  replyTo     String?
-  smtpHost    String
+  fromName    String @db.Text
+  fromEmail   String @db.Text
+  replyTo     String? @db.Text
+  smtpHost    String @db.Text
   smtpPort    Int     @default(587)
   smtpSecure  Boolean @default(false)
-  smtpUser    String
-  smtpPassEnc String
+  smtpUser    String @db.Text
+  smtpPassEnc String @db.Text
   perMinute   Int     @default(20)
   dailyLimit  Int     @default(300)
-  companyInfo String  @default("Impacto Automotriz S.U.R.L.")
+  companyInfo String  @default("Impacto Automotriz S.U.R.L.") @db.Text
 }
 
 model Subscriber {
   id         Int              @id @default(autoincrement())
   email      String           @unique
-  name       String?
+  name       String? @db.Text
   provinceId Int?
   province   Province?        @relation(fields: [provinceId], references: [id])
-  tags       String[]
+  /// ![string[]]
+  tags       Json @default("[]")
   status     SubscriberStatus @default(ACTIVE)
   consentAt  DateTime
-  source     String?
+  source     String? @db.Text
   // Idioma con el que se suscribió: las campañas y confirmaciones salen así.
-  lang       String           @default("es")
+  lang       String           @default("es") @db.Text
   createdAt  DateTime         @default(now())
   sends      CampaignSend[]
 }
 
 model Campaign {
   id        Int            @id @default(autoincrement())
-  name      String
-  subject   String
+  name      String @db.Text
+  subject   String @db.Text
   html      String         @db.Text
   segment   Json?
   status    CampaignStatus @default(DRAFT)
@@ -392,8 +402,8 @@ model CampaignSend {
   campaign     Campaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   subscriberId Int
   subscriber   Subscriber @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
-  status       String
-  error        String?
+  status       String @db.Text
+  error        String? @db.Text
   sentAt       DateTime   @default(now())
 
   @@unique([campaignId, subscriberId])
@@ -406,14 +416,14 @@ model Customer {
   id                String          @id @default(cuid())
   email             String?         @unique
   phoneE164         String?         @unique
-  name              String
-  phone             String?
-  passwordHash      String?
+  name              String @db.Text
+  phone             String? @db.Text
+  passwordHash      String? @db.Text
   emailVerified     Boolean         @default(false)
   emailVerifiedAt   DateTime?
   phoneVerifiedAt   DateTime?
-  avatarUrl         String?
-  preferredLanguage String?
+  avatarUrl         String? @db.Text
+  preferredLanguage String? @db.Text
   googleId          String?         @unique
   createdAt         DateTime        @default(now())
   orders            Order[]
@@ -434,15 +444,15 @@ model Address {
   id               Int        @id @default(autoincrement())
   customerId       String
   customer         Customer   @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  label            String     @default("Casa")
-  recipientName    String
-  recipientPhone   String
+  label            String     @default("Casa") @db.Text
+  recipientName    String @db.Text
+  recipientPhone   String @db.Text
   provinceId       Int
-  provinceName     String
+  provinceName     String @db.Text
   municipalityId   Int
-  municipalityName String
-  address          String
-  reference        String?
+  municipalityName String @db.Text
+  address          String @db.Text
+  reference        String? @db.Text
   isDefault        Boolean    @default(false)
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
@@ -455,15 +465,15 @@ model Address {
 model OtpCode {
   id         String    @id @default(cuid())
   identifier String // E.164 (+5355551234) o correo normalizado
-  channel    String // sms | email
+  channel    String @db.Text// sms | email
   purpose    String // register | login | reset | verify
-  codeHash   String
+  codeHash   String @db.Text
   expiresAt  DateTime
   attempts   Int       @default(0)
   consumedAt DateTime?
   customerId String?
   customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  ip         String?
+  ip         String? @db.Text
   createdAt  DateTime  @default(now())
 
   @@index([identifier, purpose])
@@ -477,8 +487,8 @@ model AuthSession {
   customerId       String
   customer         Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
   refreshTokenHash String    @unique
-  userAgent        String?
-  ip               String?
+  userAgent        String? @db.Text
+  ip               String? @db.Text
   lastActivityAt   DateTime  @default(now())
   createdAt        DateTime  @default(now())
   revokedAt        DateTime?
@@ -500,10 +510,10 @@ model GarageVehicle {
   id         Int      @id @default(autoincrement())
   customerId String
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  make       String
-  model      String
+  make       String @db.Text
+  model      String @db.Text
   year       Int
-  alias      String?
+  alias      String? @db.Text
 }
 
 model Review {
@@ -513,7 +523,7 @@ model Review {
   customerId String
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
   rating     Int
-  comment    String
+  comment    String @db.Text
   visible    Boolean  @default(true) // compra verificada; el administrador puede ocultarla
   createdAt  DateTime @default(now())
 
@@ -524,7 +534,7 @@ model AuthToken {
   id         Int       @id @default(autoincrement())
   customerId String
   customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  kind       String // RESET | VERIFY | VERIFY_PIN
+  kind       String @db.Text// RESET | VERIFY | VERIFY_PIN
   tokenHash  String    @unique
   expiresAt  DateTime
   usedAt     DateTime?
@@ -548,10 +558,10 @@ model ProductVariant {
   productId Int
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   sku       String   @unique
-  name      String
+  name      String @db.Text
   priceUsd  Decimal? @db.Decimal(10, 2) // vacío = precio del producto
   stock     Int      @default(0)
-  image     String?
+  image     String? @db.Text
   active    Boolean  @default(true)
 }
 
@@ -566,22 +576,22 @@ enum StaffRole {
 model StaffUser {
   id           String    @id @default(cuid())
   email        String    @unique
-  name         String
+  name         String @db.Text
   role         StaffRole
-  passwordHash String
+  passwordHash String @db.Text
   active       Boolean   @default(true)
   createdAt    DateTime  @default(now())
   lastLoginAt  DateTime?
   // Preferencia de tema del panel: light | dark | system (null = la del navegador).
-  theme        String?
+  theme        String? @db.Text
 }
 
 model AuditLog {
   id        Int      @id @default(autoincrement())
-  staffId   String?
-  staffName String
-  action    String
-  detail    String?
+  staffId   String? @db.Text
+  staffName String @db.Text
+  action    String @db.Text
+  detail    String? @db.Text
   createdAt DateTime @default(now())
 
   @@index([createdAt])
@@ -603,14 +613,14 @@ model Vehicle {
   brand     String
   model     String
   version   String           @default("Eléctrico")
-  versionEn String?
+  versionEn String? @db.Text
   year      Int?
-  voltage   String?
-  power     String?
-  payload   String?
-  summary   String           @default("")
-  summaryEn String?
-  heroImage String?
+  voltage   String? @db.Text
+  power     String? @db.Text
+  payload   String? @db.Text
+  summary   String           @default("") @db.Text
+  summaryEn String? @db.Text
+  heroImage String? @db.Text
   active    Boolean          @default(true)
   sortOrder Int              @default(0)
   createdAt DateTime         @default(now())
@@ -622,9 +632,9 @@ model Vehicle {
 model PartSystem {
   id        Int              @id @default(autoincrement())
   slug      String           @unique
-  name      String
-  icon      String           @default("wrench")
-  blurb     String           @default("")
+  name      String @db.Text
+  icon      String           @default("wrench") @db.Text
+  blurb     String           @default("") @db.Text
   sortOrder Int              @default(0)
   products  Product[]
   diagrams  VehicleDiagram[]
@@ -636,9 +646,9 @@ model VehicleDiagram {
   vehicle   Vehicle      @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
   systemId  Int
   system    PartSystem   @relation(fields: [systemId], references: [id])
-  title     String
-  image     String // SVG o foto; los pines van en porcentajes, así no se desalinean
-  notes     String?
+  title     String @db.Text
+  image     String @db.Text// SVG o foto; los pines van en porcentajes, así no se desalinean
+  notes     String? @db.Text
   sortOrder Int          @default(0)
   pins      DiagramPin[]
 
@@ -654,8 +664,8 @@ model DiagramPin {
   number    Int // número visible en el dibujo y en la tabla
   x         Float // porcentaje 0-100 sobre la lámina
   y         Float
-  svgId     String? // id del grupo dentro del SVG (para iluminar la pieza)
-  label     String? // nombre corto en el dibujo si difiere del producto
+  svgId     String? @db.Text// id del grupo dentro del SVG (para iluminar la pieza)
+  label     String? @db.Text// nombre corto en el dibujo si difiere del producto
 
   @@unique([diagramId, number])
   @@unique([diagramId, productId])
@@ -668,7 +678,7 @@ model ProductCompatibility {
   product   Product @relation("compatSource", fields: [productId], references: [id], onDelete: Cascade)
   targetId  Int
   target    Product @relation("compatTarget", fields: [targetId], references: [id], onDelete: Cascade)
-  note      String?
+  note      String? @db.Text
 
   @@unique([productId, targetId])
 }
@@ -680,22 +690,22 @@ model PaymentGateway {
   id           Int      @id @default(autoincrement())
   key          String   @unique // slug estable; no cambia al renombrar
   // Driver que define el comportamiento y los campos: tropipay | qvapay | manual | link
-  provider     String   @default("manual")
-  name         String
-  nameEn       String?
-  description  String   @default("")
-  descriptionEn String  @default("")
-  kind         String   @default("online") // online | manual
-  icon         String   @default("card")
+  provider     String   @default("manual") @db.Text
+  name         String @db.Text
+  nameEn       String? @db.Text
+  description  String   @default("") @db.Text
+  descriptionEn String  @default("") @db.Text
+  kind         String   @default("online") @db.Text // online | manual
+  icon         String   @default("card") @db.Text
   enabled      Boolean  @default(false)
   archived     Boolean  @default(false)
   sandbox      Boolean  @default(true)
   sortOrder    Int      @default(0)
   // Instrucciones para el cliente (transferencia, efectivo, o notas de la pasarela).
-  instructions String   @default("")
-  instructionsEn String @default("")
+  instructions String   @default("") @db.Text
+  instructionsEn String @default("") @db.Text
   // Credenciales cifradas con AES-256-GCM (APP_SECRET). Nunca se devuelven al cliente.
-  credsEnc     String?
+  credsEnc     String? @db.Text
   // Datos públicos del método (banco, cuenta, titular, URL de pago…).
   config       Json?
   // Comisión que se muestra al comprador, en % sobre el total.
@@ -710,7 +720,7 @@ model PaymentGateway {
 // tiempo de ejecución, así que debe existir aquí para que `db push` no la elimine.
 model MediaFile {
   id        String   @id
-  mime      String
+  mime      String @db.Text
   size      Int
   data      Bytes
   createdAt DateTime @default(now())
@@ -729,13 +739,13 @@ model ContentBlock {
   // Idioma del bloque. Las filas anteriores a este cambio quedan en "es" por el
   // valor por defecto, así que no se pierde nada.
   lang      String   @default("es")
-  eyebrow   String   @default("")
-  title     String   @default("")
-  subtitle  String   @default("")
+  eyebrow   String   @default("") @db.Text
+  title     String   @default("") @db.Text
+  subtitle  String   @default("") @db.Text
   items     Json     @default("[]")
   visible   Boolean  @default(true)
   updatedAt DateTime @updatedAt
-  updatedBy String   @default("")
+  updatedBy String   @default("") @db.Text
 
   @@unique([key, lang])
 }

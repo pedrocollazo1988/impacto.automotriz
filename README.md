@@ -4,7 +4,7 @@ Tienda de partes, piezas, accesorios y transporte eléctrico con catálogo, bús
 carrito con validación en servidor, entrega por provincia y municipio de Cuba, pagos (Tropipay, transferencia,
 efectivo), cuentas administrativas y email marketing con el correo del dominio.
 
-**Stack:** Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · PostgreSQL + Prisma 6 · `<model-viewer>` · Nodemailer.
+**Stack:** Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · MySQL/MariaDB + Prisma 6 · `<model-viewer>` · Nodemailer.
 
 ## Puesta en marcha
 ```bash
@@ -31,7 +31,12 @@ git push -u origin main
 `.env` está en `.gitignore`: **nunca** subas credenciales. El workflow de `.github/workflows/ci.yml` valida tipos y compila.
 
 ## Despliegue
-- **Vercel**: importar el repositorio, definir las variables de `.env.example` y ejecutar `npx prisma migrate deploy` contra la base de datos.
+- **Hostinger** (Node.js, plan Business/Unlimited o Cloud): la base es MariaDB del propio hosting.
+  1. Crear la base en hPanel y poner `DATABASE_URL="mysql://usuario:clave@127.0.0.1:3306/base"` junto al resto de variables de `.env.example`.
+  2. Desplegar desde GitHub como app Node.js. `npm run build` aplica las migraciones (`scripts/migrar.mjs`) y compila.
+  3. Cron diario en hPanel: `curl -s -H "Authorization: Bearer $CRON_SECRET" https://DOMINIO/api/cron/campaigns`.
+  4. Para traer los datos de la base PostgreSQL antigua: `ORIGEN_DATABASE_URL="postgresql://..." DATABASE_URL="mysql://..." npm run db:copiar-desde-postgres`.
+- **Vercel** (histórico, antes con PostgreSQL; ahora también necesita una base MySQL): importar el repositorio, definir las variables de `.env.example` y ejecutar `npx prisma migrate deploy` contra la base de datos.
   `vercel.json` programa la cola de correos una vez al día (plan Hobby). En plan Pro se puede bajar a cada minuto (`* * * * *`).
   Si subes fotos/modelos, define `BLOB_READ_WRITE_TOKEN`: en Vercel el disco es de solo lectura y no persiste.
   **`APP_SECRET` es obligatoria**: firma la sesión de clientes y del panel. Sin ella, iniciar sesión parece funcionar pero la sesión no se valida y el usuario vuelve al formulario de acceso. Defínela en Vercel → Settings → Environment Variables (Production **y** Preview).
@@ -62,7 +67,7 @@ git push -u origin main
 | **Idioma español/inglés** en portada, catálogo, blog, cabecera y pie, con preferencia persistente | ✔ |
 | PWA instalable; **GA4 solo tras aceptar cookies** | ✔ |
 | API de solo lectura para el agente de IA (`/api/agent/products`) | ✔ |
-| **Límite de intentos persistente** (PostgreSQL) en login, registro, recuperación y suscripción | ✔ |
+| **Límite de intentos persistente** (base de datos) en login, registro, recuperación y suscripción | ✔ |
 | **Pruebas automatizadas** (Vitest: CSV, contraseñas, firma de Tropipay, cálculo de envíos) ejecutadas en CI | ✔ (cobertura básica) |
 
 ## Pendiente / siguiente fase

@@ -19,7 +19,7 @@ export async function GET(req: Request) {
       active: true,
       ...(ids ? { id: { in: ids.length ? ids : [-1] } } : {}),
       ...(cat ? { category: { slug: cat } } : {}),
-      ...(make || model || year ? { fits: { some: { ...(make ? { make: { contains: make, mode: "insensitive" } } : {}), ...(model ? { model: { contains: model, mode: "insensitive" } } : {}), ...(year ? { yearFrom: { lte: year }, yearTo: { gte: year } } : {}) } } } : {}),
+      ...(make || model || year ? { fits: { some: { ...(make ? { make: { contains: make } } : {}), ...(model ? { model: { contains: model } } : {}), ...(year ? { yearFrom: { lte: year }, yearTo: { gte: year } } : {}) } } } : {}),
     },
     take: Math.min(Number(s.get("limit")) || 20, 50), orderBy: { id: "desc" }, include: { category: true, brand: true, fits: true },
   });

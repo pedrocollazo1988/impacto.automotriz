@@ -30,7 +30,7 @@ export const POST = handle(async (req: Request) => {
   const slug = slugify(b.name);
 
   // El slug es único en la base. Sin esta comprobación, renombrar una categoría
-  // a un nombre ya existente lanzaría un error de Postgres poco claro.
+  // a un nombre ya existente lanzaría un error de base de datos poco claro.
   const choque = await prisma.category.findUnique({ where: { slug } });
   if (choque && choque.id !== b.id)
     return Response.json({ error: await textoPanel("Ya existe una categoría con ese nombre", "A category with that name already exists") }, { status: 409 });
