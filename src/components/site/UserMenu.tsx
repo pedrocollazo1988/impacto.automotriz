@@ -59,10 +59,10 @@ export default function UserMenu({ variante = "boton" }: { variante?: "boton" | 
       <Link
         href="/cuenta"
         aria-label={t("menu.entrar")}
-        className="btn btn-accent inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 py-0 text-xs font-semibold shadow-none transition hover:shadow-[0_8px_18px_-10px_rgb(31_95_173_/_0.8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] focus-visible:ring-offset-2 active:scale-[.98] xl:h-9 xl:px-3.5"
+        title={t("menu.entrar")}
+        className="btn btn-accent grid h-9 w-9 place-items-center rounded-full !p-0 shadow-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] focus-visible:ring-offset-2 active:scale-[.97]"
       >
         <Icon name="user" size={16} />
-        <span className="hidden xl:inline">{t("menu.entrar")}</span>
       </Link>
     );
   }
