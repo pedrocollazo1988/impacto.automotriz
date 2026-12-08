@@ -1,3 +1,4 @@
+import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Link from "next/link";
 import { metaPagina } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -41,7 +42,7 @@ export default async function Testimonios() {
         <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
         <div className="container-x relative py-14">
           <span className="eyebrow eyebrow-light">{hero.eyebrow}</span>
-          <h1 className="mt-2 font-display text-4xl font-extrabold leading-tight">{hero.title}</h1>
+          <h1 className="mt-2 h-page"><TituloEnfasis texto={hero.title} /></h1>
           <p className="mt-4 max-w-2xl text-lg text-white/75">{hero.subtitle}</p>
           {resenas.length > 0 && (
             <div className="mt-6 flex items-center gap-3">

@@ -1,3 +1,4 @@
+import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Icon from "@/components/brand/Icon";
 import { metaPagina } from "@/lib/seo";
 import GarantiaForm from "./GarantiaForm";
@@ -19,7 +20,7 @@ export default async function Garantia() {
         <div aria-hidden className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[color:var(--color-action)]/20 blur-3xl" />
         <div className="container-x relative py-14">
           <span className="eyebrow eyebrow-light">{hero.eyebrow}</span>
-          <h1 className="mt-2 font-display text-4xl font-extrabold">{hero.title}</h1>
+          <h1 className="mt-2 h-page"><TituloEnfasis texto={hero.title} /></h1>
           <p className="mt-3 max-w-2xl text-white/75">{hero.subtitle}</p>
         </div>
       </section>

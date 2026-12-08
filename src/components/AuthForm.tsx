@@ -7,6 +7,7 @@ import Captcha, { type CaptchaValue } from "@/components/site/Captcha";
 import CodigoOtp from "@/components/CodigoOtp";
 import PhoneField from "@/components/phone/PhoneField";
 import { usePreferences } from "@/components/site/Preferences";
+import { esContrasenaValida } from "@/lib/password-policy";
 
 type Canal = "email" | "phone";
 type Modo = "login" | "register" | "forgot" | "codigo";
@@ -74,9 +75,10 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
     name: modo === "register" && canal === "phone" && f.name.trim().length < 2 ? t("auth.name") : "",
     email: canal === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim()) ? t("auth.email") : "",
     phone: canal === "phone" && f.phone.length > 0 && !/^\+[1-9]\d{5,15}$/.test(f.phone) ? t("err.AUTH_PHONE_INVALID") : "",
-    password: canal === "email" && modo !== "forgot" && (f.password.length < 10 || !/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) ? t("auth.password") : "",
+    // Al entrar no se juzga la contraseña (puede ser anterior a la política): basta con que exista.
+    password: canal === "email" && modo !== "forgot" && (modo === "login" ? !f.password : !esContrasenaValida(f.password, f)) ? (modo === "login" ? t("auth.passwordLogin") : t("err.AUTH_PASSWORD_WEAK")) : "",
     emailTel: canal === "phone" && modo === "register" && viaCorreo && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim()) ? t("auth.email") : "",
-    passwordTel: canal === "phone" && conClave && (f.password.length < 10 || !/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) ? t("auth.password") : "",
+    passwordTel: canal === "phone" && conClave && !f.password ? t("auth.passwordLogin") : "",
     acepto: modo === "register" && !acepto ? t("auth.accept") : "",
   };
 
@@ -242,7 +244,7 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
             disabled={busy}
           />
           {otp.proposito === "reset" && (
-            <PasswordField medidor placeholder={t("otp.newPassword")} autoComplete="new-password" value={f.password} onChange={(e) => set("password", e.target.value)} />
+            <PasswordField medidor datos={f} placeholder={t("otp.newPassword")} autoComplete="new-password" value={f.password} onChange={(e) => set("password", e.target.value)} />
           )}
           <button disabled={busy || codigo.length !== 6} onClick={() => verificar(codigo)} className="btn btn-primary w-full disabled:opacity-50">
             {busy ? `${t("otp.verify")}…` : otp.proposito === "reset" ? t("otp.reset") : t("otp.verify")}
@@ -292,20 +294,20 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
 
           {canal === "email" && modo !== "forgot" && (
             <div>
-              <PasswordField medidor placeholder={t("auth.password")} autoComplete={modo === "login" ? "current-password" : "new-password"} value={f.password} onChange={(e) => set("password", e.target.value)} />
+              <PasswordField medidor={modo === "register"} datos={f} placeholder={modo === "login" ? t("auth.passwordLogin") : t("auth.password")} autoComplete={modo === "login" ? "current-password" : "new-password"} value={f.password} onChange={(e) => set("password", e.target.value)} />
               {intento && errores.password && <span className="mt-1 block text-xs text-red-600">{errores.password}</span>}
             </div>
           )}
 
           {canal === "phone" && modo === "login" && conClave && (
             <div>
-              <PasswordField medidor placeholder={t("auth.password")} autoComplete="current-password" value={f.password} onChange={(e) => set("password", e.target.value)} />
+              <PasswordField placeholder={t("auth.passwordLogin")} autoComplete="current-password" value={f.password} onChange={(e) => set("password", e.target.value)} />
               {intento && errores.passwordTel && <span className="mt-1 block text-xs text-red-600">{errores.passwordTel}</span>}
             </div>
           )}
 
           {canal === "phone" && modo === "register" && (
-            <PasswordField medidor placeholder={t("auth.passwordOptional")} autoComplete="new-password" value={f.password} onChange={(e) => set("password", e.target.value)} />
+            <PasswordField medidor={f.password.length > 0} datos={f} placeholder={t("auth.passwordOptional")} autoComplete="new-password" value={f.password} onChange={(e) => set("password", e.target.value)} />
           )}
 
           {modo === "register" && (

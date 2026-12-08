@@ -48,15 +48,15 @@ export default async function VehiculoDespiece({ params }: Props) {
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <p className="eyebrow text-[color:var(--color-action-deep)]">{v.brand}</p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold text-navy sm:text-4xl">{t("parts.heading").replace("{model}", v.model)}</h1>
-          <p className="mt-1 font-mono text-xs uppercase tracking-widest text-slate-500">
+          <h1 className="mt-1 h-sec">{t("parts.heading").replace("{model}", v.model)}</h1>
+          <p className="mt-1 text-xs font-bold uppercase tracking-[0.06em] text-slate-500">
             {versionVehiculo(v, lang)}{v.voltage ? ` · ${v.voltage}` : ""}{v.power ? ` · ${v.power}` : ""}{v.payload ? ` · ${v.payload}` : ""}
           </p>
           {v.summary && <p className="mt-3 text-sm leading-relaxed text-slate-600">{resumenVehiculo(v, lang)}</p>}
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end">
           <VehiclePicker vehicle={{ slug: v.slug, brand: v.brand, model: v.model, version: versionVehiculo(v, lang) }} />
-          <p className="font-mono text-[11px] uppercase tracking-widest text-slate-500">{t("parts.piecesSystems").replace("{n}", String(total)).replace("{m}", String(v.diagrams.length))}</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500">{t("parts.piecesSystems").replace("{n}", String(total)).replace("{m}", String(v.diagrams.length))}</p>
         </div>
       </header>
 

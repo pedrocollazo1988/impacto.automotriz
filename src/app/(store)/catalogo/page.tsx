@@ -112,7 +112,7 @@ export default async function Catalogo({ searchParams }: { searchParams: SP }) {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             {hero.eyebrow && <span className="eyebrow">{hero.eyebrow}</span>}
-            <h1 className="font-display text-3xl font-extrabold text-navy">{hero.title}</h1>
+            <h1 className="h-sec">{hero.title}</h1>
             <p className="mt-1 text-sm text-slate-500">{hero.subtitle} {total} {t("catalog.products")}{vehLabel && ` · ${t("catalog.vehicle")}: ${vehLabel}`}</p>
           </div>
           <form action="/catalogo" className="flex items-center gap-2">

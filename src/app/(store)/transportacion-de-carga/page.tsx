@@ -1,4 +1,6 @@
+import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Link from "next/link";
+import CierreCta from "@/components/site/CierreCta";
 import { metaPagina } from "@/lib/seo";
 import Icon from "@/components/brand/Icon";
 import { SITE, telefono, waHref } from "@/lib/site";
@@ -32,12 +34,12 @@ export default async function TransportacionDeCarga() {
         <div aria-hidden className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[color:var(--color-action)]/20 blur-3xl" />
         <div className="container-x relative py-16">
           <span className="eyebrow eyebrow-light">{hero.eyebrow}</span>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl font-extrabold leading-tight">{hero.title}</h1>
+          <h1 className="mt-2 max-w-3xl h-page"><TituloEnfasis texto={hero.title} /></h1>
           <p className="mt-4 max-w-2xl text-lg text-white/75">{hero.subtitle}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/contacto" className="btn btn-accent text-base">{t("cargo.quote")}</Link>
+            <Link href="/contacto" className="btn btn-emphasis">{t("cargo.quote")}</Link>
             {telefono && (
-              <a href={whatsappMsg} target="_blank" rel="noopener" className="btn btn-outline-light text-base">
+              <a href={whatsappMsg} target="_blank" rel="noopener" className="btn btn-outline-light">
                 <Icon name="whatsapp" size={18} /> {t("cargo.whatsappCta")}
               </a>
             )}
@@ -47,7 +49,7 @@ export default async function TransportacionDeCarga() {
 
       {servicios.visible && (
         <section className="container-x py-14">
-          <h2 className="font-display text-2xl font-extrabold text-navy">{servicios.title}</h2>
+          <h2 className="h-sec">{servicios.title}</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {servicios.items.map((it) => (
               <div key={it.titulo} className="card p-6">
@@ -66,7 +68,7 @@ export default async function TransportacionDeCarga() {
         <div className="card relative overflow-hidden p-8 sm:p-10">
           <div aria-hidden className="absolute inset-0 blueprint-dark" />
           <div className="relative">
-            <h2 className="font-display text-2xl font-extrabold text-navy">{t("cargo.howItWorks")}</h2>
+            <h2 className="h-sec">{t("cargo.howItWorks")}</h2>
             <ol className="mt-6 grid gap-5 sm:grid-cols-3">
               {PASOS.map(([icono, titulo, texto], i) => (
                 <li key={titulo} className="flex gap-3">
@@ -87,22 +89,15 @@ export default async function TransportacionDeCarga() {
       </section>
 
       {cierre.visible && (
-        <section className="container-x pb-16">
-          <div className="rounded-[1.75rem] bg-gradient-to-br from-[color:var(--color-navy)] to-[color:var(--color-navy-deep)] p-8 text-white sm:p-10">
-            <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{cierre.title}</h2>
-            <p className="mt-3 max-w-2xl text-white/75">{cierre.subtitle}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              {cierre.items.map((it) => (
-                <Link key={it.titulo} href={it.href || "/contacto"} className="btn btn-outline-light">{it.titulo}</Link>
-              ))}
-              {telefono && (
-                <a href={whatsappMsg} target="_blank" rel="noopener" className="btn btn-accent">
-                  <Icon name="whatsapp" size={18} /> WhatsApp
-                </a>
-              )}
-            </div>
-          </div>
-        </section>
+        <CierreCta
+          className="pb-16"
+          titulo={cierre.title}
+          texto={cierre.subtitle}
+          botones={[
+            ...(telefono ? [{ titulo: "WhatsApp", href: whatsappMsg, icono: "whatsapp", externo: true }] : []),
+            ...cierre.items.map((it) => ({ titulo: it.titulo, href: it.href || "/contacto" })),
+          ]}
+        />
       )}
     </div>
   );

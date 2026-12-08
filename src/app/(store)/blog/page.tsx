@@ -1,3 +1,4 @@
+import TituloEnfasis from "@/components/site/TituloEnfasis";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -166,9 +167,7 @@ export default async function BlogPage() {
         <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
         <div className="container-x relative py-14 sm:py-16 lg:py-20">
           <span className="eyebrow eyebrow-light">{heroEyebrow}</span>
-          <h1 className="mt-2 max-w-4xl font-display text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
-            {heroTitle}
-          </h1>
+          <h1 className="mt-2 max-w-4xl h-page"><TituloEnfasis texto={heroTitle} /></h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg">
             {heroIntro}
           </p>
@@ -192,7 +191,7 @@ export default async function BlogPage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="eyebrow text-slate-500">{guiasEyebrow}</span>
-            <h2 className="sec-title mt-1 font-display text-2xl font-extrabold text-navy sm:text-3xl">
+            <h2 className="h-sec">
               {guiasTitle}
             </h2>
           </div>

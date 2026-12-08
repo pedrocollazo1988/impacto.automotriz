@@ -34,7 +34,7 @@ export default async function Politica({ params }: { params: Promise<{ slug: str
         <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
         <div className="container-x relative py-14">
           <nav className="mb-3 flex items-center gap-1.5 text-xs text-white/50"><Link href="/" className="hover:text-white">{t("policy.home")}</Link><Icon name="chevronRight" size={12} /><span>{t("policy.breadcrumb")}</span></nav>
-          <h1 className="font-display text-4xl font-extrabold">{d.title}</h1>
+          <h1 className="h-page">{d.title}</h1>
           <p className="mt-3 max-w-2xl text-white/75">{d.subtitle}</p>
         </div>
       </section>

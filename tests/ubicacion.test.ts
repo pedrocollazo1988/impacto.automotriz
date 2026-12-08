@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { abiertoAhora, calleDe, direccionParaMapa, leerCoordenadas, ubicacion } from "@/lib/ubicacion";
+import { abiertoAhora, busquedaMapa, calleDe, direccionParaMapa, leerCoordenadas, ubicacion } from "@/lib/ubicacion";
 
 describe("leerCoordenadas", () => {
   it("lee «latitud, longitud»", () => {
@@ -23,13 +23,21 @@ describe("ubicacion", () => {
   it("sin pin, el mapa busca la dirección escrita", () => {
     const u = ubicacion(dir, "");
     expect(u.coords).toBeNull();
-    expect(decodeURIComponent(u.mapaSrc)).toContain("Calle 33 No. 4008 entre 40 y 42, Artemisa, Cuba");
+    // El mapa incrustado busca el cruce, que Google sí resuelve en Cuba.
+    expect(decodeURIComponent(u.mapaSrc)).toContain("Calle 33 & Calle 40, Artemisa, Cuba");
     expect(u.mapaSrc).toContain("output=embed");
+    expect(u.mapaSrc.startsWith("https://www.google.com/maps?")).toBe(true);
+    // La ruta y "ver en el mapa" siguen llevando la dirección completa.
+    expect(decodeURIComponent(u.comoLlegar)).toContain("Calle 33 No. 4008 entre 40 y 42, Artemisa, Cuba");
   });
   it("con pin, todo apunta al punto exacto", () => {
     const u = ubicacion(dir, "22.8139, -82.7598");
     expect(u.mapaSrc).toContain(encodeURIComponent("22.8139,-82.7598"));
     expect(u.comoLlegar).toContain(encodeURIComponent("22.8139,-82.7598"));
+  });
+  it("convierte la dirección cubana en un cruce de calles para el mapa", () => {
+    expect(busquedaMapa("Calle 33 No. 4008 e/ 40 y 42, Artemisa, Cuba")).toBe("Calle 33 & Calle 40, Artemisa, Cuba");
+    expect(busquedaMapa("Calle 33 No. 4008, Artemisa, Cuba")).toBe("Calle 33, Artemisa, Cuba");
   });
   it("prepara la dirección", () => {
     expect(direccionParaMapa("Calle 33 e/ 40 y 42")).toBe("Calle 33 entre 40 y 42");

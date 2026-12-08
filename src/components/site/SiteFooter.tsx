@@ -37,8 +37,9 @@ export default async function SiteFooter() {
   const menuEmpresaUnico = Array.from(new Map(menuEmpresa.map((l) => [l.href, l])).values());
   return (
     <footer className="mt-12 bg-[#0b1220] text-white/75 print:hidden">
-      {/* Contacto destacado, como la franja de atención de MCV */}
-      <div className="border-b border-white/10">
+      {/* Contacto destacado. En /contacto no se pinta: la página ya enseña
+          estos mismos datos (globals.css, .pie-contacto). */}
+      <div className="pie-contacto border-b border-white/10">
         <div className="container-x grid gap-6 py-8 sm:grid-cols-3">
           <div className="flex gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[color:var(--color-action)]/20 text-[color:var(--color-action-hi)]"><Icon name="clock" size={19} /></span>
@@ -76,8 +77,7 @@ export default async function SiteFooter() {
           </p>
           <div className="mt-5 flex gap-2">
             <a href={waHref()} target="_blank" rel="noopener" aria-label="WhatsApp" className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 transition hover:bg-white/20"><Icon name="whatsapp" size={20} /></a>
-            <a href="#" aria-label="Instagram" className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 transition hover:bg-white/20"><Icon name="instagram" size={20} /></a>
-            <a href="#" aria-label="Facebook" className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 transition hover:bg-white/20"><Icon name="facebook" size={20} /></a>
+            {/* Instagram y Facebook vuelven cuando haya perfiles reales: un enlace a "#" no lleva a ningún sitio. */}
           </div>
         </div>
 

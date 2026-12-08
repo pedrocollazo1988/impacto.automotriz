@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_CLAVE, esContrasenaValida } from "@/lib/password-policy";
 import { prisma } from "@/lib/prisma";
 import { handle } from "@/lib/auth";
 import { limit, limitKey } from "@/lib/ratelimit";
@@ -10,13 +11,14 @@ import { errorJson } from "@/lib/otp-http";
 const Body = z.object({
   phone: z.string().min(4).max(30),
   code: z.string().regex(/^\d{6}$/),
-  password: z.string().min(10).max(100).regex(/[A-Za-z]/, "La contraseña debe incluir una letra.").regex(/\d/, "La contraseña debe incluir un número."),
+  password: z.string().max(MAX_CLAVE * 4),
 });
 
 /** Restablece la contraseña con el código recibido por SMS y deja la sesión abierta. */
 export const POST = handle(async (req: Request) => {
   await limit(req, "otp-reset-ip", 10, 10 * 60_000);
   const b = Body.parse(await req.json());
+  if (!esContrasenaValida(b.password, { phone: b.phone })) return errorJson("AUTH_PASSWORD_WEAK", 400);
   const telefono = normalizarTelefono(b.phone);
   if (!telefono) return errorJson("AUTH_PHONE_INVALID", 400);
   await limitKey(telefono, "otp-reset", 5, 15 * 60_000);

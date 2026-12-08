@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_CLAVE, esContrasenaValida } from "@/lib/password-policy";
 import { prisma } from "@/lib/prisma";
 import { errorHttp } from "@/lib/mensajes";
 import { handle, HttpError } from "@/lib/auth";
@@ -16,7 +17,7 @@ const Body = z.object({
   name: z.string().min(2).max(120),
   phone: z.string().min(4).max(30),
   email: z.string().email().max(200).optional(),
-  password: z.string().min(10).max(100).regex(/[A-Za-z]/, "La contraseña debe incluir una letra.").regex(/\d/, "La contraseña debe incluir un número.").optional(),
+  password: z.string().max(MAX_CLAVE * 4).optional(),
   marketing: z.boolean().default(false),
   acepto: z.boolean().refine((v) => v, "Debes aceptar la política de privacidad."),
   website: z.string().max(200).optional(),
@@ -35,6 +36,7 @@ export const POST = handle(async (req: Request) => {
     assertCustomerAuthConfigured();
     await limit(req, "phone-register", 5);
     const b = Body.parse(await req.json());
+    if (b.password && !esContrasenaValida(b.password, b)) return errorJson("AUTH_PASSWORD_WEAK", 400);
 
     if (turnstileActivo()) await requireTurnstile(req, b.turnstileToken);
     else if (!verifyCaptcha(b.captchaToken ?? "", b.captchaAnswer ?? ""))

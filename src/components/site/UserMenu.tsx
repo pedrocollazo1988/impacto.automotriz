@@ -51,7 +51,7 @@ export default function UserMenu({ variante = "boton" }: { variante?: "boton" | 
   }, [abierto]);
 
   if (cliente === undefined) {
-    return <span aria-busy="true" aria-label={t("menu.cargando")} className="h-10 w-10 animate-pulse rounded-full bg-slate-200/80 lg:h-11 lg:w-28 lg:rounded-full" />;
+    return <span aria-busy="true" aria-label={t("menu.cargando")} className="h-9 w-9 animate-pulse rounded-full bg-slate-200/80" />;
   }
 
   if (!cliente) {

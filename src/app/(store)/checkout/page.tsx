@@ -135,7 +135,7 @@ export default function Checkout() {
       <div className="mx-auto grid max-w-5xl items-start gap-8 lg:grid-cols-[1fr_420px]">
         <div>
           <span className="eyebrow">{t("checkout2.secureEyebrow")}</span>
-          <h1 className="mt-2 font-display text-3xl font-extrabold text-navy">{t("checkout2.signInTitle")}</h1>
+          <h1 className="mt-2 h-sec">{t("checkout2.signInTitle")}</h1>
           <p className="mt-3 max-w-md text-slate-500">{t("checkout2.signInHint")}</p>
           <ul className="mt-6 space-y-3 text-sm text-slate-600">
             {["checkout2.signInPoint1", "checkout2.signInPoint2", "checkout2.signInPoint3"].map((k) => (
@@ -152,7 +152,7 @@ export default function Checkout() {
 
   return (
     <div className="container-x py-8">
-      <h1 className="font-display text-3xl font-extrabold text-navy">{t("checkout.title")}</h1>
+      <h1 className="h-sec">{t("checkout.title")}</h1>
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-5">
           <section className="card p-5">

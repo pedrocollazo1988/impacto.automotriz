@@ -69,7 +69,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
     <div className="container-x py-8">
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><span className="eyebrow">{t("ord.number")}</span><h1 className="mt-1 font-display text-3xl font-extrabold text-navy">#{o.number}</h1></div>
+          <div><span className="eyebrow">{t("ord.number")}</span><h1 className="mt-1 h-sec">#{o.number}</h1></div>
           <Link href={`/pedido/${o.id}/factura${tok ? `?t=${tok}` : ""}`} className="btn btn-ghost"><Icon name="box" size={16} /> {t("order.viewInvoice")}</Link>
         </div>
 

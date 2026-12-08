@@ -24,7 +24,7 @@ export default async function DespieceIndex() {
       <div className="container-x py-16">
         <div className="adm-empty">
           <Icon name="layers" size={40} />
-          <h1 className="font-display text-2xl font-extrabold text-navy">{t("parts.emptyTitle")}</h1>
+          <h1 className="h-sec">{t("parts.emptyTitle")}</h1>
           <p className="text-sm">{t("parts.emptyText")}</p>
           <Link href="/catalogo" className="btn btn-primary mt-3">{t("parts.viewCatalog")}</Link>
         </div>
@@ -36,7 +36,7 @@ export default async function DespieceIndex() {
     <div className="container-x py-10">
       <header className="mb-8 max-w-2xl">
         <p className="eyebrow text-[color:var(--color-action-deep)]">{hero.eyebrow}</p>
-        <h1 className="mt-1 font-display text-3xl font-extrabold text-navy sm:text-4xl">{hero.title}</h1>
+        <h1 className="mt-1 h-sec">{hero.title}</h1>
         <p className="mt-2 text-slate-600">{hero.subtitle}</p>
       </header>
 
@@ -47,7 +47,7 @@ export default async function DespieceIndex() {
             <article key={v.id} className="adm-panel">
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 p-4">
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-widest text-slate-500">{v.brand}</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500">{v.brand}</p>
                   <h2 className="font-display text-2xl font-extrabold text-navy">{v.model}</h2>
                   <p className="mt-0.5 text-xs text-slate-500">{versionVehiculo(v, lang)} · {v.voltage} · {v.power}</p>
                 </div>

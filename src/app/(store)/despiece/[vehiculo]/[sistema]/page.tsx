@@ -70,7 +70,7 @@ export default async function LaminaDespiece({ params }: Props) {
       </nav>
 
       <header className="mb-5">
-        <h1 className="font-display text-2xl font-extrabold leading-tight text-navy sm:text-3xl">
+        <h1 className="h-sec">
           {enContenido(d.diagram.title, lang)}
         </h1>
         <p className="mt-1 text-sm text-slate-500">

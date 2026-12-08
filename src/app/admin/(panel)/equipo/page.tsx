@@ -61,7 +61,7 @@ export default function Equipo() {
           <PasswordField autoFocus autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === "Enter" && pw && pwFor && send({ ...pwFor, password: pw }).then((ok) => ok && setPwFor(null))} /></label>
         <div className="mt-4 flex justify-end gap-2">
           <button className="btn btn-ghost btn-sm" onClick={() => setPwFor(null)}>{t("adm.equipo.cancel")}</button>
-          <button className="btn btn-primary btn-sm" disabled={pw.length < 10} onClick={() => pwFor && send({ ...pwFor, password: pw }).then((ok) => ok && setPwFor(null))}>{t("adm.equipo.save")}</button>
+          <button className="btn btn-primary btn-sm" disabled={pw.length < 12} onClick={() => pwFor && send({ ...pwFor, password: pw }).then((ok) => ok && setPwFor(null))}>{t("adm.equipo.save")}</button>
         </div>
       </Modal>
     </>);

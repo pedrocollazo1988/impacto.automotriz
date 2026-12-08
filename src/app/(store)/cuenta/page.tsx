@@ -37,7 +37,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
       <div className="grid items-start gap-8 lg:grid-cols-2">
         <div>
           <span className="eyebrow">{t("cuenta.eyebrow")}</span>
-          <h1 className="mt-2 font-display text-3xl font-extrabold text-navy">{t("cuenta.bienvenido")}</h1>
+          <h1 className="mt-2 h-sec">{t("cuenta.bienvenido")}</h1>
           <p className="mt-3 text-slate-500">{t("cuenta.intro")}</p>
           <ul className="mt-6 space-y-3 text-sm text-slate-600">
             {["cuenta.ventaja1", "cuenta.ventaja2", "cuenta.ventaja3", "cuenta.ventaja4"].map((clave) => (
@@ -64,7 +64,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
           <div className="flex items-center gap-4">
             <Avatar url={me.avatarUrl} name={me.name} />
             <div>
-              <h1 className="font-display text-2xl font-extrabold text-navy">{t("cuenta.hola")}, {me.name.split(" ")[0]}</h1>
+              <h1 className="h-sec">{t("cuenta.hola")}, {me.name.split(" ")[0]}</h1>
               <p className="text-sm text-slate-500">{me.email ?? (me.phoneE164 ? telefonoLegible(me.phoneE164) : "")}</p>
             </div>
           </div>

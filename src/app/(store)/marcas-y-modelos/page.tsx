@@ -1,3 +1,4 @@
+import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Link from "next/link";
 import { metaPagina } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
@@ -37,7 +38,7 @@ export default async function MarcasYModelos() {
         <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
         <div className="container-x relative py-14">
           <span className="eyebrow eyebrow-light">{hero.eyebrow}</span>
-          <h1 className="mt-2 font-display text-4xl font-extrabold leading-tight">{hero.title}</h1>
+          <h1 className="mt-2 h-page"><TituloEnfasis texto={hero.title} /></h1>
           <p className="mt-4 max-w-2xl text-lg text-white/75">{hero.subtitle}</p>
           <div className="mt-8 max-w-xl"><VehicleFinder /></div>
         </div>
@@ -66,7 +67,7 @@ export default async function MarcasYModelos() {
             <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-3">
               <div>
                 <h2 className="font-display text-xl font-extrabold text-navy sm:text-2xl">{nombreMarca(m, lang)}</h2>
-                <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-slate-500">{t("brands.products").replace("{n}", String(m.items.length))}</p>
+                <p className="mt-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500">{t("brands.products").replace("{n}", String(m.items.length))}</p>
               </div>
               <Link href={`/catalogo?marca=${m.slug}`} className="flex shrink-0 items-center gap-1 text-sm font-bold text-[color:var(--color-action)] transition hover:text-navy">
                 {t("brands.seeAll")} <Icon name="arrowRight" size={15} />

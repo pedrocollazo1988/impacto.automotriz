@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_CLAVE, esContrasenaValida } from "@/lib/password-policy";
 import { prisma } from "@/lib/prisma";
 import { errorHttp, textoMensaje } from "@/lib/mensajes";
 import { handle, HttpError } from "@/lib/auth";
@@ -15,7 +16,7 @@ const Body = z.object({
   name: z.string().min(2).max(120),
   email: z.string().email().max(160).transform((s) => s.toLowerCase()),
   phone: z.string().max(25).optional(),
-  password: z.string().min(10).max(100).regex(/[A-Za-z]/, "La contraseña debe incluir una letra.").regex(/\d/, "La contraseña debe incluir un número."),
+  password: z.string().max(MAX_CLAVE * 4),
   marketing: z.boolean().default(false),
   acepto: z.boolean().refine((v) => v, "Debes aceptar la política de privacidad."),
   website: z.string().max(200).optional(),
@@ -31,6 +32,7 @@ export const POST = handle(async (req: Request) => {
   if (!(await mailStatus()).configured) throw new HttpError(503, "MAIL_SIN_CONFIGURAR");
   await limit(req, "register", 5);
   const b = Body.parse(await req.json());
+  if (!esContrasenaValida(b.password, b)) throw new HttpError(400, "AUTH_PASSWORD_WEAK");
   if (turnstileActivo()) {
     await requireTurnstile(req, b.turnstileToken);
   } else if (!verifyCaptcha(b.captchaToken ?? "", b.captchaAnswer ?? "")) {

@@ -1,4 +1,6 @@
+import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Link from "next/link";
+import CierreCta from "@/components/site/CierreCta";
 import { metaPagina } from "@/lib/seo";
 import Icon from "@/components/brand/Icon";
 import { leerSeccion } from "@/lib/contenido-server";
@@ -19,7 +21,7 @@ export default async function Nosotros() {
         <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
         <div className="container-x relative py-16">
           <span className="eyebrow eyebrow-light">{valores.eyebrow}</span>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl font-extrabold leading-tight">{valores.title}</h1>
+          <h1 className="mt-2 max-w-3xl h-page"><TituloEnfasis texto={valores.title} /></h1>
           <p className="mt-4 max-w-2xl text-lg text-white/75">{valores.subtitle}</p>
         </div>
       </section>
@@ -39,7 +41,7 @@ export default async function Nosotros() {
 
       {valores.visible && (
         <section className="container-x py-14">
-          <h2 className="font-display text-2xl font-extrabold text-navy">{t("about.distinction")}</h2>
+          <h2 className="h-sec">{t("about.distinction")}</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {valores.items.map((it) => (
               <div key={it.titulo} className="card flex gap-4 p-5">
@@ -52,20 +54,7 @@ export default async function Nosotros() {
       )}
 
       {cierre.visible && (
-        <section className="container-x pb-4">
-          <div className="card relative overflow-hidden p-8 text-center sm:p-12">
-            <div aria-hidden className="absolute inset-0 blueprint-dark" />
-            <div className="relative">
-              <h2 className="font-display text-2xl font-extrabold text-navy">{cierre.title}</h2>
-              {cierre.subtitle && <p className="mx-auto mt-3 max-w-xl text-slate-500">{cierre.subtitle}</p>}
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
-                {cierre.items.map((it, i) => (
-                  <Link key={it.titulo} href={it.href || "/catalogo"} className={`btn ${i === 0 ? "btn-primary" : "btn-ghost"}`}>{it.titulo}</Link>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
+        <CierreCta className="mt-4 pb-4" titulo={cierre.title} texto={cierre.subtitle} botones={cierre.items.map((it) => ({ titulo: it.titulo, href: it.href || "/catalogo" }))} />
       )}
     </div>
   );

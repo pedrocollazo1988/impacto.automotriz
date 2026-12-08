@@ -92,7 +92,7 @@ export default function Carrito() {
   return (
     <div className="container-x py-8">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h1 className="font-display text-3xl font-extrabold text-navy">{t("cart.title")}</h1>
+        <h1 className="h-sec">{t("cart.title")}</h1>
         <p className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">{hasta ? tt("cart.ttlUntil", { h: ttlHoras, date: hasta }) : tt("cart.ttlSaved", { h: ttlHoras })}</p>
       </div>
       <p className="mt-2 text-xs text-slate-500">{lang === "es" && aviso ? aviso : t("cart.ttlNote")}</p>

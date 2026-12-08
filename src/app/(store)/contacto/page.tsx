@@ -1,3 +1,4 @@
+import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Icon from "@/components/brand/Icon";
 import { metaPagina } from "@/lib/seo";
 import { leerSeccion } from "@/lib/contenido-server";
@@ -12,7 +13,8 @@ export async function generateMetadata() {
 }
 
 export default async function Contacto() {
-  const [{ t, lang }, tienda] = await Promise.all([getT(), getUbicacionTienda()]);
+  const { t, lang } = await getT();
+  const tienda = await getUbicacionTienda(lang === "en" ? "en" : "es");
   const abierto = abiertoAhora();
   // Los datos bancarios siguen en variables de entorno: son configuración
   // sensible y no deben acabar en un campo de texto editable.
@@ -20,26 +22,31 @@ export default async function Contacto() {
   const [datos, mapa] = await Promise.all([leerSeccion("contacto-datos"), leerSeccion("contacto-mapa")]);
 
   return (
-    <div>
+    <div className="pagina-contacto">
       <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
         <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
         <div className="container-x relative py-14">
           <span className="eyebrow eyebrow-light">{datos.eyebrow}</span>
-          <h1 className="mt-2 font-display text-4xl font-extrabold">{datos.title}</h1>
+          <h1 className="mt-2 h-page"><TituloEnfasis texto={datos.title} /></h1>
           <p className="mt-3 max-w-2xl text-white/75">{datos.subtitle}</p>
         </div>
       </section>
       <section className="container-x py-10">
         <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
           <div className="grid gap-4 sm:grid-cols-2">
+            {/* Un solo número para llamar y para WhatsApp: una tarjeta, dos acciones. */}
             <div className="card p-5">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]"><Icon name="whatsapp" size={22} /></span>
-              <h2 className="mt-3 font-display text-sm font-bold text-navy">WhatsApp</h2>
-              <a href={waHref()} target="_blank" rel="noopener" className="mt-1 block text-sm text-slate-600 link-underline">{telefono}</a>
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]"><Icon name="phone" size={22} /></span>
+              <h2 className="mt-3 font-display text-sm font-bold text-navy">{t("contact.phoneTitle")}</h2>
+              <p className="mt-1 text-sm font-semibold text-slate-700">{telefono}</p>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                <a href={`tel:${telefono.replace(/\s/g, "")}`} className="font-semibold text-[color:var(--color-action-deep)] link-underline">{t("contact.call")}</a>
+                <a href={waHref()} target="_blank" rel="noopener" className="font-semibold text-[color:var(--color-action-deep)] link-underline">WhatsApp</a>
+              </div>
             </div>
-            {/* Las tarjetas de dirección y horario no se pintan aquí: salen junto al
-                mapa, y así no hay dos direcciones que puedan contradecirse. */}
-            {datos.visible && datos.items.filter((it) => it.icono !== "pin" && it.icono !== "clock").map((it) => (
+            {/* Dirección y horario salen junto al mapa, y el teléfono en la tarjeta
+                de arriba: si el panel los trae como tarjetas, no se repiten. */}
+            {datos.visible && datos.items.filter((it) => !["pin", "clock", "phone", "whatsapp"].includes(it.icono ?? "")).map((it) => (
               <div key={it.titulo} className="card p-5">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]"><Icon name={it.icono || "info"} size={22} /></span>
                 <h2 className="mt-3 font-display text-sm font-bold text-navy">{it.titulo}</h2>
@@ -53,7 +60,7 @@ export default async function Contacto() {
             <h2 className="font-display text-lg font-bold text-navy">{t("contact.pickupTitle")}</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">{t("contact.pickupText")}</p>
             {bank && <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm"><p className="font-semibold text-navy">{t("contact.bankTitle")}</p><p className="mt-1 text-slate-600">{bank}</p></div>}
-            <div className="mt-auto pt-5"><a href={waHref()} target="_blank" rel="noopener" className="btn btn-ghost w-full"><Icon name="whatsapp" size={18} /> {t("contact.writeWhatsapp")}</a></div>
+            <div className="mt-auto pt-5"><a href="#tienda" className="btn btn-ghost w-full"><Icon name="pin" size={18} /> {t("contact.seeStore")}</a></div>
           </div>
         </div>
       </section>

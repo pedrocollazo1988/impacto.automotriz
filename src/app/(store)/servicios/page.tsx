@@ -1,3 +1,4 @@
+import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Link from "next/link";
 import { metaPagina } from "@/lib/seo";
 import Icon from "@/components/brand/Icon";
@@ -20,7 +21,7 @@ export default async function Servicios() {
         <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
         <div className="container-x relative py-16">
           <span className="eyebrow eyebrow-light">{postventa.eyebrow}</span>
-          <h1 className="mt-2 max-w-3xl font-display text-4xl font-extrabold leading-tight">{postventa.title}</h1>
+          <h1 className="mt-2 max-w-3xl h-page"><TituloEnfasis texto={postventa.title} /></h1>
           <p className="mt-4 max-w-2xl text-lg text-white/75">{postventa.subtitle}</p>
         </div>
       </section>
@@ -43,7 +44,7 @@ export default async function Servicios() {
 
       {lineas.visible && (
         <section className="container-x pb-16">
-          <h2 className="font-display text-2xl font-extrabold text-navy">{lineas.title}</h2>
+          <h2 className="h-sec">{lineas.title}</h2>
           {lineas.subtitle && <p className="mt-2 max-w-2xl text-sm text-slate-500">{lineas.subtitle}</p>}
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {lineas.items.map((s) => (

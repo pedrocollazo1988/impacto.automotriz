@@ -73,11 +73,7 @@ export default function SiteHeader({
           <div className="container-x flex h-9 items-center justify-between gap-4 text-xs">
             <p className="flex items-center gap-4">
               <span className="flex items-center gap-1.5"><Icon name="clock" size={13} /> {lang === "en" ? SITE.horarioEn : SITE.horario}</span>
-              {telefono && (
-                <a href={`tel:${telefono.replace(/\s/g, "")}`} className="flex items-center gap-1.5 transition hover:text-white">
-                  <Icon name="phone" size={13} /> {telefono}
-                </a>
-              )}
+              {/* El teléfono no se repite aquí: va destacado en la barra blanca («Llámanos»). */}
               <a href={`mailto:${SITE.email}`} className="flex items-center gap-1.5 transition hover:text-white">
                 <Icon name="mail" size={13} /> {SITE.email}
               </a>
@@ -111,7 +107,7 @@ export default function SiteHeader({
 
           <div className="ml-auto flex shrink-0 items-center gap-1">
             {telefono && (
-              <a href={`tel:${telefono.replace(/\s/g, "")}`} className="hidden items-center gap-2 rounded-xl px-2 py-1.5 text-navy transition hover:bg-slate-100 xl:flex">
+              <a href={`tel:${telefono.replace(/\s/g, "")}`} className="hidden items-center gap-2 rounded-xl px-2 py-1.5 text-navy transition hover:bg-slate-100 lg:flex">
                 <Icon name="phone" size={20} />
                 <span className="flex flex-col leading-tight">
                   <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{t("header.callUs")}</span>

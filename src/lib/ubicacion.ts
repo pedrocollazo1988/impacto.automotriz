@@ -54,14 +54,32 @@ export function direccionParaMapa(direccion: string): string {
   return direccion.replace(/\be\/\s*/gi, "entre ").replace(/\s+/g, " ").trim();
 }
 
-export function ubicacion(direccion: string, pin?: string | null): Ubicacion {
+/**
+ * Lo que se le pide al mapa incrustado cuando no hay pin. Google no conoce los
+ * números de casa de Cuba ni entiende "entre 40 y 42": con la dirección
+ * completa el mapa enseñaba «No se ha podido cargar la información del sitio».
+ * Lo que sí resuelve es el cruce de calles ("Calle 33 & Calle 40, Artemisa"),
+ * que deja el punto a media cuadra de la tienda.
+ */
+export function busquedaMapa(direccion: string): string {
+  const limpia = direccionParaMapa(direccion);
+  const m = limpia.match(/^(?:calle\s+)?([\w\s.áéíóúñ]+?)\s+(?:no\.?|n[º°]|#)\s*[\w-]+\s+entre\s+(?:calle\s+)?([\w.áéíóúñ]+)\s+y\s+[^,]+,\s*(.+)$/i);
+  if (m) return `Calle ${m[1].trim()} & Calle ${m[2].trim()}, ${m[3].trim()}`;
+  // Sin número ni "entre": se quita solo el número de casa.
+  return limpia.replace(/\s+(?:no\.?|n[º°]|#)\s*[\w-]+/i, "");
+}
+
+export function ubicacion(direccion: string, pin?: string | null, lang: "es" | "en" = "es"): Ubicacion {
   const coords = leerCoordenadas(pin);
   const destino = coords ? `${coords.lat},${coords.lon}` : direccionParaMapa(direccion);
   const q = encodeURIComponent(destino);
+  const qMapa = coords ? q : encodeURIComponent(busquedaMapa(direccion));
   return {
     direccion,
     coords,
-    mapaSrc: `https://maps.google.com/maps?q=${q}&z=${coords ? 17 : 16}&hl=es&output=embed`,
+    // www.google.com directamente: maps.google.com redirige y algunos
+    // navegadores cortan el salto dentro de un iframe.
+    mapaSrc: `https://www.google.com/maps?q=${qMapa}&z=${coords ? 17 : 16}&hl=${lang}&output=embed`,
     comoLlegar: `https://www.google.com/maps/dir/?api=1&destination=${q}`,
     verMapa: `https://www.google.com/maps/search/?api=1&query=${q}`,
   };

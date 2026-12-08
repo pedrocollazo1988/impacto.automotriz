@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CierreCta from "@/components/site/CierreCta";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { getBrandsCached, getCategoriesCached } from "@/lib/catalog";
@@ -276,19 +277,7 @@ export default async function Home() {
 
       {/* ── Cierre ── */}
       {cierre.visible && (
-        <section className="container-x mt-12 sm:mt-16">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-[color:var(--color-navy)] p-8 text-white sm:p-10 lg:flex-row lg:items-center">
-            <div>
-              <h2 className="font-display text-2xl font-extrabold uppercase leading-tight sm:text-3xl">{cierre.title}</h2>
-              <p className="mt-2 max-w-xl text-white/75">{cierre.subtitle}</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              {cierre.items.map((it, i) => (
-                <Link key={it.titulo} href={it.href || "/contacto"} className={`btn ${i === 0 ? "btn-emphasis" : "btn-outline-light"}`}>{it.titulo}</Link>
-              ))}
-            </div>
-          </div>
-        </section>
+        <CierreCta titulo={cierre.title} texto={cierre.subtitle} botones={cierre.items.map((it) => ({ titulo: it.titulo, href: it.href || "/contacto" }))} />
       )}
     </div>
   );

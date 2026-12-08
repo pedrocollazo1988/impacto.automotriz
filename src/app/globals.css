@@ -114,7 +114,22 @@
     color: var(--color-action);
     font-weight: 700;
   }
-  .eyebrow-light { color: var(--color-action-hi); }
+  /* Antetítulo sobre banda oscura: el naranja de énfasis, como en el banner
+     de la portada (5,9:1 sobre el azul marino profundo). */
+  .eyebrow-light { color: var(--color-emphasis); }
+
+  /* Titular de página: el mismo del banner de la portada (mayúsculas, peso
+     máximo, interlineado apretado), un punto más pequeño para que no compita. */
+  .h-page { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.98; font-size: 2rem; }
+  @media (min-width: 640px) { .h-page { font-size: 2.75rem; } }
+  @media (min-width: 1024px) { .h-page { font-size: 3rem; } }
+  /* Palabra clave del titular en naranja (la tinta oscura del naranja sobre
+     fondo claro, el naranja vivo sobre fondo oscuro). */
+  .text-enfasis { color: var(--color-emphasis-ink); }
+  .text-white .text-enfasis, .dark .text-enfasis { color: var(--color-emphasis); }
+
+  /* En /contacto la franja de contacto del pie repetiría lo mismo que la página. */
+  body:has(.pagina-contacto) .pie-contacto { display: none; }
 
   /* Botones */
   .btn {

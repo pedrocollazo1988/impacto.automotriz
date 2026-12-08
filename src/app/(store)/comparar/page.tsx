@@ -38,7 +38,7 @@ export default function Comparar() {
   return (
     <div className="container-x py-8">
       <div className="mb-6 flex items-end justify-between gap-4">
-        <div><span className="eyebrow">{t("footer.compare")}</span><h1 className="mt-1 font-display text-3xl font-extrabold text-navy">{t("cmp.title")}</h1></div>
+        <div><span className="eyebrow">{t("footer.compare")}</span><h1 className="mt-1 h-sec">{t("cmp.title")}</h1></div>
         <Link href="/catalogo" className="btn btn-ghost hidden sm:inline-flex">{t("cmp.keepShopping")}</Link>
       </div>
       <div className="card overflow-x-auto p-4">

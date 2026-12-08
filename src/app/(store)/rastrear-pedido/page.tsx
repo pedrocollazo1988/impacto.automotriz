@@ -54,7 +54,7 @@ export default function RastrearPedido() {
     <div className="container-x py-10">
       <div className="mx-auto max-w-lg">
         <span className="eyebrow">{t("track.eyebrow")}</span>
-        <h1 className="mt-1 font-display text-3xl font-extrabold text-navy sm:text-4xl">{t("track.title")}</h1>
+        <h1 className="mt-1 h-sec">{t("track.title")}</h1>
         <p className="mt-3 text-slate-600">
           {t("track.intro")}
         </p>

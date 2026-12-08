@@ -94,7 +94,7 @@ export default function PerfilCuenta(props: Props) {
   async function guardarClave(e: React.FormEvent) {
     e.preventDefault();
     setAviso("");
-    if (!esContrasenaValida(nueva)) { setError(t("err.AUTH_PASSWORD_WEAK")); return; }
+    if (!esContrasenaValida(nueva, { email: props.email, phone: props.phone })) { setError(t("err.AUTH_PASSWORD_WEAK")); return; }
     const cuerpo = props.tieneClave ? { currentPassword: actual, password: nueva } : { password: nueva };
     if (await pedir("/api/account/password", cuerpo)) {
       setPanel(null);
@@ -188,16 +188,15 @@ export default function PerfilCuenta(props: Props) {
       {panel === "clave" && (
         <form onSubmit={guardarClave} className="card mt-3 space-y-3 p-5">
           <p className="text-sm font-semibold text-slate-800">{props.tieneClave ? t("cuenta.changePassword") : t("cuenta.addPassword")}</p>
-          <p className="text-xs text-slate-500">{t("auth.password")}</p>
-          {props.tieneClave && (
+                    {props.tieneClave && (
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-slate-600">{t("cuenta.currentPassword")}</span>
-              <PasswordField medidor inputClassName="input" autoComplete="current-password" value={actual} onChange={(e) => setActual(e.target.value)} required />
+              <PasswordField inputClassName="input" autoComplete="current-password" value={actual} onChange={(e) => setActual(e.target.value)} required />
             </label>
           )}
           <label className="block">
             <span className="mb-1 block text-xs font-semibold text-slate-600">{t("cuenta.newPassword")}</span>
-            <PasswordField medidor inputClassName="input" autoComplete="new-password" value={nueva} onChange={(e) => setNueva(e.target.value)} required />
+            <PasswordField medidor datos={{ email: props.email, phone: props.phone }} inputClassName="input" autoComplete="new-password" value={nueva} onChange={(e) => setNueva(e.target.value)} required />
           </label>
           <div className="flex flex-wrap gap-2">
             <button type="submit" className="btn btn-primary disabled:opacity-50" disabled={ocupado}>{ocupado ? "…" : t("cuenta.save")}</button>

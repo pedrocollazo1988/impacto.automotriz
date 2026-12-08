@@ -17,9 +17,8 @@ export const POST = handle(async (req: Request) => {
   await limit(req, "password-set", 6, 10 * 60_000);
   const b = Body.parse(await req.json());
 
-  if (!esContrasenaValida(b.password)) return errorJson("AUTH_PASSWORD_WEAK", 400);
-
-  const c = await prisma.customer.findUnique({ where: { id: me.id }, select: { passwordHash: true } });
+  const c = await prisma.customer.findUnique({ where: { id: me.id }, select: { passwordHash: true, email: true, name: true, phone: true } });
+  if (!esContrasenaValida(b.password, c ?? {})) return errorJson("AUTH_PASSWORD_WEAK", 400);
   if (c?.passwordHash) {
     await limitKey(me.id, "password-check", 8, 15 * 60_000);
     if (!b.currentPassword || !verifyPassword(b.currentPassword, c.passwordHash)) return errorJson("AUTH_BAD_CURRENT", 403);

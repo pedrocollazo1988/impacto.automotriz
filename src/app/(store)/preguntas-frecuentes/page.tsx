@@ -1,3 +1,4 @@
+import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Link from "next/link";
 import { metaPagina } from "@/lib/seo";
 import Icon from "@/components/brand/Icon";
@@ -33,7 +34,7 @@ export default async function FAQ() {
         <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
         <div className="container-x relative py-14">
           <span className="eyebrow eyebrow-light">{faq.eyebrow}</span>
-          <h1 className="mt-2 font-display text-4xl font-extrabold">{faq.title}</h1>
+          <h1 className="mt-2 h-page"><TituloEnfasis texto={faq.title} /></h1>
           <p className="mt-3 max-w-2xl text-white/75">{faq.subtitle}</p>
         </div>
       </section>
