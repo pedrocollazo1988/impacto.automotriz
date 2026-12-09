@@ -13,7 +13,8 @@ import { consumeCaptchaToken } from "@/lib/captcha-use";
 import { idiomaDeCliente } from "@/lib/i18n";
 
 const Body = z.object({
-  name: z.string().min(2).max(120),
+  // Si un formulario antiguo no manda el nombre, se usa la parte del correo antes de la @.
+  name: z.string().trim().max(120).optional(),
   email: z.string().email().max(160).transform((s) => s.toLowerCase()),
   phone: z.string().max(25).optional(),
   password: z.string().max(MAX_CLAVE * 4),
@@ -31,7 +32,8 @@ export const POST = handle(async (req: Request) => {
   // cliente no podría ni entrar ni volver a registrarse.
   if (!(await mailStatus()).configured) throw new HttpError(503, "MAIL_SIN_CONFIGURAR");
   await limit(req, "register", 5);
-  const b = Body.parse(await req.json());
+  const b0 = Body.parse(await req.json());
+  const b = { ...b0, name: b0.name && b0.name.length >= 2 ? b0.name : b0.email.split("@")[0] };
   if (!esContrasenaValida(b.password, b)) throw new HttpError(400, "AUTH_PASSWORD_WEAK");
   if (turnstileActivo()) {
     await requireTurnstile(req, b.turnstileToken);

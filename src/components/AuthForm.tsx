@@ -76,7 +76,7 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
   };
 
   const errores = {
-    name: modo === "register" && canal === "phone" && f.name.trim().length < 2 ? t("auth.name") : "",
+    name: modo === "register" && f.name.trim().length < 2 ? t("auth.name") : "",
     email: canal === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim()) ? t("auth.email") : "",
     phone: canal === "phone" && f.phone.length > 0 && !/^\+[1-9]\d{5,15}$/.test(f.phone) ? t("err.AUTH_PHONE_INVALID") : "",
     // Al entrar no se juzga la contraseña (puede ser anterior a la política): basta con que exista.
@@ -150,7 +150,7 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
   };
 
   const irConCorreo = async () => {
-    if (errores.email || errores.password || errores.acepto) { setMsgOk(false); return setMsg(t("auth.review")); }
+    if (errores.email || errores.password || errores.acepto || errores.name) { setMsgOk(false); return setMsg(t("auth.review")); }
     if (modo === "register") {
       if (usaTurnstile && !turnstileToken) { setMsgOk(false); return setMsg(t("auth.captcha")); }
       if (!usaTurnstile && !captchaEscrito) { setMsgOk(false); return setMsg(t("auth.captcha")); }
@@ -266,7 +266,9 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
         </div>
       ) : (
         <div className="mt-4 space-y-3">
-          {modo === "register" && canal === "phone" && (
+          {/* El nombre se pide en los dos canales: el servidor lo exige para crear
+              la cuenta (sin él respondía «Datos inválidos»). */}
+          {modo === "register" && (
             <label className="block">
               <input className={`input ${intento && errores.name ? "border-red-400 ring-2 ring-red-100" : ""}`} placeholder={t("auth.name")} autoComplete="name" value={f.name} onChange={(e) => set("name", e.target.value)} aria-invalid={intento && !!errores.name} />
             </label>
