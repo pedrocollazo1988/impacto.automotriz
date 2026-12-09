@@ -9,8 +9,12 @@ const THIN = 1.1, LINE = 1.8;
 
 const C = Math.cos(Math.PI / 6), S = 0.5;
 let O = [600, 400];
+let K = 1;
 const setOrigin = (x, y) => { O = [x, y]; };
-const pr = (p) => [O[0] + (p[0] - p[1]) * C, O[1] + (p[0] + p[1]) * S - p[2]];
+const setScale = (k) => { K = k; };
+const origen = () => O;
+const escala = () => K;
+const pr = (p) => [O[0] + K * (p[0] - p[1]) * C, O[1] + K * ((p[0] + p[1]) * S - p[2])];
 const f = (n) => Math.round(n * 10) / 10;
 const pts = (arr) => arr.map((p) => `${f(p[0])},${f(p[1])}`).join(" ");
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -116,7 +120,7 @@ const globo = (n, ancla3, pos) => {
     svg: `<g class="globo">${line2([bx, by], a, { w: 0.9 })}<circle cx="${f(a[0])}" cy="${f(a[1])}" r="2.4" fill="${INK}"/>` +
       `<circle cx="${lx}" cy="${ly}" r="15" fill="#fff" stroke="${INK}" stroke-width="1.4"/>` +
       `<text x="${lx}" y="${ly + 5.5}" font-family="${FONT}" font-size="16" font-weight="700" fill="${INK}" text-anchor="middle">${n}</text></g>`,
-    pin: { number: n, x: +((lx / W) * 100).toFixed(2), y: +((ly / H) * 100).toFixed(2) },
+    pin: { number: n, x: +((lx / W) * 100).toFixed(2), y: +((ly / H) * 100).toFixed(2), ax: +((a[0] / W) * 100).toFixed(2), ay: +((a[1] / H) * 100).toFixed(2) },
   };
 };
 
@@ -152,5 +156,5 @@ const hoja = (titulo, cuerpo, meta) => `<svg xmlns="http://www.w3.org/2000/svg" 
 
 module.exports = {
   INK, SHADE, SHADE2, THIN, LINE, W, H, FONT,
-  setOrigin, pr, add, mul, f, pts, poly, line2, line3, path3, eje, ring, ellipse, cyl, tube, generatrices, box, helix, globo, hoja, hull,
+  setOrigin, setScale, origen, escala, pr, add, mul, f, pts, poly, line2, line3, path3, eje, ring, ellipse, cyl, tube, generatrices, box, helix, globo, hoja, hull,
 };

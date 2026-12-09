@@ -9,6 +9,8 @@ import VehiclePicker from "@/components/despiece/VehiclePicker";
 import { getT } from "@/lib/i18n";
 import { resumenVehiculo, versionVehiculo } from "@/lib/datos-i18n";
 import { enContenido } from "@/lib/contenido-en";
+import DespieceGeneral, { type PiezaGeneral } from "@/components/despiece/DespieceGeneral";
+import { VISTA_GENERAL } from "@/lib/despiece-general";
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ vehiculo: string }> };
@@ -38,6 +40,29 @@ export default async function VehiculoDespiece({ params }: Props) {
   const total = v.diagrams.reduce((s, d) => s + d.pins.length, 0);
   const otros = (await getVehiclesCached()).filter((x) => x.slug !== slug);
 
+  // Vista general: todas las piezas del vehículo sobre un único dibujo. Solo se
+  // muestran las que tienen globo en ese dibujo.
+  const vista = VISTA_GENERAL[v.slug];
+  const piezas: PiezaGeneral[] = vista
+    ? v.diagrams.flatMap((d) => d.pins.flatMap((p) => {
+        const g = vista.pins[p.product.sku];
+        if (!g) return [];
+        const specs = p.product.specs && typeof p.product.specs === "object" && !Array.isArray(p.product.specs)
+          ? Object.fromEntries(Object.entries(p.product.specs as Record<string, unknown>).map(([k, x]) => [k, String(x)]))
+          : {};
+        return [{
+          number: g.number, x: g.x, y: g.y, ax: g.ax, ay: g.ay, detalle: g.detalle,
+          system: { slug: d.system.slug, name: d.system.name },
+          product: {
+            id: p.product.id, slug: p.product.slug, sku: p.product.sku, name: p.product.name,
+            priceUsd: Number(p.product.priceUsd), stock: p.product.stock, packQty: p.product.packQty,
+            image: p.product.images[0] ?? null, specs,
+            variants: p.product.variants.map((x) => ({ id: x.id, name: x.name, priceUsd: x.priceUsd ? Number(x.priceUsd) : null, stock: x.stock })),
+          },
+        }];
+      })).sort((a, b) => a.number - b.number)
+    : [];
+
   return (
     <div className="container-x py-8">
       <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
@@ -61,6 +86,13 @@ export default async function VehiculoDespiece({ params }: Props) {
         </div>
       </header>
 
+      {vista && piezas.length > 0 && (
+        <section className="mb-12" aria-label={t("parts.generalTitle")}>
+          <DespieceGeneral vehicleSlug={v.slug} image={vista.image} piezas={piezas} />
+        </section>
+      )}
+
+      {vista && piezas.length > 0 && <h2 className="mb-3 font-display text-xl font-extrabold text-navy">{t("parts.sheetsTitle")}</h2>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {v.diagrams.map((d) => {
           const desde = Math.min(...d.pins.map((p) => Number(p.product.priceUsd)));
