@@ -32,9 +32,19 @@ const AYUDA: [string, string][] = [
   ["/contacto", "nav.contacto"],
 ];
 
+const LEGALES: [string, string][] = [
+  ["/nosotros", "nav.nosotros"],
+  ["/politicas/terminos", "footer.terms"],
+  ["/politicas/privacidad", "footer.privacy"],
+];
+
 export default async function SiteFooter() {
   const [{ t, lang }, menuEmpresa, tienda] = await Promise.all([getT(), getMenuEmpresa().catch(() => []), getUbicacionTienda()]);
   const menuEmpresaUnico = Array.from(new Map(menuEmpresa.map((l) => [l.href, l])).values());
+  // Quiénes somos y las páginas legales siempre enlazadas, aunque el menú de
+  // empresa del panel no las tenga: los asistentes de IA y los buscadores las
+  // buscan para saber quién vende y en qué condiciones.
+  const legales = LEGALES.filter(([h]) => !menuEmpresaUnico.some((l) => l.href === h));
   return (
     <footer className="mt-12 bg-[#0b1220] text-white/75 print:hidden">
       {/* Contacto destacado. En /contacto no se pinta: la página ya enseña
@@ -108,6 +118,7 @@ export default async function SiteFooter() {
           <p>© {new Date().getFullYear()} {SITE.razonSocial} {t("footer.rights")}</p>
           <nav className="flex flex-wrap items-center gap-4">
             {menuEmpresaUnico.map((l) => <Link key={l.href} href={l.href} className="transition hover:text-white">{CLAVE_MENU[l.href] ? t(CLAVE_MENU[l.href]) : l.label}</Link>)}
+            {legales.map(([h, c]) => <Link key={h} href={h} className="transition hover:text-white">{t(c)}</Link>)}
             <span className="flex items-center gap-2"><Icon name="shield" size={14} /> {t("footer.secure")}</span>
           </nav>
         </div>

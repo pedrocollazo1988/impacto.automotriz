@@ -88,6 +88,17 @@ export function PreferencesProvider({
   return <C.Provider value={{ theme, setTheme, lang, setLang, t }}>{children}</C.Provider>;
 }
 
+/**
+ * Añade textos al diccionario solo dentro de una sección. Lo usa el panel: sus
+ * ~640 textos (adm.*) pesaban 34 KB y viajaban en el HTML de cada página de la
+ * tienda, donde nadie los usa.
+ */
+export function DiccionarioExtra({ dict, children }: { dict: Record<string, string>; children: ReactNode }) {
+  const padre = usePreferences();
+  const t = (key: string) => dict[key] ?? padre.t(key);
+  return <C.Provider value={{ ...padre, t }}>{children}</C.Provider>;
+}
+
 const ORDEN: Tema[] = ["light", "dark", "system"];
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
   const { theme, setTheme, t } = usePreferences();

@@ -163,10 +163,20 @@ export default function SiteHeader({
               </Link>
             );
           })}
-          <form action="/catalogo" role="search" className="relative ml-auto w-64 xl:w-72">
+          {/* WebMCP: el formulario se ofrece como herramienta a los agentes que
+              navegan con el navegador del cliente. Solo en este buscador: dos
+              herramientas con el mismo nombre se pisarían. */}
+          <form
+            action="/catalogo"
+            role="search"
+            className="relative ml-auto w-64 xl:w-72"
+            toolname="buscar_piezas"
+            tooldescription={t("header.toolDesc")}
+          >
             <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" size={17} />
             <input
               name="q"
+              toolparamdescription={t("header.toolParam")}
               placeholder={t("header.searchShort")}
               aria-label={t("header.searchShort")}
               className="h-10 w-full rounded-full border-0 bg-white pl-10 pr-4 text-sm text-[color:var(--color-ink)] outline-none placeholder:uppercase placeholder:text-xs placeholder:font-semibold placeholder:tracking-wide focus:ring-4 focus:ring-white/25"

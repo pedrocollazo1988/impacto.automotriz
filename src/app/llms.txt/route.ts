@@ -7,9 +7,10 @@ import { nombreCategoria } from "@/lib/datos-i18n";
 // llms.txt es el índice que los asistentes de IA leen antes de rastrear el
 // sitio: dice qué es la tienda, qué se puede consultar y dónde están las cosas
 // en texto plano. Sirve para que citen datos correctos en vez de inventarlos.
-// Se regenera cada hora: las categorías y marcas salen de la base de datos
-// para que el índice no se quede atrás cuando el catálogo cambia.
-export const revalidate = 3600;
+// Las categorías y marcas salen de la base de datos para que el índice no se
+// quede atrás cuando el catálogo cambia. Se arma en cada petición porque lee la
+// cabecera Accept; /llms.txt sigue con una hora de caché en navegador y CDN.
+export const dynamic = "force-dynamic";
 
 async function catalogo() {
   try {
@@ -25,7 +26,7 @@ async function catalogo() {
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   const site = SITE_URL;
   const { cats, catsEn, marcas } = await catalogo();
   const lista = (xs: string[]) => xs.join(", ");
@@ -123,6 +124,14 @@ ${catsEn.length ? `- Catalog categories: ${lista(catsEn)}.\n` : ""}${marcas.leng
 - Stock is shown on the product page and can change: confirm it before stating that a product is available.
 - Product pages include schema.org structured data (Product and Offer) with price and availability.
 `;
+  // La portada pedida con «Accept: text/markdown» llega aquí (src/middleware.ts).
+  // Esa respuesta no puede quedarse en la caché de la CDN: comparte dirección
+  // con la portada en HTML y la vería cualquier visitante.
+  if (/text\/markdown/i.test(req.headers.get("accept") ?? "")) {
+    return new Response(body, {
+      headers: { "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "private, no-store", Vary: "Accept" },
+    });
+  }
   return new Response(body, {
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   });

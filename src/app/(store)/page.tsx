@@ -16,8 +16,13 @@ import HeroGiro, { type HeroGiroDatos } from "@/components/site/HeroGiro";
 import { skusConGiro } from "@/lib/photo360";
 import { leerSeccion } from "@/lib/contenido-server";
 import { getT } from "@/lib/i18n";
+import { jsonLd, urlAbsoluta } from "@/lib/seo";
+import type { Metadata } from "next";
 import { descripcionCategoria, descripcionProducto, nombreCategoria, nombreMarca, nombreProducto } from "@/lib/datos-i18n";
 export const dynamic = "force-dynamic";
+
+// Título y descripción vienen del layout; aquí solo falta la URL canónica.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const CAT_ICON: Record<string, string> = { frenos: "gauge", "sistema-electrico": "bolt", electrico: "bolt", suspension: "layers", "triciclos-electricos": "battery", motor: "wrench", accesorios: "box" };
 
@@ -158,8 +163,18 @@ export default async function Home() {
     </>
   );
 
+  // Lo último que entró al catálogo, como lista para buscadores y asistentes:
+  // así saben qué se vende sin tener que recorrer el catálogo entero.
+  const listaNovedades = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: lang === "en" ? "New arrivals" : "Novedades del catálogo",
+    itemListElement: latest.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: urlAbsoluta(`/producto/${p.slug}`), name: nombreProducto(p, lang) })),
+  };
+
   return (
     <div className="pb-4">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(listaNovedades) }} />
       {/* ── Banner: fotos de destacados detrás, titular en mayúsculas y buscador por vehículo ── */}
       <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
         <HeroBackdrop images={fotosHero} />

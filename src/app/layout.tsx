@@ -50,6 +50,7 @@ const organizacion = (tienda: Ubicacion) => ({
   "@context": "https://schema.org",
   "@type": "AutoPartsStore",
   "@id": `${site}/#tienda`,
+  parentOrganization: { "@id": `${site}/#empresa` },
   name: SITE.nombre,
   legalName: SITE.razonSocial,
   url: site,
@@ -100,6 +101,39 @@ const organizacion = (tienda: Ubicacion) => ({
   },
 });
 
+// La empresa, aparte de la tienda de Artemisa: es quien firma las políticas,
+// emite las facturas y responde por la garantía. AutoPartsStore describe el
+// local; Organization, a quién pertenece.
+const empresa = (tienda: Ubicacion) => ({
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${site}/#empresa`,
+  name: SITE.nombre,
+  legalName: SITE.razonSocial,
+  url: site,
+  logo: { "@type": "ImageObject", url: `${site}/brand/logo.png`, width: 480, height: 435 },
+  email: SITE.email,
+  telephone: telefono,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: calleDe(tienda.direccion),
+    addressLocality: "Artemisa",
+    addressRegion: "Artemisa",
+    postalCode: "33800",
+    addressCountry: "CU",
+  },
+  areaServed: { "@type": "Country", name: "Cuba" },
+  contactPoint: [{
+    "@type": "ContactPoint",
+    contactType: "customer service",
+    telephone: telefono,
+    email: SITE.email,
+    availableLanguage: ["es", "en"],
+    areaServed: "CU",
+  }],
+  subOrganization: { "@id": `${site}/#tienda` },
+});
+
 const sitioWeb = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -107,13 +141,17 @@ const sitioWeb = {
   name: SITE.nombre,
   url: site,
   inLanguage: ["es", "en"],
-  publisher: { "@id": `${site}/#tienda` },
+  publisher: { "@id": `${site}/#empresa` },
   potentialAction: {
     "@type": "SearchAction",
     target: { "@type": "EntryPoint", urlTemplate: `${site}/catalogo?q={search_term_string}` },
     "query-input": "required name=search_term_string",
   },
 };
+
+// Los textos del panel (adm.*) se quedan fuera: los añade app/admin/layout.tsx.
+// En la tienda eran casi la mitad del diccionario y engordaban cada página.
+const sinPanel = (d: Record<string, string>) => Object.fromEntries(Object.entries(d).filter(([k]) => !k.startsWith("adm.")));
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // El idioma viaja en la cookie para que el primer HTML salga ya traducido:
@@ -124,8 +162,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-screen antialiased">
         {/* Antes de pintar: evita el destello blanco al entrar en modo noche. */}
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem("theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}})()` }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([organizacion(tienda), sitioWeb]) }} />
-        <PreferencesProvider initialLang={lang} dict={lang === "es" ? DICCIONARIO.es : { ...DICCIONARIO.es, ...DICCIONARIO.en }}>{children}</PreferencesProvider>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([empresa(tienda), organizacion(tienda), sitioWeb]) }} />
+        <PreferencesProvider initialLang={lang} dict={sinPanel(lang === "es" ? DICCIONARIO.es : { ...DICCIONARIO.es, ...DICCIONARIO.en })}>{children}</PreferencesProvider>
       </body>
     </html>
   );

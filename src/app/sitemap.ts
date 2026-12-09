@@ -32,23 +32,43 @@ const FIJAS: [string, number, Entrada["changeFrequency"]][] = [
   ["/politicas/terminos", 0.2, "yearly"],
 ];
 
+// Páginas cuyo contenido cambia con el catálogo: su fecha es la del último
+// producto publicado.
+const CON_CATALOGO = new Set(["", "/catalogo", "/ofertas", "/novedades", "/marcas-y-modelos"]);
+
+// El resto de páginas fijas solo cambia al desplegar una versión nueva, y en
+// Hostinger cada despliegue reinicia la app: la hora de arranque sirve de fecha.
+const ARRANQUE = new Date();
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const fijas: MetadataRoute.Sitemap = FIJAS.map(([p, priority, changeFrequency]) => ({ url: `${site}${p}`, changeFrequency, priority }));
+  const fijas = (ultimoProducto: Date): MetadataRoute.Sitemap => FIJAS.map(([p, priority, changeFrequency]) => ({
+    url: `${site}${p}`,
+    lastModified: CON_CATALOGO.has(p) && ultimoProducto > ARRANQUE ? ultimoProducto : ARRANQUE,
+    changeFrequency,
+    priority,
+  }));
 
   try {
     const [products, categories, vehicles] = await Promise.all([
-      prisma.product.findMany({ where: { active: true }, select: { slug: true, createdAt: true, images: true } }),
+      prisma.product.findMany({ where: { active: true }, select: { slug: true, createdAt: true, images: true, category: { select: { slug: true } } } }),
       // Solo categorías con algo a la venta: una categoría vacía es una página
       // sin contenido que Google acaba marcando como «soft 404».
       prisma.category.findMany({ where: { products: { some: { active: true } } }, select: { slug: true } }),
       prisma.vehicle.findMany({
         where: { active: true },
-        select: { slug: true, diagrams: { select: { system: { select: { slug: true } } } } },
+        select: { slug: true, createdAt: true, diagrams: { select: { system: { select: { slug: true } } } } },
       }),
     ]);
+    const ultimo = (lista: { createdAt: Date }[]) => lista.reduce((m, p) => (p.createdAt > m ? p.createdAt : m), new Date(0));
+    const masNuevo = (fecha: Date) => (fecha > ARRANQUE ? fecha : ARRANQUE);
     return [
-      ...fijas,
-      ...categories.map((c) => ({ url: `${site}/catalogo?categoria=${c.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
+      ...fijas(ultimo(products)),
+      ...categories.map((c) => ({
+        url: `${site}/catalogo?categoria=${c.slug}`,
+        lastModified: masNuevo(ultimo(products.filter((p) => p.category?.slug === c.slug))),
+        changeFrequency: "weekly" as const,
+        priority: 0.7,
+      })),
       ...products.map((p) => ({
         url: `${site}/producto/${p.slug}`,
         lastModified: p.createdAt,
@@ -57,13 +77,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         images: (Array.isArray(p.images) ? p.images : []).filter((i): i is string => typeof i === "string" && i.length > 0).slice(0, 3).map((i) => (i.startsWith("http") ? i : `${site}${i}`)),
       })),
       ...vehicles.flatMap((v) => [
-        { url: `${site}/despiece/${v.slug}`, changeFrequency: "monthly" as const, priority: 0.6 },
-        ...v.diagrams.map((d) => ({ url: `${site}/despiece/${v.slug}/${d.system.slug}`, changeFrequency: "monthly" as const, priority: 0.5 })),
+        { url: `${site}/despiece/${v.slug}`, lastModified: masNuevo(v.createdAt), changeFrequency: "monthly" as const, priority: 0.6 },
+        ...v.diagrams.map((d) => ({ url: `${site}/despiece/${v.slug}/${d.system.slug}`, lastModified: masNuevo(v.createdAt), changeFrequency: "monthly" as const, priority: 0.5 })),
       ]),
     ];
   } catch (e) {
     // Sin la base se sirven al menos las fijas, pero que quede en el registro.
     console.error("[sitemap] no se pudieron leer productos/categorías/vehículos", e);
-    return fijas;
+    return fijas(ARRANQUE);
   }
 }
