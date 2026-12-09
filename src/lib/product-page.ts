@@ -40,10 +40,12 @@ export const getProductReviewsCached = unstable_cache(
 
 export const getRelatedProductsCached = unstable_cache(
   async (categoryId: number, excludeId: number) => prisma.product.findMany({
+    // Los que se pueden comprar primero: un relacionado agotado no ayuda a vender.
     where: { active: true, categoryId, id: { not: excludeId } },
+    orderBy: [{ stock: "desc" }, { id: "desc" }],
     take: 4,
     include: { brand: true, category: { select: { slug: true } } },
   }),
-  ["productos-relacionados"],
+  ["productos-relacionados-v2"],
   { revalidate: 60, tags: [TAG_PRODUCTO] },
 );

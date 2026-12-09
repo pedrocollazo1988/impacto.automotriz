@@ -88,6 +88,16 @@ const organizacion = (tienda: Ubicacion) => ({
   currenciesAccepted: "USD",
   paymentAccepted: "Tropipay, QvaPay, transferencia bancaria, efectivo",
   areaServed: { "@type": "Country", name: "Cuba" },
+  // Política de devoluciones de toda la tienda (Google la lee de aquí para las
+  // fichas): 48 horas con fotos y número de pedido, como dice /politicas/devoluciones.
+  hasMerchantReturnPolicy: {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: "CU",
+    returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+    merchantReturnDays: 2,
+    returnMethod: "https://schema.org/ReturnByMail",
+    url: `${site}/politicas/devoluciones`,
+  },
 });
 
 const sitioWeb = {

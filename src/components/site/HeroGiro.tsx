@@ -1,4 +1,5 @@
 "use client";
+import { usd } from "@/lib/dinero";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -134,7 +135,7 @@ export default function HeroGiro({ datos }: { datos: HeroGiroDatos }) {
       <figcaption className="flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3">
         <div className="min-w-0">
           <p className="line-clamp-2 font-display text-sm font-extrabold uppercase leading-tight">{datos.nombre}</p>
-          <p className="text-sm font-bold text-[color:var(--color-emphasis-ink)]">{datos.precio.toFixed(2)} USD</p>
+          <p className="text-sm font-bold text-[color:var(--color-emphasis-ink)]">{usd(datos.precio)} USD</p>
         </div>
         <Link href={`/producto/${datos.slug}`} className="btn btn-emphasis btn-sm shrink-0">
           {t("home.weekCta")} <Icon name="chevronRight" size={14} />

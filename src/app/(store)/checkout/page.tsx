@@ -1,4 +1,5 @@
 "use client";
+import { usd } from "@/lib/dinero";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -236,11 +237,11 @@ export default function Checkout() {
           <div className="card p-5">
             <h2 className="font-display text-lg font-bold text-navy">{t("checkout.summary")}</h2>
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between"><dt className="text-slate-500">{t("checkout.subtotal")}</dt><dd className="font-semibold">{subtotal.toFixed(2)} USD</dd></div>
-              {discount > 0 && <div className="flex justify-between text-emerald-700"><dt>{t("checkout.discount")}</dt><dd className="font-semibold">−{discount.toFixed(2)} USD</dd></div>}
+              <div className="flex justify-between"><dt className="text-slate-500">{t("checkout.subtotal")}</dt><dd className="font-semibold">{usd(subtotal)} USD</dd></div>
+              {discount > 0 && <div className="flex justify-between text-emerald-700"><dt>{t("checkout.discount")}</dt><dd className="font-semibold">−{usd(discount)} USD</dd></div>}
               <div className="flex justify-between gap-3"><dt className="text-slate-500">{t("checkout.deliveryFee")}{deliveryName && <span className="block text-[11px] font-normal text-slate-400">{deliveryName}</span>}</dt><dd className={`font-semibold ${delivery ? "" : "text-slate-400"}`}>{textoEnvio(!!delivery, fee, lang)}</dd></div>
-              {comisionMonto > 0 && <div className="flex justify-between"><dt className="text-slate-500">{t("checkout.paymentFee")}</dt><dd className="font-semibold">{comisionMonto.toFixed(2)} USD</dd></div>}
-              <div className="flex justify-between border-t border-slate-100 pt-3 text-lg"><dt className="font-semibold">{t("checkout.total")}</dt><dd className="font-display font-extrabold text-navy">{(base + fee + comisionMonto).toFixed(2)} USD</dd></div>
+              {comisionMonto > 0 && <div className="flex justify-between"><dt className="text-slate-500">{t("checkout.paymentFee")}</dt><dd className="font-semibold">{usd(comisionMonto)} USD</dd></div>}
+              <div className="flex justify-between border-t border-slate-100 pt-3 text-lg"><dt className="font-semibold">{t("checkout.total")}</dt><dd className="font-display font-extrabold text-navy">{usd((base + fee + comisionMonto))} USD</dd></div>
             </dl>
             {metodo && <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">{t("checkout.payWith")} <b className="text-slate-700">{nombrePago(metodo, lang)}</b></p>}
             {!cartOk && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-700">{t("checkout.stockWarn")} <Link href="/carrito" className="font-semibold underline">{t("checkout.adjustCart")}</Link></p>}

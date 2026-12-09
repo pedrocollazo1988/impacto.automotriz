@@ -1,4 +1,5 @@
 "use client";
+import { usd } from "@/lib/dinero";
 import { useEffect, useState } from "react";
 import { usePreferences } from "@/components/site/Preferences";
 import { descripcionEntrega, nombreEntrega } from "@/lib/datos-i18n";
@@ -66,7 +67,7 @@ export default function DeliverySelector({ subtotalUsd, onChange }: { subtotalUs
         <label key={x.methodId} className={`flex cursor-pointer gap-3 rounded-xl border p-3 ${x.available ? "border-slate-200 hover:border-slate-300" : "opacity-50"} ${methodId === x.methodId ? "border-[color:var(--color-action)] ring-2 ring-[color:var(--color-action)]/25 bg-[color:var(--color-action)]/5" : ""}`}>
           <input type="radio" name="m" disabled={!x.available} checked={methodId === x.methodId} onChange={() => setMethodId(x.methodId)} />
           <span className="flex-1"><b>{nombreEntrega(x, lang)}</b><br /><small className="text-slate-500">{x.available ? `${x.etaMinDays}–${x.etaMaxDays} ${t("delivery.days")}` : x.reason}</small>{descripcionEntrega(x, lang) && <small className="mt-0.5 block text-slate-400">{descripcionEntrega(x, lang)}</small>}</span>
-          {x.available && <b>{x.feeUsd === 0 ? t("delivery.free") : `${x.feeUsd.toFixed(2)} USD`}</b>}
+          {x.available && <b>{x.feeUsd === 0 ? t("delivery.free") : `${usd(x.feeUsd)} USD`}</b>}
         </label>
       ))}
 

@@ -55,6 +55,9 @@ const config: NextConfig = {
       ...(process.env.VERCEL_ENV === "production" ? [] : ["script-src-elem 'self' 'unsafe-inline' https://vercel.live https://challenges.cloudflare.com https://www.googletagmanager.com"]),
     ].join("; ");
     return [{ source: "/:path*", headers: [
+      // HSTS: el navegador recuerda ir siempre por https (dos años), sin pasar
+      // nunca por http donde alguien en la red podría leer o cambiar la página.
+      { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

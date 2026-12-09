@@ -2,9 +2,10 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL as site } from "@/lib/seo";
 
-// Se rehace cada hora: generado solo en el build, los productos nuevos no
-// entrarían al mapa del sitio hasta el siguiente despliegue.
-export const revalidate = 3600;
+// Se arma en cada petición. Como página estática salía del build, y si la base
+// no respondía en ese momento (en Hostinger el build abre muchas conexiones a la
+// vez) el mapa se quedaba solo con las páginas fijas, sin ningún producto.
+export const dynamic = "force-dynamic";
 
 type Entrada = MetadataRoute.Sitemap[number];
 
@@ -53,14 +54,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: p.createdAt,
         changeFrequency: "weekly" as const,
         priority: 0.8,
-        images: p.images.slice(0, 3).map((i) => (i.startsWith("http") ? i : `${site}${i}`)),
+        images: (Array.isArray(p.images) ? p.images : []).filter((i): i is string => typeof i === "string" && i.length > 0).slice(0, 3).map((i) => (i.startsWith("http") ? i : `${site}${i}`)),
       })),
       ...vehicles.flatMap((v) => [
         { url: `${site}/despiece/${v.slug}`, changeFrequency: "monthly" as const, priority: 0.6 },
         ...v.diagrams.map((d) => ({ url: `${site}/despiece/${v.slug}/${d.system.slug}`, changeFrequency: "monthly" as const, priority: 0.5 })),
       ]),
     ];
-  } catch {
+  } catch (e) {
+    // Sin la base se sirven al menos las fijas, pero que quede en el registro.
+    console.error("[sitemap] no se pudieron leer productos/categorías/vehículos", e);
     return fijas;
   }
 }

@@ -1,4 +1,5 @@
 "use client";
+import { usd } from "@/lib/dinero";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -89,7 +90,7 @@ export default function PedidosCuenta({ pedidos }: { pedidos: PedidoCuenta[] }) 
                 <p className="text-xs text-slate-400">{new Date(o.createdAt).toLocaleDateString(lang === "en" ? "en-GB" : "es-CU")}</p>
               </div>
               <span className={`badge ${CLASE[o.status] ?? "bg-slate-100 text-slate-600"}`}>{t(`ord.st.${o.status}`)}</span>
-              <span className="font-display font-extrabold text-navy">{o.totalUsd.toFixed(2)} USD</span>
+              <span className="font-display font-extrabold text-navy">{usd(o.totalUsd)} USD</span>
               <span className="text-xs font-semibold text-[color:var(--color-accent-hover)]">{t("ord.detail")}</span>
               <Icon name="chevronRight" size={18} className="text-slate-300" />
             </Link>

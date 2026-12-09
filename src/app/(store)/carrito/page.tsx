@@ -1,4 +1,5 @@
 "use client";
+import { usd } from "@/lib/dinero";
 import Link from "next/link";
 import Image from "next/image";
 import { useCart, type CartItem } from "@/components/CartProvider";
@@ -134,7 +135,7 @@ export default function Carrito() {
               )}
               <div className="min-w-0 flex-1">
                 <Link href={`/producto/${line.slug}`} className="font-semibold text-slate-800 hover:text-navy">{nombre}</Link>
-                <p className="mt-0.5 text-sm text-slate-500">{line.unitUsd.toFixed(2)} {t("cart.unit")}</p>
+                <p className="mt-0.5 text-sm text-slate-500">{usd(line.unitUsd)} {t("cart.unit")}</p>
                 {!ok && <p className="mt-1 flex items-center gap-1 text-xs font-medium text-red-600"><Icon name="info" size={13} /> {tt("cart.onlyLeft", { n: line.stock })}</p>}
               </div>
               <div className="flex items-center rounded-xl border border-slate-200">
@@ -142,7 +143,7 @@ export default function Carrito() {
                 <span className="grid h-10 w-10 place-items-center border-x border-slate-200 text-sm font-semibold">{qty}</span>
                 <button aria-label={t("cart2.qtyMore")} disabled={qty >= line.stock} onClick={() => setQty(line.productId, qty + 1, line.variantId, line.stock)} className="grid h-10 w-10 place-items-center text-slate-500 hover:text-navy disabled:cursor-not-allowed disabled:opacity-30"><Icon name="plus" size={15} /></button>
               </div>
-              <p className="w-24 text-right font-display font-extrabold text-navy">{(line.unitUsd * qty).toFixed(2)} <span className="text-xs font-bold text-slate-400">USD</span></p>
+              <p className="w-24 text-right font-display font-extrabold text-navy">{usd((line.unitUsd * qty))} <span className="text-xs font-bold text-slate-400">USD</span></p>
               {quitar(item)}
             </div>
           )})}
@@ -152,9 +153,9 @@ export default function Carrito() {
           <div className="card p-5">
             <h2 className="font-display text-lg font-bold text-navy">{t("cart.summary")}</h2>
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between"><dt className="text-slate-500">{t("cart.subtotal")}</dt><dd className="font-semibold">{data ? data.subtotalUsd.toFixed(2) : "0.00"} USD</dd></div>
+              <div className="flex justify-between"><dt className="text-slate-500">{t("cart.subtotal")}</dt><dd className="font-semibold">{data ? usd(data.subtotalUsd) : "0.00"} USD</dd></div>
               <div className="flex justify-between"><dt className="text-slate-500">{t("cart.shipping")}</dt><dd className="text-slate-400">{t("cart.calcAtCheckout")}</dd></div>
-              <div className="flex justify-between border-t border-slate-100 pt-3 text-base"><dt className="font-semibold">{t("cart.estimatedTotal")}</dt><dd className="font-display font-extrabold text-navy">{data ? data.subtotalUsd.toFixed(2) : "0.00"} USD</dd></div>
+              <div className="flex justify-between border-t border-slate-100 pt-3 text-base"><dt className="font-semibold">{t("cart.estimatedTotal")}</dt><dd className="font-display font-extrabold text-navy">{data ? usd(data.subtotalUsd) : "0.00"} USD</dd></div>
             </dl>
             {data?.allOk ? (
               session === "out" ? (

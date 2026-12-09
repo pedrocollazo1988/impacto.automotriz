@@ -1,3 +1,4 @@
+import { usd } from "@/lib/dinero";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -101,14 +102,14 @@ export default async function Pedido({ params, searchParams }: { params: Promise
           <h2 className="flex items-center gap-2 border-b border-slate-100 px-5 py-3 font-display text-sm font-bold text-navy"><Icon name="box" size={16} /> {t("order.articles")}</h2>
           <ul className="divide-y divide-slate-50">
             {o.items.map((i) => (
-              <li key={i.id} className="flex items-center justify-between px-5 py-3 text-sm"><span>{i.qty} × {nombreArticulo(i)}</span><span className="font-semibold">{(Number(i.unitUsd) * i.qty).toFixed(2)} USD</span></li>
+              <li key={i.id} className="flex items-center justify-between px-5 py-3 text-sm"><span>{i.qty} × {nombreArticulo(i)}</span><span className="font-semibold">{usd((Number(i.unitUsd) * i.qty))} USD</span></li>
             ))}
           </ul>
           <div className="ml-auto w-full max-w-xs space-y-1 px-5 py-4 text-sm">
-            <p className="flex justify-between"><span className="text-slate-500">{t("order.subtotal")}</span>{Number(o.subtotalUsd).toFixed(2)} USD</p>
-            {Number(o.discountUsd) > 0 && <p className="flex justify-between text-emerald-700"><span>{t("order.discount")}</span>−{Number(o.discountUsd).toFixed(2)} USD</p>}
-            <p className="flex justify-between"><span className="text-slate-500">{t("order.shipping")}</span>{Number(o.shippingUsd).toFixed(2)} USD</p>
-            <p className="flex justify-between border-t border-slate-100 pt-2 text-base font-bold text-navy"><span>{t("order.total")}</span>{Number(o.totalUsd).toFixed(2)} USD</p>
+            <p className="flex justify-between"><span className="text-slate-500">{t("order.subtotal")}</span>{usd(Number(o.subtotalUsd))} USD</p>
+            {Number(o.discountUsd) > 0 && <p className="flex justify-between text-emerald-700"><span>{t("order.discount")}</span>−{usd(Number(o.discountUsd))} USD</p>}
+            <p className="flex justify-between"><span className="text-slate-500">{t("order.shipping")}</span>{usd(Number(o.shippingUsd))} USD</p>
+            <p className="flex justify-between border-t border-slate-100 pt-2 text-base font-bold text-navy"><span>{t("order.total")}</span>{usd(Number(o.totalUsd))} USD</p>
           </div>
         </div>
 

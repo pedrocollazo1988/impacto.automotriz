@@ -1,4 +1,5 @@
 "use client";
+import { usd } from "@/lib/dinero";
 import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "./CartProvider";
@@ -63,14 +64,14 @@ export default function AddToCart({ productId, stock, basePriceUsd, variants = [
             {variants.map((x) => (
               <button key={x.id} disabled={x.stock <= 0} onClick={() => { setVid(x.id); setQty(1); }}
                 className={`chip ${vid === x.id ? "chip-active" : ""} ${x.stock <= 0 ? "cursor-not-allowed line-through opacity-50" : ""}`}>
-                {x.name}{x.priceUsd != null && <span className="font-mono text-[10px] opacity-80">{x.priceUsd.toFixed(2)}</span>}
+                {x.name}{x.priceUsd != null && <span className="font-mono text-[10px] opacity-80">{usd(x.priceUsd)}</span>}
               </button>
             ))}
           </div>
         </div>
       )}
       <p className="flex items-baseline gap-2">
-        <span className="font-display text-3xl font-extrabold text-navy">{price.toFixed(2)} <span className="text-base font-bold text-slate-500">USD</span></span>
+        <span className="font-display text-3xl font-extrabold text-navy">{usd(price)} <span className="text-base font-bold text-slate-500">USD</span></span>
         {avail > 0 && <span className="text-xs font-medium text-emerald-700">{restante > 0 ? txt("pdp.available", { n: restante }) : t("pdp.maxInCart")}</span>}
         {avail <= 0 && <span className="text-xs font-medium text-red-600">{t("pdp.variantSoldOut")}</span>}
       </p>

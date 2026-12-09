@@ -22,6 +22,16 @@ type Item = { clave: string; icono: string; href?: string; onClick?: () => void;
  * prerenderizan); mientras llega, se pinta un hueco del mismo tamaño para que
  * la cabecera no salte.
  */
+// La cabecera monta dos menús (escritorio y móvil): comparten una sola
+// consulta de sesión por página en vez de pedirla dos veces.
+let enCurso: { path: string; p: Promise<unknown> } | null = null;
+function leerSesion(path: string) {
+  if (!enCurso || enCurso.path !== path) {
+    enCurso = { path, p: fetch("/api/account/session", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)) };
+  }
+  return enCurso.p as Promise<Cliente>;
+}
+
 export default function UserMenu({ variante = "boton" }: { variante?: "boton" | "lista" }) {
   const { t, lang, setLang } = usePreferences();
   const path = usePathname();
@@ -33,8 +43,7 @@ export default function UserMenu({ variante = "boton" }: { variante?: "boton" | 
 
   useEffect(() => {
     let vivo = true;
-    fetch("/api/account/session", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
+    leerSesion(path)
       .then((d) => vivo && setCliente(d && d.id ? d : null))
       .catch(() => vivo && setCliente(null));
     return () => { vivo = false; };

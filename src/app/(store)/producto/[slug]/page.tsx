@@ -1,3 +1,4 @@
+import { usd } from "@/lib/dinero";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -5,6 +6,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { getProductPageCached, getProductReviewsCached, getRelatedProductsCached } from "@/lib/product-page";
 import AddToCart from "@/components/AddToCart";
+import EntregaEstimada from "@/components/EntregaEstimada";
 import ProductViewer from "@/components/ProductViewer";
 import ProductViews from "@/components/ProductViews";
 import ProductCard from "@/components/ProductCard";
@@ -26,13 +28,14 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [p, { t, lang }] = await Promise.all([getProductPageCached((await params).slug), getT()]);
-  if (!p) return {};
+  // Ficha inexistente: 404 de verdad (no una página vacía con código 200).
+  if (!p) notFound();
   const nombre = nombreProducto(p, lang);
   // Sin descripción en el panel, la meta descripción se arma con datos reales
   // de la ficha en vez de heredar la genérica de la tienda.
   const marca = p.brand ? t("seo.productBy").replace("{brand}", nombreMarca(p.brand, lang)) : "";
   const descripcion = descripcionProducto(p, lang).trim()
-    || t("seo.product").replace("{name}", nombre).replace("{brand}", marca).replace("{price}", Number(p.priceUsd).toFixed(2));
+    || t("seo.product").replace("{name}", nombre).replace("{brand}", marca).replace("{price}", usd(Number(p.priceUsd)));
   return metaPagina({ ruta: `/producto/${p.slug}`, titulo: nombre, descripcion, imagenes: p.images.map(urlAbsoluta) });
 }
 
@@ -136,7 +139,7 @@ export default async function Producto({ params }: Props) {
           </div>
 
           {p.compareAtUsd && Number(p.compareAtUsd) > Number(p.priceUsd) && p.variants.length === 0 && (
-            <p className="flex items-baseline gap-2"><s className="text-lg text-slate-400">{Number(p.compareAtUsd).toFixed(2)} USD</s></p>
+            <p className="flex items-baseline gap-2"><s className="text-lg text-slate-400">{usd(Number(p.compareAtUsd))} USD</s></p>
           )}
 
           <div className="card p-5">
@@ -149,6 +152,8 @@ export default async function Producto({ params }: Props) {
           </div>
 
           <p className="leading-relaxed text-slate-600">{descripcion}</p>
+
+          {p.stock > 0 && <EntregaEstimada precioUsd={Number(p.priceUsd)} />}
 
           <div className="grid gap-3 sm:grid-cols-3">
             {[["truck", t("pdp.trustDelivery")], ["shield", t("pdp.trustWarranty")], ["card", t("pdp.trustPayment")]].map(([ic, texto]) => (

@@ -1,4 +1,5 @@
 "use client";
+import { usd } from "@/lib/dinero";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -134,8 +135,8 @@ export default function FeaturedSlider({ slides }: { slides: Slide[] }) {
                     <p className="relative text-sm text-white/85">
                       <span className="block font-semibold text-white line-clamp-1">{principal.nombre}</span>
                       <span className="mt-1 flex items-baseline gap-2">
-                        <span className="font-display text-2xl font-extrabold text-white">{principal.precio.toFixed(2)} <span className="text-xs font-bold text-white/70">USD</span></span>
-                        {principal.antes && principal.antes > principal.precio && <s className="text-sm text-white/55">{principal.antes.toFixed(2)}</s>}
+                        <span className="font-display text-2xl font-extrabold text-white">{usd(principal.precio)} <span className="text-xs font-bold text-white/70">USD</span></span>
+                        {principal.antes && principal.antes > principal.precio && <s className="text-sm text-white/55">{usd(principal.antes)}</s>}
                       </span>
                     </p>
                   )}
@@ -165,11 +166,11 @@ export default function FeaturedSlider({ slides }: { slides: Slide[] }) {
                     </Link>
                   )}
                   {resto.slice(0, 2).map((p) => (
-                    <Link key={p.slug} href={`/producto/${p.slug}`} tabIndex={visible ? 0 : -1} aria-label={`${p.nombre} · ${p.precio.toFixed(2)} USD`}
+                    <Link key={p.slug} href={`/producto/${p.slug}`} tabIndex={visible ? 0 : -1} aria-label={`${p.nombre} · ${usd(p.precio)} USD`}
                       className="group relative aspect-square overflow-hidden rounded-2xl bg-white md:aspect-auto">
                       <Image src={p.img} alt="" fill sizes="(max-width:768px) 30vw, 18vw" className="object-cover transition-transform duration-700 group-hover:scale-105" unoptimized={p.img.endsWith(".svg")} />
                       <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[color:var(--color-navy-deep)]/90 to-transparent px-2 pb-1.5 pt-6 text-right font-display text-xs font-extrabold text-white sm:text-sm">
-                        {p.precio.toFixed(2)} USD
+                        {usd(p.precio)} USD
                       </span>
                     </Link>
                   ))}

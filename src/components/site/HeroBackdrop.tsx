@@ -15,7 +15,18 @@ const INTERVALO = 5500;
 export default function HeroBackdrop({ images }: { images: string[] }) {
   const [i, setI] = useState(0);
   const [mover, setMover] = useState(false);
+  // Hasta que la página termina de cargar solo existe la primera foto: así se
+  // lleva todo el ancho de banda y es el LCP. Las demás se montan de una en
+  // una, justo antes de su turno, en vez de competir con ella al entrar.
+  const [cargada, setCargada] = useState(false);
   const n = images.length;
+
+  useEffect(() => {
+    if (document.readyState === "complete") { setCargada(true); return; }
+    const ok = () => setCargada(true);
+    window.addEventListener("load", ok, { once: true });
+    return () => window.removeEventListener("load", ok);
+  }, []);
 
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
@@ -26,18 +37,18 @@ export default function HeroBackdrop({ images }: { images: string[] }) {
   }, []);
 
   useEffect(() => {
-    if (!mover || n < 2) return;
+    if (!mover || !cargada || n < 2) return;
     const id = window.setInterval(() => {
       if (document.visibilityState === "visible") setI((v) => (v + 1) % n);
     }, INTERVALO);
     return () => window.clearInterval(id);
-  }, [mover, n]);
+  }, [mover, cargada, n]);
 
   if (n === 0) return null;
 
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      {images.map((src, k) => (
+      {images.map((src, k) => (k === 0 || (cargada && mover && (k === i || k === (i + 1) % n || k === (i + n - 1) % n))) && (
         <div
           key={src}
           className={`hero-backdrop-slide absolute inset-0 transition-opacity duration-[1600ms] ease-in-out ${k === i ? "opacity-100" : "opacity-0"}`}
@@ -51,6 +62,7 @@ export default function HeroBackdrop({ images }: { images: string[] }) {
             quality={60}
             priority={k === 0}
             fetchPriority={k === 0 ? "high" : "low"}
+            loading={k === 0 ? undefined : "eager"}
             className="object-cover opacity-70 mix-blend-luminosity"
             unoptimized={src.endsWith(".svg")}
           />

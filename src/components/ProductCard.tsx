@@ -1,3 +1,4 @@
+import { usd } from "@/lib/dinero";
 import Link from "next/link";
 import Image from "next/image";
 import Icon from "@/components/brand/Icon";
@@ -51,7 +52,7 @@ export default async function ProductCard({ p, priority = false }: { p: CardProd
           <Image src={img} alt={nombre} fill sizes="(max-width:640px) 46vw, (max-width:1024px) 30vw, 240px" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" unoptimized={img.endsWith(".svg")} priority={priority} />
         )}
         <div className="absolute left-2 top-2 flex flex-col items-start gap-1.5">
-          {ahorro > 0 && <span className="tag-save">{t("card.save").replace("{n}", ahorro.toFixed(2))}</span>}
+          {ahorro > 0 && <span className="tag-save">{t("card.save").replace("{n}", usd(ahorro))}</span>}
           {p.stock <= 0 && <span className="badge bg-slate-900/85 text-white">{t("card.outOfStock")}</span>}
           {low && <span className="badge bg-white/95 text-amber-700">{t("card.lowStock")} {p.stock}</span>}
         </div>
@@ -68,9 +69,9 @@ export default async function ProductCard({ p, priority = false }: { p: CardProd
         <span className="truncate text-[11px] font-bold uppercase tracking-wide text-slate-500">{linea}</span>
         <h3 className="mt-0.5 line-clamp-2 text-sm leading-snug text-slate-800 transition group-hover:text-[color:var(--color-action)]">{nombre}</h3>
         <div className="mt-auto pt-2.5">
-          {off > 0 && <s className="block text-xs text-slate-500">{antes.toFixed(2)} USD</s>}
+          {off > 0 && <s className="block text-xs text-slate-500">{usd(antes)} USD</s>}
           <span className={`font-display text-[1.35rem] font-extrabold leading-none sm:text-2xl ${off > 0 ? "text-[color:var(--color-emphasis-ink)]" : "text-navy"}`}>
-            {precio.toFixed(2)} <span className="text-xs font-bold text-slate-500">USD</span>
+            {usd(precio)} <span className="text-xs font-bold text-slate-500">USD</span>
           </span>
           <p className={`mt-1.5 flex items-center gap-1 text-xs font-medium ${p.stock > 0 ? "text-emerald-700" : "text-red-600"}`}>
             <span className={`inline-block h-1.5 w-1.5 rounded-full ${p.stock > 0 ? "bg-[color:var(--color-ok)]" : "bg-red-500"}`} />

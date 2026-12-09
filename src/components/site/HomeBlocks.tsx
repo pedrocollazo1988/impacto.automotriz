@@ -1,3 +1,4 @@
+import { usd } from "@/lib/dinero";
 import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/brand/Icon";
@@ -143,11 +144,11 @@ export async function CompactList({ title, href, items }: { title: string; href:
                   <Image src={img} alt="" fill sizes="96px" className="object-cover transition-transform duration-500 group-hover:scale-105" unoptimized={svg(img)} />
                 </span>
                 <span className="min-w-0">
-                  {rebaja && <span className="tag-save mb-1.5">{t("card.save").replace("{n}", (antes - precio).toFixed(2))}</span>}
+                  {rebaja && <span className="tag-save mb-1.5">{t("card.save").replace("{n}", usd((antes - precio)))}</span>}
                   {p.brand && <span className="block truncate text-[11px] font-bold uppercase tracking-wide text-slate-500">{nombreMarca(p.brand, lang)}</span>}
                   <span className="line-clamp-2 text-sm leading-snug text-slate-800 group-hover:text-[color:var(--color-action)]">{nombre}</span>
-                  {rebaja && <s className="mt-1 block text-xs text-slate-500">{antes.toFixed(2)}</s>}
-                  <span className={`block font-display text-xl font-extrabold leading-tight ${rebaja ? "text-[color:var(--color-emphasis-ink)]" : "text-navy"}`}>{precio.toFixed(2)} <span className="text-[11px] font-bold text-slate-500">USD</span></span>
+                  {rebaja && <s className="mt-1 block text-xs text-slate-500">{usd(antes)}</s>}
+                  <span className={`block font-display text-xl font-extrabold leading-tight ${rebaja ? "text-[color:var(--color-emphasis-ink)]" : "text-navy"}`}>{usd(precio)} <span className="text-[11px] font-bold text-slate-500">USD</span></span>
                 </span>
               </Link>
             </li>

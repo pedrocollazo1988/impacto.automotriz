@@ -1,4 +1,5 @@
 "use client";
+import { usd } from "@/lib/dinero";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -170,7 +171,7 @@ export default function CartDrawer() {
                           <span className="grid h-8 w-9 place-items-center border-x border-slate-200 text-sm font-semibold" aria-live="polite">{qty}</span>
                           <button aria-label={t("cart2.qtyMore")} disabled={qty >= line.stock} onClick={() => setQty(line.productId, qty + 1, line.variantId, line.stock)} className="grid h-8 w-8 place-items-center text-slate-500 hover:text-navy disabled:cursor-not-allowed disabled:opacity-30"><Icon name="plus" size={14} /></button>
                         </div>
-                        <p className="font-display text-sm font-extrabold text-navy">{(line.unitUsd * qty).toFixed(2)} <span className="text-[10px] font-bold text-slate-400">USD</span></p>
+                        <p className="font-display text-sm font-extrabold text-navy">{usd((line.unitUsd * qty))} <span className="text-[10px] font-bold text-slate-400">USD</span></p>
                       </div>
                     </div>
                   </div>
@@ -181,7 +182,7 @@ export default function CartDrawer() {
             <footer className="border-t border-slate-200 px-5 py-4">
               <div className="flex items-baseline justify-between">
                 <span className="text-sm text-slate-500">{t("cart.subtotal")}</span>
-                <span className="font-display text-xl font-extrabold text-navy">{data ? data.subtotalUsd.toFixed(2) : "…"} <span className="text-xs font-bold text-slate-400">USD</span></span>
+                <span className="font-display text-xl font-extrabold text-navy">{data ? usd(data.subtotalUsd) : "…"} <span className="text-xs font-bold text-slate-400">USD</span></span>
               </div>
               <p className="mt-0.5 text-xs text-slate-400">{t("cart.shipping")}: {t("cart.calcAtCheckout")}</p>
               {data && !data.allOk ? (

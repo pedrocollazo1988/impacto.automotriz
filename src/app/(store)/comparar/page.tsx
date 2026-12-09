@@ -1,4 +1,5 @@
 "use client";
+import { usd } from "@/lib/dinero";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Icon from "@/components/brand/Icon";
@@ -49,7 +50,7 @@ export default function Comparar() {
               <button className="flex w-fit items-center gap-1 text-xs text-red-600 hover:underline" onClick={() => remove(p.id)}><Icon name="trash" size={12} /> {t("cmp.remove")}</button>
             </div>
           ), true)}
-          {row(t("cmp.price"), (p) => <span className="font-display text-lg font-extrabold text-navy">{p.priceUsd.toFixed(2)} USD</span>)}
+          {row(t("cmp.price"), (p) => <span className="font-display text-lg font-extrabold text-navy">{usd(p.priceUsd)} USD</span>)}
           {row(t("cmp.brand"), (p) => (p.brand ? nombreMarca({ name: p.brand, nameEn: p.brandEn }, lang) : "—"))}
           {row(t("cmp.category"), (p) => <span className="badge bg-slate-100 text-slate-600">{nombreCategoria({ name: p.category, nameEn: p.categoryEn }, lang)}</span>)}
           {row(t("cmp.availability"), (p) => p.inStock

@@ -1,3 +1,4 @@
+import { usd } from "@/lib/dinero";
 import Link from "next/link";
 import CierreCta from "@/components/site/CierreCta";
 import Image from "next/image";
@@ -229,9 +230,9 @@ export default async function Home() {
               <h2 id="producto-semana" className="mt-1 font-display text-3xl font-extrabold uppercase leading-[1.02] text-navy sm:text-4xl">{nombreProducto(semana, lang)}</h2>
               <p className="mt-4">
                 {semana.compareAtUsd && Number(semana.compareAtUsd) > Number(semana.priceUsd) && (
-                  <s className="block text-sm text-slate-500">{t("home.weekBefore")} {Number(semana.compareAtUsd).toFixed(2)} USD</s>
+                  <s className="block text-sm text-slate-500">{t("home.weekBefore")} {usd(Number(semana.compareAtUsd))} USD</s>
                 )}
-                <span className="font-display text-4xl font-extrabold text-[color:var(--color-emphasis-ink)]">{Number(semana.priceUsd).toFixed(2)} <span className="text-base font-bold text-slate-500">USD</span></span>
+                <span className="font-display text-4xl font-extrabold text-[color:var(--color-emphasis-ink)]">{usd(Number(semana.priceUsd))} <span className="text-base font-bold text-slate-500">USD</span></span>
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href={`/producto/${semana.slug}`} className="btn btn-emphasis">{t("home.weekCta")} <Icon name="chevronRight" size={16} /></Link>

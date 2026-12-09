@@ -1,3 +1,4 @@
+import { usd } from "@/lib/dinero";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { canViewOrder } from "@/lib/order-access";
@@ -27,7 +28,7 @@ export default async function Factura({ params, searchParams }: { params: Promis
   ]);
   if (!o || !(await canViewOrder(o, (await searchParams).t))) notFound();
   const { t, lang } = await getT();
-  const m = (n: unknown) => `${Number(n).toFixed(2)} USD`;
+  const m = (n: unknown) => `${usd(Number(n))} USD`;
   const filas = (datos?.items ?? []).filter((i) => i.titulo);
   const valor = (nombre: string) => filas.find((i) => i.titulo?.toLowerCase().includes(nombre.toLowerCase()))?.texto ?? "";
   const emitidoPor = valor("Emitido por") || "Impacto Automotriz";

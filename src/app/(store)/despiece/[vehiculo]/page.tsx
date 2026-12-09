@@ -1,3 +1,4 @@
+import { usd } from "@/lib/dinero";
 import Link from "next/link";
 import { recortar } from "@/lib/seo";
 import { notFound } from "next/navigation";
@@ -80,7 +81,7 @@ export default async function VehiculoDespiece({ params }: Props) {
                 </h2>
                 <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">{enContenido(d.system.blurb || d.notes || "", lang)}</p>
                 <div className="mt-auto flex items-center justify-between pt-2 text-[11px]">
-                  <span className="font-mono text-slate-500">{t("parts.from")} {desde.toFixed(2)} USD</span>
+                  <span className="font-mono text-slate-500">{t("parts.from")} {usd(desde)} USD</span>
                   <span className="flex items-center gap-1 font-semibold text-[color:var(--color-action-deep)] group-hover:underline">
                     {t("parts.open")} <Icon name="arrowRight" size={12} />
                   </span>

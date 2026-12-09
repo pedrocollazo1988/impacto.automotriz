@@ -1,4 +1,5 @@
 "use client";
+import { usd } from "@/lib/dinero";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Icon from "@/components/brand/Icon";
@@ -10,7 +11,7 @@ import type { DespiecePin } from "@/lib/despiece";
 
 type Props = { vehicleSlug: string; image: string; pins: DespiecePin[] };
 
-const money = (n: number) => n.toFixed(2);
+const money = (n: number) => usd(n);
 
 export default function DespieceViewer({ vehicleSlug, image, pins }: Props) {
   const [activo, setActivo] = useState<number | null>(null);
