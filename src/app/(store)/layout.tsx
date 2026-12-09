@@ -9,6 +9,7 @@ import StoreChrome from "@/components/site/StoreChrome";
 import SiteFooter from "@/components/site/SiteFooter";
 import ActionRail from "@/components/site/ActionRail";
 import Intro from "@/components/site/Intro";
+import CartDrawer from "@/components/cart/CartDrawer";
 import { getMenuEmpresa, getMenuPrincipal } from "@/lib/menu-server";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
@@ -31,6 +32,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       </StoreChrome>
       <SiteFooter />
       <ActionRail />
+      <CartDrawer />
     </CartProvider>
     </VehicleProvider>
   );

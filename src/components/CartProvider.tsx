@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { MAX_CANTIDAD, leerCarrito } from "@/lib/cart";
 import { track } from "@/lib/analytics";
 
@@ -17,6 +17,10 @@ type Ctx = {
   aviso: string | null;
   /** Por qué el carrito guardado no está completo: caducó o tenía datos ilegibles. */
   problema: "caducado" | "ilegible" | null;
+  /** Panel lateral del carrito (se abre desde la derecha). */
+  panel: boolean;
+  abrirPanel: () => void;
+  cerrarPanel: () => void;
 };
 const C = createContext<Ctx | null>(null);
 export const useCart = () => { const c = useContext(C); if (!c) throw new Error("CartProvider ausente"); return c; };
@@ -30,6 +34,10 @@ export function CartProvider({ children, ttlHoras = 24, aviso = null }: { childr
   const [ready, setReady] = useState(false);
   const [problema, setProblema] = useState<"caducado" | "ilegible" | null>(null);
   const hidratado = useRef(false);
+  const [panel, setPanel] = useState(false);
+  // Estables: el panel los usa como dependencia de sus efectos.
+  const abrirPanel = useCallback(() => setPanel(true), []);
+  const cerrarPanel = useCallback(() => setPanel(false), []);
 
   useEffect(() => {
     let guardado: CartItem[] = [];
@@ -111,5 +119,5 @@ export function CartProvider({ children, ttlHoras = 24, aviso = null }: { childr
     return { ...i, qty: Math.max(1, Math.min(tope, Math.floor(qty))) };
   }));
   const remove = (id: number, v?: number | null) => setItems((p) => p.filter((i) => !same(i, id, v)));
-  return <C.Provider value={{ items, count: items.reduce((s, i) => s + i.qty, 0), add, setQty, remove, clear: () => setItems([]), ttlHoras: horas, expiresAt: savedAt ? savedAt + ttlMs : null, ready, aviso, problema }}>{children}</C.Provider>;
+  return <C.Provider value={{ items, count: items.reduce((s, i) => s + i.qty, 0), add, setQty, remove, clear: () => setItems([]), ttlHoras: horas, expiresAt: savedAt ? savedAt + ttlMs : null, ready, aviso, problema, panel, abrirPanel, cerrarPanel }}>{children}</C.Provider>;
 }

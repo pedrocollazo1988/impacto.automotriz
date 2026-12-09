@@ -28,7 +28,7 @@ export default function SiteHeader({
   const ultimoY = useRef(0);
   const { t, lang } = usePreferences();
   const tr = (href: string, label: string) => (CLAVE_NAV[href] ? t(CLAVE_NAV[href]) : label);
-  const { count } = useCart();
+  const { count, abrirPanel } = useCart();
   const path = usePathname();
   // Un mismo destino no debe aparecer dos veces en el menú móvil.
   const navMovil = Array.from(new Map([
@@ -122,11 +122,11 @@ export default function SiteHeader({
               <Icon name="heart" size={20} />
             </Link>
             <UserMenu />
-            <Link href="/carrito" title={t("header.cart")} className="relative flex h-10 items-center gap-1.5 rounded-xl px-2 text-navy transition hover:bg-slate-100 sm:h-12 lg:h-11">
+            <button type="button" onClick={abrirPanel} title={t("header.cart")} aria-haspopup="dialog" className="relative flex h-10 items-center gap-1.5 rounded-xl px-2 text-navy transition hover:bg-slate-100 sm:h-12 lg:h-11">
               <Icon name="cart" size={21} />
               <span className="sr-only">{t("header.cart")}</span>
               <span className="grid h-6 min-w-6 place-items-center rounded-full bg-[color:var(--color-navy)] px-1.5 text-[11px] font-bold text-white">{count}</span>
-            </Link>
+            </button>
             <button onClick={() => setOpen((v) => !v)} aria-label={t("header.menu")} aria-expanded={open} className="grid h-10 w-10 place-items-center rounded-xl text-navy transition hover:bg-slate-100 sm:h-12 sm:w-12 lg:hidden">
               <Icon name={open ? "close" : "menu"} size={22} />
             </button>

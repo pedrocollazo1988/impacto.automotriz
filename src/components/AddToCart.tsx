@@ -9,7 +9,7 @@ import { usePreferences } from "@/components/site/Preferences";
 export type VariantOpt = { id: number; name: string; priceUsd: number | null; stock: number };
 
 export default function AddToCart({ productId, stock, basePriceUsd, variants = [], authenticated = false }: { productId: number; stock: number; basePriceUsd: number; variants?: VariantOpt[]; authenticated?: boolean }) {
-  const { items, add } = useCart();
+  const { items, add, abrirPanel } = useCart();
   const { t } = usePreferences();
   const txt = (key: string, vars: Record<string, string | number>) =>
     Object.entries(vars).reduce((s, [k, v]) => s.replace(`{${k}}`, String(v)), t(key));
@@ -81,7 +81,7 @@ export default function AddToCart({ productId, stock, basePriceUsd, variants = [
             className="h-11 w-14 border-x border-slate-200 text-center text-sm outline-none" />
           <button aria-label={t("pdp.qtyMore")} onClick={() => setQty((q) => Math.min(maxQty, q + 1))} className="grid h-11 w-11 place-items-center text-slate-500 hover:text-navy"><Icon name="plus" size={16} /></button>
         </div>
-        <button disabled={restante <= 0} className="btn btn-primary flex-1 disabled:opacity-40" onClick={() => { add(productId, Math.min(qty, restante), v?.id ?? null, avail); setDone(true); setTimeout(() => setDone(false), 1800); }}>
+        <button disabled={restante <= 0} className="btn btn-primary flex-1 disabled:opacity-40" onClick={() => { add(productId, Math.min(qty, restante), v?.id ?? null, avail); abrirPanel(); setDone(true); setTimeout(() => setDone(false), 1800); }}>
           {done ? <><Icon name="check" size={18} /> {t("pdp.added")}</> : <><Icon name="cart" size={18} /> {t("pdp.addToCart")}</>}
         </button>
       </div>

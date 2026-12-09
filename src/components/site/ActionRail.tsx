@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useCart } from "@/components/CartProvider";
 import Icon from "@/components/brand/Icon";
 import { waHref } from "@/lib/site";
 import { usePreferences } from "@/components/site/Preferences";
@@ -15,9 +14,7 @@ const base = "group relative grid h-10 w-10 place-items-center rounded-xl text-n
 const etiqueta = "pointer-events-none absolute right-full mr-2 hidden whitespace-nowrap rounded-lg bg-[color:var(--color-navy)] px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-lg transition group-hover:opacity-100 lg:block";
 
 export default function ActionRail() {
-  const { items } = useCart();
   const { t } = usePreferences();
-  const count = items.reduce((n, i) => n + i.qty, 0);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -63,12 +60,6 @@ export default function ActionRail() {
           <span className={etiqueta}>{t("rail.whatsapp")}</span>
         </a>
         <BackToTop floating={false} threshold={0} label={t("rail.up")} className="!h-10 !w-10" />
-        <span aria-hidden className="my-1 h-px w-6 bg-slate-200" />
-        <Link href="/carrito" aria-label={count ? `${t("header.cart")}, ${count}` : t("header.cart")} className={base}>
-          <Icon name="cart" size={19} />
-          {count > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[color:var(--color-action)] px-1 text-[10px] font-bold text-white ring-2 ring-white">{count}</span>}
-          <span className={etiqueta}>{t("header.cart")}</span>
-        </Link>
       </div>
     </nav>
   );

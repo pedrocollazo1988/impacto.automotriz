@@ -1,47 +1,20 @@
 "use client";
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCart, type CartItem } from "@/components/CartProvider";
 import Icon from "@/components/brand/Icon";
 import { usePreferences } from "@/components/site/Preferences";
 import { nombreProducto } from "@/lib/datos-i18n";
+import { useCartPrices, useSesion, type Line } from "@/components/cart/useCartPrices";
 
-type Line = { productId: number; variantId: number | null; slug: string | null; name: string | null; nameEn?: string | null; image: string | null; unitUsd: number; qty: number; stock: number; disponible: boolean; ok: boolean; totalUsd: number };
 type Fila = { key: string; item: CartItem; line: Line | null };
 
 export default function Carrito() {
   const { items, setQty, remove, clear, ttlHoras, expiresAt, ready, aviso, problema } = useCart();
   const { t, lang } = usePreferences();
   const tt = (key: string, vars: Record<string, string | number>) => Object.entries(vars).reduce((txt, [k, v]) => txt.replace(`{${k}}`, String(v)), t(key));
-  const [data, setData] = useState<{ lines: Line[]; subtotalUsd: number; allOk: boolean } | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
-  const [session, setSession] = useState<"loading" | "in" | "out">("loading");
-  useEffect(() => {
-    fetch("/api/account/session")
-      .then((r) => r.json())
-      .then((m) => setSession(m ? "in" : "out"))
-      .catch(() => setSession("out"));
-  }, []);
-  useEffect(() => {
-    if (!items.length) { setData(null); setLoading(false); return; }
-    // Al cambiar cantidades se espera un instante: así cinco clics seguidos
-    // no disparan cinco peticiones ni hacen parpadear el resumen.
-    const ctrl = new AbortController();
-    setLoading(true);
-    // Sin corte, una conexión que no responde deja la vista en «actualizando»
-    // para siempre y el visitante no puede ni ver ni quitar lo que guardó.
-    const corte = window.setTimeout(() => { ctrl.abort(); setFailed(true); setLoading(false); }, 8000);
-    const t = window.setTimeout(() => {
-      fetch("/api/cart/price", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items }), signal: ctrl.signal })
-        .then((r) => r.json())
-        .then((d) => { if (Array.isArray(d?.lines)) { setData(d); setFailed(false); } else setFailed(true); })
-        .catch(() => { if (!ctrl.signal.aborted) setFailed(true); })
-        .finally(() => { window.clearTimeout(corte); if (!ctrl.signal.aborted) setLoading(false); });
-    }, 180);
-    return () => { window.clearTimeout(t); window.clearTimeout(corte); ctrl.abort(); };
-  }, [items]);
+  const session = useSesion();
+  const { data, loading, failed } = useCartPrices(items);
   const qtyDe = (l: Line) => items.find((i) => i.productId === l.productId && (i.variantId ?? null) === (l.variantId ?? null))?.qty ?? l.qty;
   const avisoGuardado = problema ? (
     <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
