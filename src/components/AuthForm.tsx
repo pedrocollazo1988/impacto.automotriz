@@ -56,6 +56,10 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
   useEffect(() => { if (!puedeTelefono && canal === "phone") setCanal("email"); }, [puedeTelefono, canal]);
 
   const set = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }));
+  // Para enviar basta con que el código esté escrito entero: el servidor lo
+  // comprueba de nuevo. Exigir el visto bueno en vivo fallaba si se pulsaba
+  // "Crear cuenta" mientras aún se comprobaba o si esa comprobación no llegaba.
+  const captchaEscrito = captcha.ok || (!!captcha.token && captcha.answer.length === 4);
 
   useEffect(() => {
     if (espera <= 0) return;
@@ -149,7 +153,7 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
     if (errores.email || errores.password || errores.acepto) { setMsgOk(false); return setMsg(t("auth.review")); }
     if (modo === "register") {
       if (usaTurnstile && !turnstileToken) { setMsgOk(false); return setMsg(t("auth.captcha")); }
-      if (!usaTurnstile && !captcha.ok) { setMsgOk(false); return setMsg(t("auth.captcha")); }
+      if (!usaTurnstile && !captchaEscrito) { setMsgOk(false); return setMsg(t("auth.captcha")); }
     }
     setBusy(true); setMsg(""); setMsgOk(false);
     const url = modo === "login" ? "/api/account/session" : modo === "register" ? "/api/account/register" : "/api/account/forgot";
@@ -176,7 +180,7 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
     if (modo === "register") {
       if (errores.name || errores.phone || errores.emailTel || errores.acepto) { setMsgOk(false); return setMsg(t("auth.review")); }
       if (usaTurnstile && !turnstileToken) { setMsgOk(false); return setMsg(t("auth.captcha")); }
-      if (!usaTurnstile && !captcha.ok) { setMsgOk(false); return setMsg(t("auth.captcha")); }
+      if (!usaTurnstile && !captchaEscrito) { setMsgOk(false); return setMsg(t("auth.captcha")); }
       return pedirOtp("register");
     }
     if (modo === "forgot") return pedirOtp("reset");
@@ -325,7 +329,7 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
             <label>{t("auth2.honeypot")}<input tabIndex={-1} autoComplete="off" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
           </div>
 
-          {modo === "register" && (usaTurnstile ? <Turnstile key={captchaKey} onToken={setTurnstileToken} /> : <Captcha key={captchaKey} onChange={setCaptcha} error={intento && !captcha.ok ? t("auth.captcha") : ""} />)}
+          {modo === "register" && (usaTurnstile ? <Turnstile key={captchaKey} onToken={setTurnstileToken} /> : <Captcha key={captchaKey} onChange={setCaptcha} error={intento && !captchaEscrito ? t("auth.captcha") : ""} />)}
           {modo !== "register" && canal === "phone" && usaTurnstile && <Turnstile key={captchaKey} onToken={setTurnstileToken} />}
 
           <button disabled={busy} onClick={go} className="btn btn-primary w-full disabled:opacity-50">{busy ? "…" : etiquetaBoton}</button>
