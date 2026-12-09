@@ -8,6 +8,7 @@ import Icon from "@/components/brand/Icon";
 import { usePreferences } from "@/components/site/Preferences";
 import { telefonoLegible } from "@/lib/phone";
 import { esContrasenaValida } from "@/lib/password-policy";
+import Ventana from "@/components/site/Ventana";
 
 type Props = {
   email: string | null;
@@ -97,11 +98,11 @@ export default function PerfilCuenta(props: Props) {
     if (!esContrasenaValida(nueva, { email: props.email, phone: props.phone })) { setError(t("err.AUTH_PASSWORD_WEAK")); return; }
     const cuerpo = props.tieneClave ? { currentPassword: actual, password: nueva } : { password: nueva };
     if (await pedir("/api/account/password", cuerpo)) {
-      setPanel(null);
-      setActual("");
-      setNueva("");
-      setAviso(t("cuenta.passwordSaved"));
-      router.refresh();
+      // Pedro (dic 2026): tras cambiarla se cierra la sesión y se vuelve a
+      // entrar con la nueva, en la ventana de acceso.
+      setOcupado(true);
+      await fetch("/api/account/session", { method: "DELETE" }).catch(() => {});
+      window.location.href = "/?entrar=&aviso=clave";
     }
   }
 
@@ -185,10 +186,10 @@ export default function PerfilCuenta(props: Props) {
         </div>
       )}
 
-      {panel === "clave" && (
-        <form onSubmit={guardarClave} className="card mt-3 space-y-3 p-5">
-          <p className="text-sm font-semibold text-slate-800">{props.tieneClave ? t("cuenta.changePassword") : t("cuenta.addPassword")}</p>
-                    {props.tieneClave && (
+      <Ventana open={panel === "clave"} onClose={() => setPanel(null)} label={props.tieneClave ? t("cuenta.changePassword") : t("cuenta.addPassword")}>
+        <form onSubmit={guardarClave} className="card space-y-3 p-6">
+          <h2 className="font-display text-xl font-bold text-navy">{props.tieneClave ? t("cuenta.changePassword") : t("cuenta.addPassword")}</h2>
+          {props.tieneClave && (
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-slate-600">{t("cuenta.currentPassword")}</span>
               <PasswordField inputClassName="input" autoComplete="current-password" value={actual} onChange={(e) => setActual(e.target.value)} required />
@@ -198,12 +199,13 @@ export default function PerfilCuenta(props: Props) {
             <span className="mb-1 block text-xs font-semibold text-slate-600">{t("cuenta.newPassword")}</span>
             <PasswordField medidor datos={{ email: props.email, phone: props.phone }} inputClassName="input" autoComplete="new-password" value={nueva} onChange={(e) => setNueva(e.target.value)} required />
           </label>
+          {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
           <div className="flex flex-wrap gap-2">
             <button type="submit" className="btn btn-primary disabled:opacity-50" disabled={ocupado}>{ocupado ? "…" : t("cuenta.save")}</button>
-            <button type="button" onClick={() => abrir("clave")} className="btn btn-ghost">{t("cuenta.cancel")}</button>
+            <button type="button" onClick={() => setPanel(null)} className="btn btn-ghost">{t("cuenta.cancel")}</button>
           </div>
         </form>
-      )}
+      </Ventana>
 
       {error && panel === null && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
     </section>

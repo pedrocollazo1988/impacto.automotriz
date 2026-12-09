@@ -10,6 +10,7 @@ import SiteFooter from "@/components/site/SiteFooter";
 import ActionRail from "@/components/site/ActionRail";
 import Intro from "@/components/site/Intro";
 import CartDrawer from "@/components/cart/CartDrawer";
+import AccesoGlobal from "@/components/site/AccesoGlobal";
 import { getMenuEmpresa, getMenuPrincipal } from "@/lib/menu-server";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
@@ -33,6 +34,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <SiteFooter />
       <ActionRail />
       <CartDrawer />
+      <AccesoGlobal />
     </CartProvider>
     </VehicleProvider>
   );

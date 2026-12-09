@@ -8,6 +8,7 @@ import { useCart, type CartItem } from "@/components/CartProvider";
 import Icon from "@/components/brand/Icon";
 import { usePreferences } from "@/components/site/Preferences";
 import { nombreProducto } from "@/lib/datos-i18n";
+import { abrirAcceso } from "@/lib/acceso";
 import { useCartPrices, useSesion } from "@/components/cart/useCartPrices";
 
 /**
@@ -68,7 +69,6 @@ export default function CartDrawer() {
       <Icon name="trash" size={16} />
     </button>
   );
-  const destinoPagar = session === "out" ? "/cuenta?next=/checkout" : "/checkout";
 
   return createPortal(
     <div className="print:hidden">
@@ -163,10 +163,17 @@ export default function CartDrawer() {
               {data && !data.allOk ? (
                 <p className="mt-3 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-700">{t("cart.adjust")}</p>
               ) : (
-                <Link href={destinoPagar} onClick={cerrarPanel} aria-disabled={!data}
-                  className={`btn btn-emphasis mt-3 w-full ${data ? "" : "pointer-events-none opacity-50"}`}>
-                  <Icon name="check" size={18} /> {session === "out" ? t("cart2.signInToBuy") : t("cart.checkout")}
-                </Link>
+                session === "out" ? (
+                  <button type="button" disabled={!data} onClick={() => { cerrarPanel(); abrirAcceso({ next: "/checkout" }); }}
+                    className="btn btn-emphasis mt-3 w-full disabled:opacity-50">
+                    <Icon name="check" size={18} /> {t("cart2.signInToBuy")}
+                  </button>
+                ) : (
+                  <Link href="/checkout" onClick={cerrarPanel} aria-disabled={!data}
+                    className={`btn btn-emphasis mt-3 w-full ${data ? "" : "pointer-events-none opacity-50"}`}>
+                    <Icon name="check" size={18} /> {t("cart.checkout")}
+                  </Link>
+                )
               )}
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <Link href="/carrito" onClick={cerrarPanel} className="btn btn-ghost !px-3">{t("cart.viewFull")}</Link>

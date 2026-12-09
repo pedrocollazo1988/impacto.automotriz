@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "@/components/brand/Icon";
 import { usePreferences } from "@/components/site/Preferences";
-import AuthModal from "@/components/site/AuthModal";
+import { abrirAcceso } from "@/lib/acceso";
 
 type Cliente = { id: string; name: string; avatarUrl: string | null } | null;
 
@@ -27,8 +27,6 @@ export default function UserMenu({ variante = "boton" }: { variante?: "boton" | 
   const path = usePathname();
   const [cliente, setCliente] = useState<Cliente | undefined>(undefined);
   const [abierto, setAbierto] = useState(false);
-  const [acceso, setAcceso] = useState(false); // ventana de iniciar sesión / crear cuenta
-  const cerrarAcceso = useCallback(() => setAcceso(false), []);
   const caja = useRef<HTMLDivElement>(null);
   const disparador = useRef<HTMLButtonElement>(null);
   const items = useRef<(HTMLElement | null)[]>([]);
@@ -62,7 +60,7 @@ export default function UserMenu({ variante = "boton" }: { variante?: "boton" | 
       <>
         <button
           type="button"
-          onClick={() => setAcceso(true)}
+          onClick={() => abrirAcceso()}
           aria-label={t("menu.entrar")}
           title={t("menu.entrar")}
           aria-haspopup="dialog"
@@ -70,7 +68,6 @@ export default function UserMenu({ variante = "boton" }: { variante?: "boton" | 
         >
           <Icon name="user" size={16} />
         </button>
-        <AuthModal open={acceso} onClose={cerrarAcceso} />
       </>
     );
   }

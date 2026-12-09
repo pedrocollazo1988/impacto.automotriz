@@ -27,7 +27,7 @@ export const POST = handle(async (req: Request) => {
     const token = crypto.randomBytes(32).toString("hex");
     await prisma.authToken.deleteMany({ where: { customerId: c.id, kind: "RESET", usedAt: null } });
     await prisma.authToken.create({ data: { customerId: c.id, kind: "RESET", tokenHash: crypto.createHash("sha256").update(token).digest("hex"), expiresAt: new Date(Date.now() + 3600_000) } });
-    await sendTransactional(b.email, emailT(lang, "reset.subject"), passwordResetEmail({ name: c.name, url: `${process.env.PUBLIC_URL}/cuenta/restablecer?token=${token}`, lang }));
+    await sendTransactional(b.email, emailT(lang, "reset.subject"), passwordResetEmail({ name: c.name, url: `${process.env.PUBLIC_URL}/?restablecer=${token}`, lang }));
   }
   return Response.json({ ok: true });
 });

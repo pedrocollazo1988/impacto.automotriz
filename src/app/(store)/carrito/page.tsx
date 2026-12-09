@@ -5,6 +5,7 @@ import { useCart, type CartItem } from "@/components/CartProvider";
 import Icon from "@/components/brand/Icon";
 import { usePreferences } from "@/components/site/Preferences";
 import { nombreProducto } from "@/lib/datos-i18n";
+import { abrirAcceso } from "@/lib/acceso";
 import { useCartPrices, useSesion, type Line } from "@/components/cart/useCartPrices";
 
 type Fila = { key: string; item: CartItem; line: Line | null };
@@ -74,7 +75,7 @@ export default function Carrito() {
         <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
           <Icon name="info" size={16} className="shrink-0" />
           <span className="min-w-0 flex-1">{t("cart2.guestNotice")}</span>
-          <Link href="/cuenta?next=/checkout" className="btn btn-primary btn-sm">{t("cart2.signIn")}</Link>
+          <button type="button" onClick={() => abrirAcceso({ next: "/checkout" })} className="btn btn-primary btn-sm">{t("cart2.signIn")}</button>
         </div>
       )}
       {noDisponibles.length > 0 && (
@@ -156,7 +157,11 @@ export default function Carrito() {
               <div className="flex justify-between border-t border-slate-100 pt-3 text-base"><dt className="font-semibold">{t("cart.estimatedTotal")}</dt><dd className="font-display font-extrabold text-navy">{data ? data.subtotalUsd.toFixed(2) : "0.00"} USD</dd></div>
             </dl>
             {data?.allOk ? (
-              <Link href={session === "out" ? "/cuenta?next=/checkout" : "/checkout"} className="btn btn-primary mt-5 w-full"><Icon name="check" size={18} /> {session === "out" ? t("cart2.signInToBuy") : t("cart.checkout")}</Link>
+              session === "out" ? (
+                <button type="button" onClick={() => abrirAcceso({ next: "/checkout" })} className="btn btn-primary mt-5 w-full"><Icon name="check" size={18} /> {t("cart2.signInToBuy")}</button>
+              ) : (
+                <Link href="/checkout" className="btn btn-primary mt-5 w-full"><Icon name="check" size={18} /> {t("cart.checkout")}</Link>
+              )
             ) : (
               <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-700">{t("cart.adjust")}</p>
             )}

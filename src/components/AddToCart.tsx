@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "./CartProvider";
 import Icon from "@/components/brand/Icon";
+import { abrirAcceso } from "@/lib/acceso";
 import Turnstile from "@/components/Turnstile";
 import { usePreferences } from "@/components/site/Preferences";
 
@@ -88,7 +89,7 @@ export default function AddToCart({ productId, stock, basePriceUsd, variants = [
       {!authenticated && (
         <p className="flex items-start gap-2 rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-800">
           <Icon name="info" size={14} className="mt-0.5 shrink-0" />
-          <span>{t("pdp.guestHintBefore")}<Link href="/cuenta?next=/checkout" className="font-semibold underline">{t("pdp.guestSignIn")}</Link>{t("pdp.guestHintAfter")}</span>
+          <span>{t("pdp.guestHintBefore")}<button type="button" onClick={() => abrirAcceso({ next: "/checkout" })} className="font-semibold underline">{t("pdp.guestSignIn")}</button>{t("pdp.guestHintAfter")}</span>
         </p>
       )}
       <p className="flex items-center gap-2 text-xs text-slate-400"><Icon name="shield" size={14} /> {t("pdp.priceVerified")}</p>

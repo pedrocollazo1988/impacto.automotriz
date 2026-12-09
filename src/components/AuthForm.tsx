@@ -13,7 +13,7 @@ type Canal = "email" | "phone";
 type Modo = "login" | "register" | "forgot" | "codigo";
 type Proposito = "register" | "login" | "reset";
 
-export default function AuthForm({ google = false, next }: { google?: boolean; next?: string }) {
+export default function AuthForm({ google = false, next, aviso }: { google?: boolean; next?: string; aviso?: string }) {
   const { t } = usePreferences();
   const destino = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
   const [modo, setModo] = useState<Modo>("login");
@@ -131,6 +131,14 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
     const j = await r.json().catch(() => ({}));
     setBusy(false);
     if (!r.ok) { setCodigo(""); setMsgOk(false); setMsg(mensaje(j.error)); return; }
+    if (otp.proposito === "reset") {
+      // Pedro (dic 2026): tras cambiar la contraseña se vuelve a entrar con ella.
+      await fetch("/api/account/session", { method: "DELETE" }).catch(() => {});
+      setOtp(null); setModo("login"); setCanal("phone"); setConClave(true);
+      setF((v) => ({ ...v, password: "" })); setCodigo(""); setIntento(false);
+      setMsgOk(true); setMsg(t("auth.passwordChangedLogin"));
+      return;
+    }
     if (otp.proposito === "register") {
       setMsgOk(true);
       setMsg(t("auth.createdPhone"));
@@ -226,6 +234,7 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
       )}
 
       <h2 className="font-display text-xl font-bold text-navy">{titulos[modo]}</h2>
+      {aviso && !msg && modo === "login" && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{aviso}</p>}
 
       {(modo === "login" || modo === "register") && puedeTelefono && (
         <div className="mt-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("auth.byPhone")}>

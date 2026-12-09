@@ -15,6 +15,7 @@ import VerifyBanner from "@/components/VerifyBanner";
 import Icon from "@/components/brand/Icon";
 import LogoutButton from "./LogoutButton";
 import { numeroPedido } from "@/lib/numeracion";
+import { redirect } from "next/navigation";
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const { t } = await getT();
@@ -28,6 +29,9 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
   const next = sp.next && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : undefined;
   const { t } = await getT();
   const me = await getCustomer();
+  // Pedro (dic 2026): entrar antes de pagar va en ventana, no en esta página.
+  // Los enlaces antiguos a /cuenta?next=/checkout abren la ventana sobre el carrito.
+  if (!me && next && !sp.error) redirect(`${next === "/checkout" ? "/carrito" : "/"}?entrar=${encodeURIComponent(next)}`);
   if (!me) return (
     <div className="container-x py-12">
       {sp.error && (
