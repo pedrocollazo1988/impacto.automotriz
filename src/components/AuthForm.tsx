@@ -131,6 +131,12 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
     const j = await r.json().catch(() => ({}));
     setBusy(false);
     if (!r.ok) { setCodigo(""); setMsgOk(false); setMsg(mensaje(j.error)); return; }
+    if (otp.proposito === "register") {
+      setMsgOk(true);
+      setMsg(t("auth.createdPhone"));
+      setTimeout(() => { location.href = destino ?? j.redirect ?? "/cuenta"; }, 1800);
+      return;
+    }
     location.href = destino ?? j.redirect ?? "/cuenta";
   };
 
@@ -169,6 +175,13 @@ export default function AuthForm({ google = false, next }: { google?: boolean; n
       setMsgOk(false);
       setMsg(j.emailError ?? mensaje());
       setTimeout(() => { location.href = destino ?? "/cuenta"; }, 2500);
+      return;
+    }
+    if (modo === "register") {
+      // Mensaje en verde antes de salir: la cuenta ya existe y el código va al correo.
+      setMsgOk(true);
+      setMsg(t("auth.created"));
+      setTimeout(() => { location.href = destino ?? "/cuenta"; }, 2200);
       return;
     }
     location.href = destino ?? location.pathname + location.search;

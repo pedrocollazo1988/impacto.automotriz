@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "@/components/brand/Icon";
 import { usePreferences } from "@/components/site/Preferences";
+import AuthModal from "@/components/site/AuthModal";
 
 type Cliente = { id: string; name: string; avatarUrl: string | null } | null;
 
@@ -26,6 +27,8 @@ export default function UserMenu({ variante = "boton" }: { variante?: "boton" | 
   const path = usePathname();
   const [cliente, setCliente] = useState<Cliente | undefined>(undefined);
   const [abierto, setAbierto] = useState(false);
+  const [acceso, setAcceso] = useState(false); // ventana de iniciar sesión / crear cuenta
+  const cerrarAcceso = useCallback(() => setAcceso(false), []);
   const caja = useRef<HTMLDivElement>(null);
   const disparador = useRef<HTMLButtonElement>(null);
   const items = useRef<(HTMLElement | null)[]>([]);
@@ -56,14 +59,19 @@ export default function UserMenu({ variante = "boton" }: { variante?: "boton" | 
 
   if (!cliente) {
     return (
-      <Link
-        href="/cuenta"
-        aria-label={t("menu.entrar")}
-        title={t("menu.entrar")}
-        className="btn btn-accent grid h-9 w-9 place-items-center rounded-full !p-0 shadow-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] focus-visible:ring-offset-2 active:scale-[.97]"
-      >
-        <Icon name="user" size={16} />
-      </Link>
+      <>
+        <button
+          type="button"
+          onClick={() => setAcceso(true)}
+          aria-label={t("menu.entrar")}
+          title={t("menu.entrar")}
+          aria-haspopup="dialog"
+          className="btn btn-accent grid h-9 w-9 place-items-center rounded-full !p-0 shadow-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] focus-visible:ring-offset-2 active:scale-[.97]"
+        >
+          <Icon name="user" size={16} />
+        </button>
+        <AuthModal open={acceso} onClose={cerrarAcceso} />
+      </>
     );
   }
 
