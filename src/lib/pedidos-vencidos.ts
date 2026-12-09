@@ -7,6 +7,7 @@ import { numeroPedido } from "@/lib/numeracion";
 import { leerSeccion } from "@/lib/contenido-server";
 import { leerPasarelas } from "@/lib/payment-gateways";
 import { requiereContraEntrega } from "@/lib/pasarelas";
+import { comprobarPago } from "@/lib/cripto-server";
 
 /**
  * Pedro (dic 2026): un pedido que sigue sin pagar pasadas las horas del
@@ -34,6 +35,9 @@ export async function anularPedidosVencidos(horas?: number): Promise<{ anulados:
   const base = (process.env.PUBLIC_URL ?? "https://impacto-automotriz.vercel.app").replace(/\/+$/, "");
   let anulados = 0;
   for (const o of vencidos) {
+    // USDT/USDC: antes de anular, una última mirada a la blockchain por si el
+    // pago llegó y nadie tenía la página del pedido abierta.
+    if (await pagadoEnCripto(o.id)) continue;
     const reposiciones = new Map<number, { name: string; slug: string }>();
     // updateMany con la condición: si otro proceso (o el admin) ya lo tocó, no se repite.
     const hecho = await prisma.$transaction(async (tx) => {
@@ -78,4 +82,15 @@ export function revisarPedidosVencidos() {
   if (Date.now() - ultimaRevision < 10 * 60_000) return;
   ultimaRevision = Date.now();
   anularPedidosVencidos().catch((e) => console.error("anularPedidosVencidos", e));
+}
+
+async function pagadoEnCripto(orderId: string): Promise<boolean> {
+  try {
+    const fila = await prisma.cryptoPayment.findUnique({ where: { orderId }, select: { status: true } });
+    if (!fila || fila.status !== "PENDING") return false;
+    const r = await comprobarPago(orderId);
+    return r.ok;
+  } catch {
+    return false; // si la blockchain no responde, se anula como siempre
+  }
 }

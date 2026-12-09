@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { audit, handle, requireAdmin, errorPanel } from "@/lib/auth";
+import { RED_IDS, REDES, direccionValida } from "@/lib/cripto";
 import { cifrar, descifrar, driversDelPanel, leerPasarelas, limpiarConfig, limpiarCreds } from "@/lib/payment-gateways";
 import { DRIVERS, PRESETS, claveValida, driverDe, esDriverId, slugify } from "@/lib/pasarelas";
 
@@ -116,6 +117,7 @@ export const POST = handle(async (req: Request) => {
     for (const c of driver.campos) {
       if (!c.secreto && c.tipo !== "checkbox" && config[c.campo] === "") delete config[c.campo];
     }
+    await validarWallets(provider, config);
 
     const row = await prisma.paymentGateway.update({
       where: { id: actual.id },
@@ -158,6 +160,7 @@ export const POST = handle(async (req: Request) => {
 
   const config = b.config ? limpiarConfig(provider, b.config) : {};
   const secretos = b.creds ? limpiarCreds(provider, b.creds) : {};
+  await validarWallets(provider, config);
   const row = await prisma.paymentGateway.create({
     data: {
       key,
@@ -200,3 +203,15 @@ export const DELETE = handle(async (req: Request) => {
   await audit(u, revocar ? "pago.revocar" : "pago.archivar", actual.key);
   return Response.json({ ok: true });
 });
+
+// USDT/USDC: una dirección mal copiada haría que los clientes pierdan el dinero.
+async function validarWallets(provider: string, config: Record<string, string>) {
+  if (provider !== "cripto") return;
+  for (const red of RED_IDS) {
+    const dir = config[REDES[red].campo]?.trim();
+    if (dir && !direccionValida(red, dir)) {
+      throw await errorPanel(422, `La wallet de ${REDES[red].estandar} no tiene un formato válido`, `The ${REDES[red].estandar} wallet address is not valid`);
+    }
+    if (dir) config[REDES[red].campo] = dir;
+  }
+}

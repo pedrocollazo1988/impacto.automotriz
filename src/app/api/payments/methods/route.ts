@@ -1,5 +1,5 @@
 import { leerPasarelas } from "@/lib/payment-gateways";
-import { datosPublicos, disponiblesPara, esCobroAutomatico } from "@/lib/pasarelas";
+import { datosPublicos, disponiblesPara, esCobroAutomatico, esCripto } from "@/lib/pasarelas";
 import { prisma } from "@/lib/prisma";
 
 // Métodos de pago que puede ver el comprador. Sale de lo configurado en el
@@ -28,7 +28,8 @@ export async function GET(req: Request) {
       instructions: p.instructions,
       instructionsEn: en.get(p.key)?.instructionsEn ?? null,
       feePercent: p.feePercent,
-      automatic: esCobroAutomatico(p),
+      // USDT/USDC también se confirma solo (lo verifica la blockchain).
+      automatic: esCobroAutomatico(p) || esCripto(p),
       details: datosPublicos(p),
       url: p.provider === "link" ? p.config?.url ?? null : null,
     })),

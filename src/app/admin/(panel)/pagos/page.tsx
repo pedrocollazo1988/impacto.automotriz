@@ -6,7 +6,7 @@ import PasswordField from "@/components/PasswordField";
 import { pagoTexto } from "@/lib/pagos-i18n";
 import { usePreferences } from "@/components/site/Preferences";
 
-type DriverId = "tropipay" | "qvapay" | "manual" | "link";
+type DriverId = "tropipay" | "qvapay" | "manual" | "link" | "cripto";
 type Campo = {
   campo: string;
   etiqueta: string;
@@ -129,7 +129,8 @@ export default function Pagos() {
 
   const secretos = (m: Metodo) => (driverDe(m.provider)?.campos ?? []).filter((c) => c.secreto);
   const credenciales = (m: Metodo) => {
-    const s = secretos(m);
+    // Los secretos opcionales (p. ej. la API key de TronGrid) no dejan el método «incompleto».
+    const s = secretos(m).filter((c) => c.obligatorio);
     if (!s.length) return t("adm.pagos.credsNone");
     return s.every((c) => m.creds[c.campo]) ? t("adm.pagos.credsSet") : t("adm.pagos.credsIncomplete");
   };
@@ -261,7 +262,7 @@ export default function Pagos() {
                         <h3 className="font-display text-base font-bold text-navy">{pagoTexto(m.name, lang)}</h3>
                         <Badge tone={m.enabled ? "ok" : "mute"}>{m.enabled ? t("adm.pagos.active") : t("adm.pagos.inactive")}</Badge>
                         <Badge tone={m.kind === "online" ? "info" : "warn"}>{m.kind === "online" ? t("adm.pagos.automatic") : t("adm.pagos.manual")}</Badge>
-                        {m.kind === "online" && <Badge tone={m.sandbox ? "warn" : "ok"}>{m.sandbox ? t("adm.pagos.sandbox") : t("adm.pagos.production")}</Badge>}
+                        {m.kind === "online" && m.provider !== "cripto" && <Badge tone={m.sandbox ? "warn" : "ok"}>{m.sandbox ? t("adm.pagos.sandbox") : t("adm.pagos.production")}</Badge>}
                       </div>
                       <p className="mt-1 text-sm text-slate-500">{pagoTexto(m.description || d?.descripcion || "", lang)}</p>
                       <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">{pagoTexto(d?.nombre ?? m.provider, lang)} · {m.key}</p>
@@ -453,7 +454,7 @@ export default function Pagos() {
               <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
                 <input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} /> {t("adm.pagos.active")}
               </label>
-              {driver?.kind === "online" && (
+              {driver?.kind === "online" && form.provider !== "cripto" && (
                 <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
                   <input type="checkbox" checked={form.sandbox} onChange={(e) => setForm({ ...form, sandbox: e.target.checked })} /> {t("adm.pagos.sandboxMode")}
                 </label>

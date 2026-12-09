@@ -1,3 +1,5 @@
+import { estadoDe } from "@/lib/cripto-server";
+import { REDES } from "@/lib/cripto";
 import { prisma } from "@/lib/prisma";
 import { requirePage } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
@@ -21,7 +23,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
     prisma.order.findMany({
       orderBy: { createdAt: "desc" },
       take: MAX,
-      include: { items: { select: { id: true, name: true, qty: true, unitUsd: true } }, delivery: true },
+      include: { items: { select: { id: true, name: true, qty: true, unitUsd: true } }, delivery: true, cripto: true },
     }),
     prisma.province.findMany({ select: { id: true, name: true } }),
     prisma.municipality.findMany({ select: { id: true, name: true } }),
@@ -44,6 +46,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
     totalUsd: Number(o.totalUsd),
     payment: pagoTexto(o.paymentMethodName ?? o.paymentMethod, lang),
     paid: o.paid,
+    cripto: o.cripto ? criptoFila(o.cripto) : null,
     status: o.status,
     coupon: o.couponCode,
     delivery: o.delivery
@@ -67,4 +70,10 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
       </Panel>
     </>
   );
+}
+
+function criptoFila(c: Parameters<typeof estadoDe>[0]) {
+  const e = estadoDe(c);
+  if (!e) return null;
+  return { red: REDES[e.red].estandar, token: e.token, direccion: e.direccion, importe: e.importe, recibido: e.recibido, estado: e.estado, explorador: e.explorador };
 }

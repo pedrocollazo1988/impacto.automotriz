@@ -4,12 +4,15 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { canViewOrder } from "@/lib/order-access";
 import { porClave } from "@/lib/payment-gateways";
-import { datosPublicos, esCobroAutomatico, redirigeAlPagar } from "@/lib/pasarelas";
+import { datosPublicos, esCobroAutomatico, esCripto, redirigeAlPagar } from "@/lib/pasarelas";
+import { estadoDe, opcionesDelPedido } from "@/lib/cripto-server";
+import QRCode from "qrcode";
 import { pagoTexto } from "@/lib/pagos-i18n";
 import { descripcionEntrega, instruccionesPago, nombreEntrega, nombrePago, nombreProducto } from "@/lib/datos-i18n";
 import { getT } from "@/lib/i18n";
 import Icon from "@/components/brand/Icon";
 import PayRetry from "./PayRetry";
+import PagoCripto from "./PagoCripto";
 import { numeroPedido } from "@/lib/numeracion";
 export const dynamic = "force-dynamic";
 
@@ -28,6 +31,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
     include: {
       items: { include: { product: { select: { slug: true, name: true, nameEn: true } } } },
       delivery: true,
+      cripto: true,
     },
   });
   if (!o || !(await canViewOrder(o, (await searchParams).t))) notFound();
@@ -67,6 +71,12 @@ export default async function Pedido({ params, searchParams }: { params: Promise
     return variante ? `${base} — ${variante}` : base;
   };
   const detalles = gw ? datosPublicos(gw) : [];
+  // USDT/USDC: red elegida, importe exacto y QR de la wallet.
+  const cripto = gw && esCripto(gw) ? {
+    opciones: !o.paid && !canceled ? await opcionesDelPedido(o.paymentMethod) : [],
+    estado: o.cripto ? estadoDe(o.cripto) : null,
+  } : null;
+  const qrCripto = cripto?.estado ? await QRCode.toString(cripto.estado.direccion, { type: "svg", margin: 1, width: 200 }).catch(() => null) : null;
   return (
     <div className="container-x py-8">
       <div className="mx-auto max-w-3xl space-y-6">
@@ -129,6 +139,9 @@ export default async function Pedido({ params, searchParams }: { params: Promise
         )}
 
         {!o.paid && !canceled && gw && esCobroAutomatico(gw) && <PayRetry orderId={o.id} />}
+        {cripto && ((!o.paid && !canceled && cripto.opciones.length > 0) || (cripto.estado && cripto.estado.estado !== "PENDING")) && (
+          <PagoCripto orderId={o.id} token={tok} opciones={cripto.opciones} inicial={cripto.estado} qrInicial={qrCripto} />
+        )}
         {!o.paid && !canceled && gw && gw.kind === "manual" && (
           <div className="card border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
             <p className="flex items-center gap-2 font-semibold"><Icon name={gw.icon} size={16} /> {t("order.howToPay")} {metodo}</p>

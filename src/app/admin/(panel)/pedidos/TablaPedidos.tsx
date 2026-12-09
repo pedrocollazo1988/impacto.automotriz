@@ -24,6 +24,7 @@ export type FilaPedido = {
   totalUsd: number;
   payment: string;
   paid: boolean;
+  cripto: { red: string; token: string; direccion: string; importe: string; recibido: string | null; estado: string; explorador: string | null } | null;
   status: string;
   coupon: string | null;
   delivery: {
@@ -115,6 +116,15 @@ export default function TablaPedidos({ filas, puedeQuitar, consulta }: { filas: 
               <Badge tone={TONO_ESTADO[abierto.status] ?? "mute"}>{estado(abierto.status)}</Badge>
               <span className="text-slate-500">{fechaHora(abierto.createdAt)} · {abierto.payment}</span>
             </div>
+            {abierto.cripto && (
+              <div className={`rounded-xl border p-3 ${abierto.cripto.estado === "LATE" ? "border-amber-300 bg-amber-50" : "border-slate-200"}`}>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{tx("ped.cripto.title")} · {abierto.cripto.token} {abierto.cripto.red}</p>
+                <p>{tx(abierto.cripto.estado === "CONFIRMED" ? "ped.cripto.confirmed" : abierto.cripto.estado === "LATE" ? "ped.cripto.late" : "ped.cripto.pending")}</p>
+                <p className="text-slate-500">{tx("ped.cripto.expected")}: <b>{abierto.cripto.importe}</b>{abierto.cripto.recibido ? ` · ${tx("ped.cripto.received")}: ${abierto.cripto.recibido}` : ""}</p>
+                <p className="break-all text-xs text-slate-500">{tx("ped.cripto.wallet")}: {abierto.cripto.direccion}</p>
+                {abierto.cripto.explorador && <a href={abierto.cripto.explorador} target="_blank" rel="noreferrer" className="text-xs font-semibold text-[color:var(--color-action)] hover:underline">{tx("ped.cripto.tx")}</a>}
+              </div>
+            )}
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{tx("ped.col.customer")}</p>
