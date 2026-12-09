@@ -1,3 +1,4 @@
+import { revisarPedidosVencidos } from "@/lib/pedidos-vencidos";
 import { z } from "zod";
 import { prisma, asegurarEsquema } from "@/lib/prisma";
 import { errorHttp, textoMensaje } from "@/lib/mensajes";
@@ -38,6 +39,7 @@ export const POST = handle(async (req: Request) => {
   const idioma: Idioma = idiomaVisita ?? idiomaDe(me.preferredLanguage) ?? "es";
   await requireTurnstile(req, b.turnstileToken, idioma);
   await asegurarEsquema();
+  revisarPedidosVencidos();
   // 1) Todo se recalcula en el servidor: precios, existencias, cupón y envío.
   const cart = await priceCart(b.items);
   if (!cart.allOk) throw await errorHttp(409, "carrito.noDisponible");

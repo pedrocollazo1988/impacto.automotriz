@@ -17,6 +17,8 @@ type Ctx = {
   aviso: string | null;
   /** Por qué el carrito guardado no está completo: caducó o tenía datos ilegibles. */
   problema: "caducado" | "ilegible" | null;
+  /** Lo último que se añadió: el panel lo confirma en verde. */
+  ultimo: { productId: number; variantId: number | null; qty: number; t: number } | null;
   /** Panel lateral del carrito (se abre desde la derecha). */
   panel: boolean;
   abrirPanel: () => void;
@@ -35,9 +37,10 @@ export function CartProvider({ children, ttlHoras = 24, aviso = null }: { childr
   const [problema, setProblema] = useState<"caducado" | "ilegible" | null>(null);
   const hidratado = useRef(false);
   const [panel, setPanel] = useState(false);
+  const [ultimo, setUltimo] = useState<Ctx["ultimo"]>(null);
   // Estables: el panel los usa como dependencia de sus efectos.
   const abrirPanel = useCallback(() => setPanel(true), []);
-  const cerrarPanel = useCallback(() => setPanel(false), []);
+  const cerrarPanel = useCallback(() => { setPanel(false); setUltimo(null); }, []);
 
   useEffect(() => {
     let guardado: CartItem[] = [];
@@ -108,6 +111,7 @@ export function CartProvider({ children, ttlHoras = 24, aviso = null }: { childr
     const tope = Math.max(0, Math.min(MAX_CANTIDAD, Math.floor(max)));
     if (tope <= 0) return;
     track("add_to_cart", { item_id: v ?? id, quantity: qty });
+    setUltimo({ productId: id, variantId: v ?? null, qty: Math.max(1, Math.floor(qty)), t: Date.now() });
     const suma = Math.max(1, Math.floor(qty));
     setItems((p) => p.some((i) => same(i, id, v))
       ? p.map((i) => same(i, id, v) ? { ...i, qty: Math.min(tope, i.qty + suma) } : i)
@@ -119,5 +123,5 @@ export function CartProvider({ children, ttlHoras = 24, aviso = null }: { childr
     return { ...i, qty: Math.max(1, Math.min(tope, Math.floor(qty))) };
   }));
   const remove = (id: number, v?: number | null) => setItems((p) => p.filter((i) => !same(i, id, v)));
-  return <C.Provider value={{ items, count: items.reduce((s, i) => s + i.qty, 0), add, setQty, remove, clear: () => setItems([]), ttlHoras: horas, expiresAt: savedAt ? savedAt + ttlMs : null, ready, aviso, problema, panel, abrirPanel, cerrarPanel }}>{children}</C.Provider>;
+  return <C.Provider value={{ items, count: items.reduce((s, i) => s + i.qty, 0), add, setQty, remove, clear: () => setItems([]), ttlHoras: horas, expiresAt: savedAt ? savedAt + ttlMs : null, ready, aviso, problema, ultimo, panel, abrirPanel, cerrarPanel }}>{children}</C.Provider>;
 }

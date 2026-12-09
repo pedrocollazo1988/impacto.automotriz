@@ -18,14 +18,19 @@ import { useCartPrices, useSesion } from "@/components/cart/useCartPrices";
  * existiendo para la vista completa y los enlaces directos.
  */
 export default function CartDrawer() {
-  const { items, count, setQty, remove, clear, panel, abrirPanel, cerrarPanel, ready } = useCart();
+  const { items, count, setQty, remove, clear, panel, abrirPanel, cerrarPanel, ready, ultimo } = useCart();
   const { t, lang } = usePreferences();
   const tt = (key: string, vars: Record<string, string | number>) => Object.entries(vars).reduce((txt, [k, v]) => txt.replace(`{${k}}`, String(v)), t(key));
   const path = usePathname();
   const caja = useRef<HTMLDivElement>(null);
   const [montado, setMontado] = useState(false);
   useEffect(() => setMontado(true), []);
-  const { data, loading, failed } = useCartPrices(items, panel);
+  // Los precios se piden también cuando el carrito cambia con el panel
+  // cerrado (al añadir): así el panel se abre ya con todo y no parpadea.
+  const [cambio, setCambio] = useState(false);
+  const primera = useRef(true);
+  useEffect(() => { if (!ready) return; if (primera.current) { primera.current = false; return; } setCambio(true); }, [items, ready]);
+  const { data, loading, failed } = useCartPrices(items, panel || cambio);
   const session = useSesion(panel);
 
   // Al navegar (p. ej. a una ficha o al checkout) el panel se recoge.
@@ -112,15 +117,34 @@ export default function CartDrawer() {
         ) : (
           <>
             <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 py-4">
-              {loading && <p className="text-xs text-slate-400" aria-live="polite">{t("cart.updating")}</p>}
+              {ultimo && (() => {
+                const l = data?.lines.find((x) => x.productId === ultimo.productId && (x.variantId ?? null) === ultimo.variantId);
+                return (
+                  <p role="status" className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-sm font-semibold text-emerald-800">
+                    <Icon name="check" size={18} className="shrink-0" />
+                    <span className="min-w-0">{t("cart.addedTitle")}{l?.name ? <span className="block truncate text-xs font-medium">{nombreProducto({ slug: l.slug ?? "", name: l.name, nameEn: l.nameEn }, lang)}</span> : null}</span>
+                  </p>
+                );
+              })()}
               {failed && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{t("cart.priceError")}</p>}
               {filas.map(({ key, item, line }) => {
+                // Mientras llega el precio, una fila neutra: el aviso en amarillo
+                // salía y se iba enseguida al añadir (Pedro, dic 2026).
+                if (!line && (loading || !data) && !failed) return (
+                  <div key={key} className="flex items-center gap-3 rounded-xl border border-slate-200 p-3" aria-busy="true">
+                    <span className="h-16 w-16 shrink-0 animate-pulse rounded-lg bg-slate-100" />
+                    <div className="flex-1 space-y-2">
+                      <span className="block h-3.5 w-3/4 animate-pulse rounded bg-slate-100" />
+                      <span className="block h-3.5 w-1/3 animate-pulse rounded bg-slate-100" />
+                    </div>
+                  </div>
+                );
                 if (!line || !line.disponible) return (
                   <div key={key} className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
                     <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-amber-100 text-amber-700"><Icon name="info" size={20} /></span>
                     <div className="min-w-0 flex-1 text-sm">
-                      <p className="font-semibold text-slate-700">{!line && loading ? t("cart.loadingLine") : line?.name ? nombreProducto({ slug: line.slug ?? "", name: line.name, nameEn: line.nameEn }, lang) : t("cart.unavailable")}</p>
-                      <p className="text-xs text-slate-500">{!line && loading ? tt("cart.unavailableRef", { id: item.productId }) : t("cart.unavailable")} · × {item.qty}</p>
+                      <p className="font-semibold text-slate-700">{line?.name ? nombreProducto({ slug: line.slug ?? "", name: line.name, nameEn: line.nameEn }, lang) : t("cart.unavailable")}</p>
+                      <p className="text-xs text-slate-500">{line ? t("cart.unavailable") : tt("cart.unavailableRef", { id: item.productId })} · × {item.qty}</p>
                     </div>
                     {quitar(item)}
                   </div>
@@ -128,7 +152,7 @@ export default function CartDrawer() {
                 const qty = item.qty;
                 const nombre = nombreProducto({ slug: line.slug ?? "", name: line.name ?? "", nameEn: line.nameEn }, lang);
                 return (
-                  <div key={key} className="flex gap-3 rounded-xl border border-slate-200 p-3">
+                  <div key={key} className={`flex gap-3 rounded-xl border p-3 transition-colors ${ultimo && ultimo.productId === item.productId && ultimo.variantId === (item.variantId ?? null) ? "border-emerald-300" : "border-slate-200"}`}>
                     {line.image ? (
                       <Image src={line.image} alt={nombre} width={64} height={64} sizes="64px" className="h-16 w-16 shrink-0 rounded-lg bg-slate-100 object-cover" unoptimized={line.image.endsWith(".svg")} />
                     ) : (

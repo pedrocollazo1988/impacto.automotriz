@@ -35,6 +35,7 @@ git push -u origin main
   1. Crear la base en hPanel y poner `DATABASE_URL="mysql://usuario:clave@127.0.0.1:3306/base"` junto al resto de variables de `.env.example`.
   2. Desplegar desde GitHub como app Node.js. `npm run build` aplica las migraciones (`scripts/migrar.mjs`) y compila.
   3. Cron diario en hPanel: `curl -s -H "Authorization: Bearer $CRON_SECRET" https://DOMINIO/api/cron/campaigns`.
+     Opcional, cada hora: `curl -s -H "Authorization: Bearer $CRON_SECRET" https://DOMINIO/api/cron/pedidos` anula los pedidos sin pagar pasadas las horas del carrito (24 h) y devuelve sus unidades. Sin cron, la tienda lo revisa sola como mucho cada 10 min mientras hay visitas.
   4. Para traer los datos de la base PostgreSQL antigua: `ORIGEN_DATABASE_URL="postgresql://..." DATABASE_URL="mysql://..." npm run db:copiar-desde-postgres`.
 - **Vercel** (histórico, antes con PostgreSQL; ahora también necesita una base MySQL): importar el repositorio, definir las variables de `.env.example` y ejecutar `npx prisma migrate deploy` contra la base de datos.
   `vercel.json` programa la cola de correos una vez al día (plan Hobby). En plan Pro se puede bajar a cada minuto (`* * * * *`).
