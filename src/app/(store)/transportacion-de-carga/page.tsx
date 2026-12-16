@@ -1,3 +1,4 @@
+import Migas from "@/components/site/Migas";
 import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Link from "next/link";
 import CierreCta from "@/components/site/CierreCta";
@@ -29,17 +30,15 @@ export default async function TransportacionDeCarga() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
-        <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
-        <div aria-hidden className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[color:var(--color-action)]/20 blur-3xl" />
-        <div className="container-x relative py-16">
-          <span className="eyebrow eyebrow-light">{hero.eyebrow}</span>
+      <section className="page-hero">
+        <div className="container-x relative page-hero-in">
+          <Migas actual={hero.eyebrow} />
           <h1 className="mt-2 max-w-3xl h-page"><TituloEnfasis texto={hero.title} /></h1>
-          <p className="mt-4 max-w-2xl text-lg text-white/75">{hero.subtitle}</p>
+          <p className="mt-4 max-w-2xl text-lg text-slate-600">{hero.subtitle}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/contacto" className="btn btn-emphasis">{t("cargo.quote")}</Link>
             {telefono && (
-              <a href={whatsappMsg} target="_blank" rel="noopener" className="btn btn-outline-light">
+              <a href={whatsappMsg} target="_blank" rel="noopener" className="btn btn-ghost">
                 <Icon name="whatsapp" size={18} /> {t("cargo.whatsappCta")}
               </a>
             )}

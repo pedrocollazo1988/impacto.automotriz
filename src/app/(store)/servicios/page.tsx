@@ -1,3 +1,4 @@
+import Migas from "@/components/site/Migas";
 import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Link from "next/link";
 import { metaPagina } from "@/lib/seo";
@@ -17,12 +18,11 @@ export default async function Servicios() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
-        <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
-        <div className="container-x relative py-16">
-          <span className="eyebrow eyebrow-light">{postventa.eyebrow}</span>
+      <section className="page-hero">
+        <div className="container-x relative page-hero-in">
+          <Migas actual={postventa.eyebrow} />
           <h1 className="mt-2 max-w-3xl h-page"><TituloEnfasis texto={postventa.title} /></h1>
-          <p className="mt-4 max-w-2xl text-lg text-white/75">{postventa.subtitle}</p>
+          <p className="mt-4 max-w-2xl text-lg text-slate-600">{postventa.subtitle}</p>
         </div>
       </section>
 

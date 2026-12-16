@@ -1,3 +1,4 @@
+import Migas from "@/components/site/Migas";
 import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Link from "next/link";
 import { metaPagina } from "@/lib/seo";
@@ -30,12 +31,11 @@ export default async function FAQ() {
   return (
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
-      <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
-        <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
-        <div className="container-x relative py-14">
-          <span className="eyebrow eyebrow-light">{faq.eyebrow}</span>
+      <section className="page-hero">
+        <div className="container-x relative page-hero-in">
+          <Migas actual={faq.eyebrow} />
           <h1 className="mt-2 h-page"><TituloEnfasis texto={faq.title} /></h1>
-          <p className="mt-3 max-w-2xl text-white/75">{faq.subtitle}</p>
+          <p className="mt-3 max-w-2xl text-slate-600">{faq.subtitle}</p>
         </div>
       </section>
       <section className="container-x py-10">

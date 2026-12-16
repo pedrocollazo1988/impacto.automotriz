@@ -1,3 +1,4 @@
+import Migas from "@/components/site/Migas";
 import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Link from "next/link";
 import { metaPagina } from "@/lib/seo";
@@ -38,17 +39,16 @@ export default async function Testimonios() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
-        <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
-        <div className="container-x relative py-14">
-          <span className="eyebrow eyebrow-light">{hero.eyebrow}</span>
+      <section className="page-hero">
+        <div className="container-x relative page-hero-in">
+          <Migas actual={hero.eyebrow} />
           <h1 className="mt-2 h-page"><TituloEnfasis texto={hero.title} /></h1>
-          <p className="mt-4 max-w-2xl text-lg text-white/75">{hero.subtitle}</p>
+          <p className="mt-4 max-w-2xl text-lg text-slate-600">{hero.subtitle}</p>
           {resenas.length > 0 && (
             <div className="mt-6 flex items-center gap-3">
               <Estrellas n={Math.round(media)} aria={t("reviews2.stars").replace("{n}", String(Math.round(media)))} />
               <span className="font-display text-lg font-extrabold">{media.toFixed(1)}</span>
-              <span className="text-sm text-white/60">
+              <span className="text-sm text-slate-500">
                 {t(resenas.length === 1 ? "reviews2.ofReview" : "reviews2.ofReviews").replace("{n}", String(resenas.length))}
               </span>
             </div>

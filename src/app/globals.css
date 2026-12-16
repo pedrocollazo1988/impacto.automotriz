@@ -543,3 +543,13 @@ html[data-sin-intro] .intro-ia { display: none; }
    utilidades de Tailwind igual que antes ganaban los atributos y el style en
    línea que llevaba cada <svg>. */
 .ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; shape-rendering: geometricPrecision; display: inline-block; vertical-align: -0.125em; flex-shrink: 0; }
+
+/* Cabecera de las páginas internas: banda clara con migas y título (referencia Tirevo) */
+@layer components {
+  .page-hero { position: relative; background: var(--color-canvas); border-bottom: 1px solid rgb(15 23 42 / 0.08); color: var(--color-navy); }
+  .page-hero .h-page { color: var(--color-navy); font-size: 2rem; }
+  @media (min-width: 640px) { .page-hero .h-page { font-size: 2.5rem; } }
+  .page-hero-in { padding-block: 2rem 2.25rem; }
+  @media (min-width: 1024px) { .page-hero-in { padding-block: 2.5rem 2.75rem; } }
+  .migas { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin-bottom: .75rem; font-size: .75rem; color: rgb(100 116 139); }
+}

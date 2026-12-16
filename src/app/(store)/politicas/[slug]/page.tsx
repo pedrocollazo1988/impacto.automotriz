@@ -30,12 +30,11 @@ export default async function Politica({ params }: { params: Promise<{ slug: str
   if (!d.visible) notFound();
   return (
     <div>
-      <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
-        <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
-        <div className="container-x relative py-14">
-          <nav className="mb-3 flex items-center gap-1.5 text-xs text-white/50"><Link href="/" className="hover:text-white">{t("policy.home")}</Link><Icon name="chevronRight" size={12} /><span>{t("policy.breadcrumb")}</span></nav>
+      <section className="page-hero">
+        <div className="container-x relative page-hero-in">
+          <nav className="mb-3 flex items-center gap-1.5 text-xs text-slate-500"><Link href="/" className="hover:text-navy">{t("policy.home")}</Link><Icon name="chevronRight" size={12} /><span>{t("policy.breadcrumb")}</span></nav>
           <h1 className="h-page">{d.title}</h1>
-          <p className="mt-3 max-w-2xl text-white/75">{d.subtitle}</p>
+          <p className="mt-3 max-w-2xl text-slate-600">{d.subtitle}</p>
         </div>
       </section>
       <section className="container-x py-10">

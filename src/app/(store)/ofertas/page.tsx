@@ -1,3 +1,4 @@
+import Migas from "@/components/site/Migas";
 import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Link from "next/link";
 import { metaPagina } from "@/lib/seo";
@@ -23,12 +24,11 @@ export default async function Ofertas() {
   ]);
   return (
     <div>
-      <section className="relative overflow-hidden bg-gradient-to-br from-[color:var(--color-navy)] to-[color:var(--color-navy-deep)] text-white">
-        <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
-        <div className="container-x relative py-14">
-          <span className="eyebrow eyebrow-light inline-flex items-center gap-2"><Icon name="tag" size={14} /> {hero.eyebrow}</span>
+      <section className="page-hero">
+        <div className="container-x relative page-hero-in">
+          <Migas actual={hero.eyebrow} />
           <h1 className="mt-2 h-page"><TituloEnfasis texto={hero.title} /></h1>
-          <p className="mt-3 max-w-2xl text-white/75">{hero.subtitle}</p>
+          <p className="mt-3 max-w-2xl text-slate-600">{hero.subtitle}</p>
         </div>
       </section>
       <section className="container-x py-10">

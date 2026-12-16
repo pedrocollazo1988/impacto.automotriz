@@ -1,3 +1,4 @@
+import Migas from "@/components/site/Migas";
 import TituloEnfasis from "@/components/site/TituloEnfasis";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -163,12 +164,11 @@ export default async function BlogPage() {
       />
 
       {hero.visible && (
-      <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
-        <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
-        <div className="container-x relative py-14 sm:py-16 lg:py-20">
-          <span className="eyebrow eyebrow-light">{heroEyebrow}</span>
+      <section className="page-hero">
+        <div className="container-x relative page-hero-in">
+          <Migas actual={heroEyebrow} />
           <h1 className="mt-2 max-w-4xl h-page"><TituloEnfasis texto={heroTitle} /></h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
             {heroIntro}
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
@@ -176,7 +176,7 @@ export default async function BlogPage() {
               <a
                 key={a.slug}
                 href={`#${a.slug}`}
-                className="inline-flex min-h-10 items-center rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
+                className="inline-flex min-h-10 items-center rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-navy transition hover:border-[color:var(--color-action)] hover:text-[color:var(--color-action)]"
               >
                 {a.brand}
               </a>

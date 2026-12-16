@@ -1,3 +1,4 @@
+import Migas from "@/components/site/Migas";
 import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Link from "next/link";
 import CierreCta from "@/components/site/CierreCta";
@@ -17,17 +18,16 @@ export default async function Nosotros() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
-        <div aria-hidden className="absolute inset-0 blueprint opacity-60" />
-        <div className="container-x relative py-16">
-          <span className="eyebrow eyebrow-light">{valores.eyebrow}</span>
+      <section className="page-hero">
+        <div className="container-x relative page-hero-in">
+          <Migas actual={valores.eyebrow} />
           <h1 className="mt-2 max-w-3xl h-page"><TituloEnfasis texto={valores.title} /></h1>
-          <p className="mt-4 max-w-2xl text-lg text-white/75">{valores.subtitle}</p>
+          <p className="mt-4 max-w-2xl text-lg text-slate-600">{valores.subtitle}</p>
         </div>
       </section>
 
       {cifras.visible && (
-        <section className="container-x -mt-8 relative z-10">
+        <section className="container-x relative z-10 mt-8">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {cifras.items.map((it) => (
               <div key={it.texto} className="card p-5 text-center">
