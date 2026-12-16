@@ -1,6 +1,8 @@
 // Material propio del triciclo Kvitova hecho con las fotos de la tienda:
 // el despiece sobre fotos reales (página /despiece/kvitova-dds-od) y el vídeo de
 // presentación (ficha del triciclo y portada). Los ficheros están en public/kvitova.
+// El ?v= de las fotos cambia cuando se sustituye el fichero, para que la caché
+// del navegador y la de Hostinger no sigan sirviendo la versión anterior.
 
 /** Vídeo de presentación: 18 s, 1280×720, H.264 sin sonido (1,3 MB). */
 export const VIDEO_KVITOVA = {
@@ -42,7 +44,7 @@ const n = (es: string, en: string) => ({ es, en });
 export const FOTOS_DESPIECE: Record<string, FotoDespiece[]> = {
   [VEHICULO_KVITOVA]: [
     {
-      id: "lateral", src: "/kvitova/despiece-lateral.webp", ancho: 1020, alto: 765,
+      id: "lateral", src: "/kvitova/despiece-lateral.webp?v=blanco", ancho: 1020, alto: 765,
       titulo: n("Lateral", "Side"),
       puntos: [
         { x: 31, y: 45, sku: "KVI-CAR-01", nombre: n("Tolva de carga", "Cargo box"), nota: n("Caja de acero con barandas laterales y lonas.", "Steel box with side rails and covers.") },
@@ -58,7 +60,7 @@ export const FOTOS_DESPIECE: Record<string, FotoDespiece[]> = {
       ],
     },
     {
-      id: "frente", src: "/kvitova/despiece-frente.webp", ancho: 765, alto: 1020,
+      id: "frente", src: "/kvitova/despiece-frente.webp?v=blanco", ancho: 765, alto: 1020,
       titulo: n("Frente", "Front"),
       puntos: [
         { x: 50, y: 42, nombre: n("Faro delantero LED", "LED headlight"), nota: n("Faro redondo con cromado.", "Round chrome headlight.") },
@@ -72,7 +74,7 @@ export const FOTOS_DESPIECE: Record<string, FotoDespiece[]> = {
       ],
     },
     {
-      id: "cabina", src: "/kvitova/despiece-cabina.webp", ancho: 1020, alto: 765,
+      id: "cabina", src: "/kvitova/despiece-cabina.webp?v=blanco", ancho: 1020, alto: 765,
       titulo: n("Cabina", "Cab"),
       puntos: [
         { x: 46, y: 47, sku: "KVI-CAR-02", nombre: n("Asiento acolchado", "Padded seat"), nota: n("Para conductor y acompañante.", "For driver and passenger.") },
@@ -84,7 +86,7 @@ export const FOTOS_DESPIECE: Record<string, FotoDespiece[]> = {
       ],
     },
     {
-      id: "trasera", src: "/kvitova/despiece-trasera.webp", ancho: 765, alto: 1020,
+      id: "trasera", src: "/kvitova/despiece-trasera.webp?v=blanco", ancho: 765, alto: 1020,
       titulo: n("Trasera", "Rear"),
       puntos: [
         { x: 54, y: 67, sku: "KVI-CAR-01", nombre: n("Compuerta trasera", "Tailgate"), nota: n("Abre hacia abajo para cargar.", "Drops down for loading.") },
@@ -94,7 +96,7 @@ export const FOTOS_DESPIECE: Record<string, FotoDespiece[]> = {
       ],
     },
     {
-      id: "tolva", src: "/kvitova/despiece-tolva.webp", ancho: 765, alto: 1020,
+      id: "tolva", src: "/kvitova/despiece-tolva.webp?v=blanco", ancho: 765, alto: 1020,
       titulo: n("Tolva", "Cargo box"),
       puntos: [
         { x: 50, y: 50, sku: "KVI-CAR-01", nombre: n("Piso de chapa estriada", "Checker-plate floor"), nota: n("Antideslizante y fácil de limpiar.", "Non-slip and easy to clean.") },
