@@ -14,6 +14,8 @@ import Avatar from "@/components/cuenta/Avatar";
 import { track } from "@/lib/analytics";
 import Turnstile from "@/components/Turnstile";
 import AuthForm from "@/components/AuthForm";
+import { WHATSAPP } from "@/lib/site";
+
 
 // Los métodos los define el panel (nombre, icono, descripción, datos y
 // comisión). Aquí no hay una lista fija de pasarelas.
@@ -45,6 +47,9 @@ export default function Checkout() {
   const [c, setC] = useState({ name: "", email: "", phone: "" });
   const [pay, setPay] = useState("");
   const [metodos, setMetodos] = useState<Metodo[]>([]);
+  // La tienda tiene los pagos ocultos (Panel → Pagos): no se elige método.
+  const [coordinar, setCoordinar] = useState(false);
+  const [verLogin, setVerLogin] = useState(false);
   const [code, setCode] = useState(""); const [coupon, setCoupon] = useState<{ code: string; discountUsd: number } | null>(null); const [couponMsg, setCouponMsg] = useState("");
   const [cartOk, setCartOk] = useState(true);
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
@@ -57,8 +62,9 @@ export default function Checkout() {
   useEffect(() => {
     const total = Math.max(0, subtotal - (coupon?.discountUsd ?? 0)) + fee;
     fetch(`/api/payments/methods?total=${total.toFixed(2)}`).then((r) => r.json())
-      .then((m: { methods?: Metodo[] }) => {
+      .then((m: { methods?: Metodo[]; coordinar?: boolean }) => {
         const lista = m.methods ?? [];
+        setCoordinar(!!m.coordinar);
         setMetodos(lista);
         // Si el método elegido deja de estar disponible, se pasa al primero.
         setPay((actual) => (lista.some((x) => x.key === actual) ? actual : (lista[0]?.key ?? "")));
@@ -86,22 +92,21 @@ export default function Checkout() {
   };
   const discount = coupon?.discountUsd ?? 0; const base = Math.max(0, subtotal - discount);
   const metodo = metodos.find((m) => m.key === pay);
-  const errores = validarCheckout({ name: c.name, email: c.email, phone: c.phone, cartOk, hasDelivery: !!delivery, hasPayment: !!metodo });
+  const errores = validarCheckout({ name: c.name, email: c.email, phone: c.phone, cartOk, hasDelivery: !!delivery, hasPayment: coordinar || !!metodo, emailOpcional: session !== "in" });
   const faltantes = Object.values(errores).filter(Boolean) as string[];
-  const comisionMonto = metodo?.feePercent ? Math.round((base + fee) * (metodo.feePercent / 100) * 100) / 100 : 0;
+  const comisionMonto = !coordinar && metodo?.feePercent ? Math.round((base + fee) * (metodo.feePercent / 100) * 100) / 100 : 0;
 
   const submit = async () => {
     setIntento(true);
     if (faltantes.length) { setErr(t("checkout.review")); return; }
     if (!cartOk) return setErr(t("checkout.adjustStock"));
-    if (!metodo) return setErr(t("checkout.choosePayment"));
+    if (!metodo && !coordinar) return setErr(t("checkout.choosePayment"));
     if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captcha) return setErr(t("checkout.captcha"));
     setBusy(true); setErr("");
-    const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items, customer: c, delivery, paymentMethod: pay, coupon: coupon?.code, turnstileToken: captcha }) });
+    const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items, customer: { ...c, email: c.email.trim() }, delivery, paymentMethod: coordinar ? "" : pay, coupon: coupon?.code, turnstileToken: captcha }) });
     const j = await r.json(); setBusy(false);
     if (!r.ok) {
       setCaptcha(""); setCaptchaKey((k) => k + 1);
-      if (r.status === 401) { setSession("out"); return setErr(t("checkout2.signInToBuy")); }
       return setErr(j.error ?? t("checkout.createError"));
     }
     clear(); if (j.paymentUrl) window.location.href = j.paymentUrl; else router.push(`/pedido/${j.orderId}`);
@@ -131,24 +136,6 @@ export default function Checkout() {
     </div>
   );
 
-  if (session === "out") return (
-    <div className="container-x py-10">
-      <div className="mx-auto grid max-w-5xl items-start gap-8 lg:grid-cols-[1fr_420px]">
-        <div>
-          <span className="eyebrow">{t("checkout2.secureEyebrow")}</span>
-          <h1 className="mt-2 h-sec">{t("checkout2.signInTitle")}</h1>
-          <p className="mt-3 max-w-md text-slate-500">{t("checkout2.signInHint")}</p>
-          <ul className="mt-6 space-y-3 text-sm text-slate-600">
-            {["checkout2.signInPoint1", "checkout2.signInPoint2", "checkout2.signInPoint3"].map((k) => (
-              <li key={k} className="flex items-center gap-2"><Icon name="check" size={16} className="text-[color:var(--color-ok)]" /> {t(k)}</li>
-            ))}
-          </ul>
-          <Link href="/carrito" className="btn btn-ghost mt-6"><Icon name="cart" size={16} /> {t("checkout2.backToCart")}</Link>
-        </div>
-        <AuthForm next="/checkout" />
-      </div>
-    </div>
-  );
   const ready = faltantes.length === 0;
 
   return (
@@ -164,6 +151,19 @@ export default function Checkout() {
                 {tt("checkout.loggedAs", { name: c.name })}
               </p>
             )}
+            {session === "out" && (
+              <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
+                <p className="font-semibold text-slate-800">{t("checkout2.guestGuestTitle")}</p>
+                <p className="mt-0.5 text-xs text-slate-600">{t("checkout2.guestGuestHint")}</p>
+                <p className="mt-2 text-xs text-slate-600">
+                  {t("checkout2.guestHaveAccount")}{" "}
+                  <button type="button" onClick={() => setVerLogin((v) => !v)} className="font-semibold text-[color:var(--color-action-deep)] underline underline-offset-2">
+                    {verLogin ? t("checkout2.guestHideSignIn") : t("checkout2.guestSignIn")}
+                  </button>
+                </p>
+                {verLogin && <div className="mt-3"><AuthForm next="/checkout" /></div>}
+              </div>
+            )}
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="block sm:col-span-2">
                 <span className="mb-1 block text-xs font-semibold text-slate-600">{t("checkout.name")}</span>
@@ -171,9 +171,10 @@ export default function Checkout() {
                 {intento && errores.name && <span className="mt-1 block text-xs text-red-600">{t(errores.name)}</span>}
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-slate-600">{t("checkout.email")}</span>
+                <span className="mb-1 block text-xs font-semibold text-slate-600">{session === "out" ? t("checkout2.guestEmailOptional") : t("checkout.email")}</span>
                 <input className={`input ${emailFijo ? "bg-slate-50 text-slate-500" : ""} ${intento && errores.email ? "border-red-400 ring-2 ring-red-100" : ""}`} type="email" autoComplete="email" placeholder={t("checkout2.emailPlaceholder")} value={c.email} readOnly={emailFijo} onChange={(e) => setC({ ...c, email: e.target.value })} aria-invalid={intento && !!errores.email} />
                 {intento && errores.email && <span className="mt-1 block text-xs text-red-600">{t(errores.email)}</span>}
+                {session === "out" && !(intento && errores.email) && <span className="mt-1 block text-[11px] text-slate-500">{t("checkout2.guestEmailOptionalHint")}</span>}
               </label>
               <label className="block">
                 <span className="mb-1 block text-xs font-semibold text-slate-600">{t("checkout.phone")}</span>
@@ -192,6 +193,16 @@ export default function Checkout() {
 
           <section className="card p-5">
             <h2 className="flex items-center gap-2 font-display text-lg font-bold text-navy"><span className="grid h-6 w-6 place-items-center rounded-full bg-[color:var(--color-navy)] text-xs text-white">3</span> {t("checkout.stepPayment")}</h2>
+            {coordinar ? (
+              <div className="mt-4 flex items-start gap-3 rounded-xl border border-[color:var(--color-action)]/30 bg-[color:var(--color-action)]/5 p-4">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white text-navy ring-1 ring-slate-200"><Icon name="whatsapp" size={20} /></span>
+                <span className="min-w-0 flex-1 text-sm">
+                  <span className="block font-semibold text-slate-800">{t("checkout2.guestCoordTitle")}</span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-slate-600">{t("checkout2.guestCoordText")}</span>
+                  <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener" className="mt-2 inline-flex text-xs font-semibold text-[color:var(--color-action-deep)] underline underline-offset-2">{t("checkout2.guestCoordWhats")}</a>
+                </span>
+              </div>
+            ) : (
             <div className="mt-4 space-y-2">
               {!metodos.length && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{t("checkout.noPayments")}</p>}
               {metodos.map((m) => (
@@ -220,6 +231,7 @@ export default function Checkout() {
                 </label>
               ))}
             </div>
+            )}
             {intento && errores.payment && <p role="alert" className="mt-2 flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700"><Icon name="info" size={14} className="mt-0.5 shrink-0" />{t(errores.payment)}</p>}
           </section>
 
@@ -243,7 +255,8 @@ export default function Checkout() {
               {comisionMonto > 0 && <div className="flex justify-between"><dt className="text-slate-500">{t("checkout.paymentFee")}</dt><dd className="font-semibold">{usd(comisionMonto)} USD</dd></div>}
               <div className="flex justify-between border-t border-slate-100 pt-3 text-lg"><dt className="font-semibold">{t("checkout.total")}</dt><dd className="font-display font-extrabold text-navy">{usd((base + fee + comisionMonto))} USD</dd></div>
             </dl>
-            {metodo && <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">{t("checkout.payWith")} <b className="text-slate-700">{nombrePago(metodo, lang)}</b></p>}
+            {coordinar && <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">{t("checkout2.guestPayLater")}</p>}
+            {!coordinar && metodo && <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">{t("checkout.payWith")} <b className="text-slate-700">{nombrePago(metodo, lang)}</b></p>}
             {!cartOk && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-700">{t("checkout.stockWarn")} <Link href="/carrito" className="font-semibold underline">{t("checkout.adjustCart")}</Link></p>}
             {intento && faltantes.length > 0 && (
               <div role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">

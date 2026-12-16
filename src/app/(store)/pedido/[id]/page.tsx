@@ -14,6 +14,8 @@ import Icon from "@/components/brand/Icon";
 import PayRetry from "./PayRetry";
 import PagoCripto from "./PagoCripto";
 import { numeroPedido } from "@/lib/numeracion";
+import { PAGO_COORDINAR } from "@/lib/pagos-visibles";
+import { WHATSAPP } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
@@ -61,7 +63,8 @@ export default async function Pedido({ params, searchParams }: { params: Promise
     instructions: gwFila?.instructions ?? gw?.instructions ?? "",
     instructionsEn: gwFila?.instructionsEn ?? null,
   };
-  const metodo = nombrePago(pago, lang);
+  const coordinar = o.paymentMethod === PAGO_COORDINAR;
+  const metodo = coordinar ? t("checkout2.guestOrderMethod") : nombrePago(pago, lang);
   const instrucciones = instruccionesPago(pago, lang);
   const metodoEntrega = o.delivery ? (entregaFila ? nombreEntrega(entregaFila, lang) : o.delivery.methodName) : "";
   const entregaDesc = entregaFila ? descripcionEntrega(entregaFila, lang) : "";
@@ -138,6 +141,16 @@ export default async function Pedido({ params, searchParams }: { params: Promise
           </div>
         )}
 
+        {!o.paid && !canceled && coordinar && (
+          <div className="card border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900">
+            <p className="flex items-center gap-2 font-semibold"><Icon name="check" size={16} /> {t("checkout2.guestOrderTitle")}</p>
+            <p className="mt-2 leading-relaxed">{t("checkout2.guestOrderText")}</p>
+            <p className="mt-2">{t("checkout2.guestOrderNumber")}: <b>#{numeroPedido(o)}</b></p>
+            <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`${t("checkout2.guestOrderWhatsMsg")} #${numeroPedido(o)}`)}`} target="_blank" rel="noopener" className="btn btn-primary mt-3">
+              <Icon name="whatsapp" size={16} /> WhatsApp
+            </a>
+          </div>
+        )}
         {!o.paid && !canceled && gw && esCobroAutomatico(gw) && <PayRetry orderId={o.id} />}
         {cripto && ((!o.paid && !canceled && cripto.opciones.length > 0) || (cripto.estado && cripto.estado.estado !== "PENDING")) && (
           <PagoCripto orderId={o.id} token={tok} opciones={cripto.opciones} inicial={cripto.estado} qrInicial={qrCripto} />

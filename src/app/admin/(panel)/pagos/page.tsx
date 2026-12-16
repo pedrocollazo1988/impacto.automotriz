@@ -92,6 +92,20 @@ export default function Pagos() {
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [presets, setPresets] = useState<Preset[]>([]);
   const [cargando, setCargando] = useState(true);
+  // Interruptor general: ¿la tienda enseña los métodos de pago? (null = cargando)
+  const [enTienda, setEnTienda] = useState<boolean | null>(null);
+  const [cambiandoTienda, setCambiandoTienda] = useState(false);
+  useEffect(() => {
+    fetch("/api/admin/payments/visibilidad").then((r) => (r.ok ? r.json() : null)).then((j) => setEnTienda(j ? !!j.visible : null)).catch(() => {});
+  }, []);
+  const cambiarEnTienda = async () => {
+    if (enTienda === null) return;
+    setCambiandoTienda(true);
+    const r = await fetch("/api/admin/payments/visibilidad", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ visible: !enTienda }) });
+    const j = await r.json().catch(() => ({}));
+    setCambiandoTienda(false);
+    if (r.ok) setEnTienda(!!j.visible); else setErr(j.error ?? "Error");
+  };
   const [form, setForm] = useState<Formulario | null>(null);
   const [editando, setEditando] = useState<Metodo | null>(null);
   const [confirmar, setConfirmar] = useState<{ tipo: "archivar" | "revocar"; metodo: Metodo } | null>(null);
@@ -219,6 +233,30 @@ export default function Pagos() {
 
       {msg && <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
       {err && <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
+
+      <PanelPad className="mb-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${enTienda ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>
+            <Icon name={enTienda ? "eye" : "eyeOff"} size={20} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-sm font-bold text-navy">
+              {lang === "en" ? "Payment methods in the store" : "Métodos de pago en la tienda"}:{" "}
+              <span className={enTienda ? "text-emerald-700" : "text-amber-800"}>
+                {enTienda === null ? "…" : enTienda ? (lang === "en" ? "visible" : "visibles") : (lang === "en" ? "hidden" : "ocultos")}
+              </span>
+            </p>
+            <p className="mt-0.5 text-sm text-slate-500">
+              {enTienda
+                ? (lang === "en" ? "Customers choose one of the active methods below at checkout." : "El cliente elige uno de los métodos activos de abajo al confirmar el pedido.")
+                : (lang === "en" ? "Customers do not see any payment method: orders are created as “payment to be arranged” and you contact them to agree how they pay. These orders are not cancelled automatically. The methods below are kept as they are." : "El cliente no ve ningún método de pago: el pedido entra como «Pago a coordinar» y tú lo contactas para acordar el cobro. Esos pedidos no se anulan solos. Los métodos de abajo se conservan tal cual.")}
+            </p>
+          </div>
+          <button type="button" disabled={enTienda === null || cambiandoTienda} onClick={cambiarEnTienda} className={`btn btn-sm ${enTienda ? "btn-ghost" : "btn-primary"} disabled:opacity-50`}>
+            {enTienda ? (lang === "en" ? "Hide in store" : "Ocultar en la tienda") : (lang === "en" ? "Show in store" : "Mostrar en la tienda")}
+          </button>
+        </div>
+      </PanelPad>
 
       <PanelPad className="mb-4">
         <div className="flex flex-wrap items-start gap-3">

@@ -9,8 +9,7 @@ import { useCart, type CartItem } from "@/components/CartProvider";
 import Icon from "@/components/brand/Icon";
 import { usePreferences } from "@/components/site/Preferences";
 import { nombreProducto } from "@/lib/datos-i18n";
-import { abrirAcceso } from "@/lib/acceso";
-import { useCartPrices, useSesion } from "@/components/cart/useCartPrices";
+import { useCartPrices } from "@/components/cart/useCartPrices";
 
 /**
  * Carrito en panel lateral (pedido de Pedro, dic 2026): sale desde la derecha
@@ -32,7 +31,6 @@ export default function CartDrawer() {
   const primera = useRef(true);
   useEffect(() => { if (!ready) return; if (primera.current) { primera.current = false; return; } setCambio(true); }, [items, ready]);
   const { data, loading, failed } = useCartPrices(items, panel || cambio);
-  const session = useSesion(panel);
 
   // Al navegar (p. ej. a una ficha o al checkout) el panel se recoge.
   useEffect(() => { cerrarPanel(); }, [path]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -188,17 +186,10 @@ export default function CartDrawer() {
               {data && !data.allOk ? (
                 <p className="mt-3 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-700">{t("cart.adjust")}</p>
               ) : (
-                session === "out" ? (
-                  <button type="button" disabled={!data} onClick={() => { cerrarPanel(); abrirAcceso({ next: "/checkout" }); }}
-                    className="btn btn-emphasis mt-3 w-full disabled:opacity-50">
-                    <Icon name="check" size={18} /> {t("cart2.signInToBuy")}
-                  </button>
-                ) : (
                   <Link href="/checkout" onClick={cerrarPanel} aria-disabled={!data}
                     className={`btn btn-emphasis mt-3 w-full ${data ? "" : "pointer-events-none opacity-50"}`}>
                     <Icon name="check" size={18} /> {t("cart.checkout")}
                   </Link>
-                )
               )}
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <Link href="/carrito" onClick={cerrarPanel} className="btn btn-ghost !px-3">{t("cart.viewFull")}</Link>

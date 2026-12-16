@@ -27,6 +27,12 @@ describe("validarCheckout", () => {
     }
   });
 
+  it("invitado: el correo puede quedar vacío, pero si se escribe debe ser válido", () => {
+    expect(validarCheckout({ ...valido, email: "", emailOpcional: true }).email).toBeUndefined();
+    expect(validarCheckout({ ...valido, email: "ana@", emailOpcional: true }).email).toBe("checkout2.errEmail");
+    expect(validarCheckout({ ...valido, email: "" }).email).toBe("checkout2.errEmail");
+  });
+
   it("rechaza un correo sin dominio", () => {
     expect(validarCheckout({ ...valido, email: "ana@" }).email).toBe("checkout2.errEmail");
   });

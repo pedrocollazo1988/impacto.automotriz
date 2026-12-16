@@ -8,6 +8,7 @@ import { leerSeccion } from "@/lib/contenido-server";
 import { leerPasarelas } from "@/lib/payment-gateways";
 import { requiereContraEntrega } from "@/lib/pasarelas";
 import { comprobarPago } from "@/lib/cripto-server";
+import { PAGO_COORDINAR } from "@/lib/pagos-visibles";
 
 /**
  * Pedro (dic 2026): un pedido que sigue sin pagar pasadas las horas del
@@ -24,11 +25,12 @@ export async function horasDeReserva(): Promise<number> {
 export async function anularPedidosVencidos(horas?: number): Promise<{ anulados: number }> {
   const h = horas ?? (await horasDeReserva());
   const limite = new Date(Date.now() - h * 60 * 60 * 1000);
-  // Los de pago contra entrega se cobran al entregar: esos no caducan.
+  // Los de pago contra entrega se cobran al entregar: esos no caducan. Tampoco
+  // los de «pago a coordinar»: la tienda acuerda el cobro con el cliente.
   const contraEntrega = (await leerPasarelas({ incluirArchivadas: true }).catch(() => []))
     .filter((p) => requiereContraEntrega(p)).map((p) => p.key);
   const vencidos = await prisma.order.findMany({
-    where: { status: "PENDING_PAYMENT", paid: false, createdAt: { lt: limite }, paymentMethod: { notIn: [...contraEntrega, "CASH"] } },
+    where: { status: "PENDING_PAYMENT", paid: false, createdAt: { lt: limite }, paymentMethod: { notIn: [...contraEntrega, "CASH", PAGO_COORDINAR] } },
     include: { items: true },
     take: 50,
   });

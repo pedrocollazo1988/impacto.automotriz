@@ -5,6 +5,8 @@ export type CheckoutDraft = {
   cartOk: boolean;
   hasDelivery: boolean;
   hasPayment: boolean;
+  /** Invitado: el correo puede quedar vacío (si se escribe, debe ser válido). */
+  emailOpcional?: boolean;
 };
 
 export type CheckoutErrors = Partial<Record<"cart" | "name" | "email" | "phone" | "delivery" | "payment", string>>;
@@ -16,7 +18,8 @@ export function validarCheckout(d: CheckoutDraft): CheckoutErrors {
   const errores: CheckoutErrors = {};
   if (!d.cartOk) errores.cart = "checkout2.errCart";
   if (d.name.trim().length < 2) errores.name = "checkout2.errName";
-  if (!CORREO.test(d.email.trim())) errores.email = "checkout2.errEmail";
+  const correo = d.email.trim();
+  if (!(d.emailOpcional && !correo) && !CORREO.test(correo)) errores.email = "checkout2.errEmail";
   if (d.phone.trim().length < 6) errores.phone = "checkout2.errPhone";
   if (!d.hasDelivery) errores.delivery = "checkout2.errDelivery";
   if (!d.hasPayment) errores.payment = "checkout2.errPayment";

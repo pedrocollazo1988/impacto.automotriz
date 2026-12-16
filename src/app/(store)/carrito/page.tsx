@@ -158,11 +158,7 @@ export default function Carrito() {
               <div className="flex justify-between border-t border-slate-100 pt-3 text-base"><dt className="font-semibold">{t("cart.estimatedTotal")}</dt><dd className="font-display font-extrabold text-navy">{data ? usd(data.subtotalUsd) : "0.00"} USD</dd></div>
             </dl>
             {data?.allOk ? (
-              session === "out" ? (
-                <button type="button" onClick={() => abrirAcceso({ next: "/checkout" })} className="btn btn-primary mt-5 w-full"><Icon name="check" size={18} /> {t("cart2.signInToBuy")}</button>
-              ) : (
-                <Link href="/checkout" className="btn btn-primary mt-5 w-full"><Icon name="check" size={18} /> {t("cart.checkout")}</Link>
-              )
+              <Link href="/checkout" className="btn btn-primary mt-5 w-full"><Icon name="check" size={18} /> {t("cart.checkout")}</Link>
             ) : (
               <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-700">{t("cart.adjust")}</p>
             )}

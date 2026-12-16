@@ -1,10 +1,13 @@
 import { leerPasarelas } from "@/lib/payment-gateways";
 import { datosPublicos, disponiblesPara, esCobroAutomatico, esCripto } from "@/lib/pasarelas";
 import { prisma } from "@/lib/prisma";
+import { pagosVisibles } from "@/lib/pagos-visibles";
 
 // Métodos de pago que puede ver el comprador. Sale de lo configurado en el
 // panel (no de variables de entorno) y respeta los importes mínimo y máximo.
 export async function GET(req: Request) {
+  // Pasarelas ocultas desde el panel: el pedido se cierra como «pago a coordinar».
+  if (!(await pagosVisibles())) return Response.json({ methods: [], coordinar: true, tropipay: false, qvapay: false });
   const total = Number(new URL(req.url).searchParams.get("total") ?? "");
   const lista = await leerPasarelas();
   const visibles = disponiblesPara(Number.isFinite(total) ? total : 0, lista, (k) => lista.find((p) => p.key === k)?.creds ?? null);
