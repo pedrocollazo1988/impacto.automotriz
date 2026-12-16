@@ -617,7 +617,7 @@ button:disabled { cursor: not-allowed; }
 .hero-titulo {
   font-family: var(--font-display); font-weight: 900; font-stretch: 122%;
   text-transform: uppercase; letter-spacing: -0.02em; line-height: .96;
-  font-size: clamp(1.75rem, 1.1rem + 2.9vw, 3.15rem);
+  font-size: clamp(1.7rem, 1rem + 2.3vw, 2.7rem);
 }
 .hero-titulo .linea { display: block; overflow: hidden; padding-bottom: .04em; margin-bottom: -.04em; }
 .hero-titulo .linea > span { display: inline-block; animation: linea-entra .75s cubic-bezier(.2,.8,.15,1) both; }
