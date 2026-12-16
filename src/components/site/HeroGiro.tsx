@@ -93,7 +93,7 @@ export default function HeroGiro({ datos }: { datos: HeroGiroDatos }) {
 
   return (
     <figure className="relative m-0 overflow-hidden rounded-2xl bg-[color:var(--color-canvas)] text-navy shadow-xl">
-      <div className="relative aspect-[4/3] w-full">
+      <div className="escenario relative aspect-[16/11] w-full">
         {datos.foto && !verVideo && (
           <Image src={datos.foto} alt={titulo} fill priority sizes="(max-width:1024px) 100vw, 45vw"
             className={`object-contain transition-opacity duration-500 ${verModelo ? "opacity-0" : "opacity-100"}`}

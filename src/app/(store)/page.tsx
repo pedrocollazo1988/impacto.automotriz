@@ -183,14 +183,13 @@ export default async function Home() {
       {/* ── Banner: fotos de destacados detrás, titular en mayúsculas y buscador por vehículo ── */}
       <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
         <HeroBackdrop images={fotosHero} />
-        <div className={`container-x relative grid grid-cols-1 items-center gap-8 ${giro ? "pb-10 pt-5 sm:pb-14 sm:pt-8 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-6 lg:pb-16 lg:pt-8" : "py-10 sm:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-20"}`}>
+        <div className={`container-x relative grid grid-cols-1 items-center gap-8 ${giro ? "pb-14 pt-5 sm:pb-20 sm:pt-8 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-6 lg:pb-24 lg:pt-10" : "pb-14 pt-10 sm:pb-20 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pb-28 lg:pt-20"}`}>
           <div className={giro ? "lg:col-start-1" : ""}>
             <span className="eyebrow !text-[color:var(--color-emphasis)]">{heroEyebrow}</span>
-            <h1 className="mt-3 font-display text-[1.95rem] font-extrabold uppercase leading-[1.02] tracking-tight sm:text-[3.1rem] lg:text-[2.85rem]">
+            <h1 className="hero-titulo mt-3">
               {heroLineas.map((linea, i) => (
-                <span key={i} className={i === heroLineas.length - 1 ? "text-[color:var(--color-emphasis)]" : ""}>
-                  {i > 0 && <br />}
-                  {linea}
+                <span key={i} className={`linea${i === heroLineas.length - 1 ? " text-[color:var(--color-emphasis)]" : ""}`}>
+                  <span>{linea}</span>
                 </span>
               ))}
             </h1>
@@ -206,6 +205,10 @@ export default async function Home() {
             <VehicleFinder />
           </div>
         </div>
+        <svg className="hero-corte" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+          <polygon className="raya" points="0,47 1000,0 1000,7 0,54" />
+          <polygon className="suelo" points="0,54 1000,7 1000,60 0,60" />
+        </svg>
       </section>
 
       {/* ── Categorías: banda oscura con una tarjeta alta por categoría ── */}

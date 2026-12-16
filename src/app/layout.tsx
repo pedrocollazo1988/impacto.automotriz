@@ -11,7 +11,13 @@ import { getUbicacionTienda } from "@/lib/ubicacion-server";
 import { calleDe, type Ubicacion } from "@/lib/ubicacion";
 
 // Fuentes autoalojadas (variables) para que el build no dependa de la red de Google Fonts.
-const archivo = localFont({ src: "./fonts/archivo-latin.woff2", weight: "500 800", variable: "--font-archivo", display: "swap" });
+// Archivo con eje de anchura (100–125 %): los titulares van en su versión
+// expandida, como los rótulos de neumáticos y talleres. Si el fichero ancho no
+// llegara a la compilación, queda el Archivo normal y nada se rompe.
+const archivo = localFont({
+  src: "./fonts/archivo-latin.woff2", weight: "500 900", variable: "--font-archivo", display: "swap",
+  declarations: [{ prop: "font-stretch", value: "100% 125%" }],
+});
 const manrope = localFont({ src: "./fonts/manrope-latin.woff2", weight: "400 700", variable: "--font-manrope", display: "swap" });
 const mono = localFont({ src: "./fonts/jetbrains-latin.woff2", weight: "500 600", variable: "--font-mono", display: "swap" });
 
