@@ -11,6 +11,7 @@ const BASE = "https://raw.githubusercontent.com/pedrocollazo1988/impacto.automot
 
 const FONDO_BLANCO = "be6381c1b29831d9471c23e608b40387aeea47bb";
 const VIDEO = "a6e8f503c572e11919874a5bb0e41211fc2b2e71";
+const FUENTE_ANCHA = "b029b54ad2e0c7479d674e64ff25a8b3b5b707de";
 
 // Ruta, SHA-256 y commit de GitHub del que se trae cada fichero.
 const MEDIOS = [
@@ -23,6 +24,9 @@ const MEDIOS = [
   // Vídeo de presentación del Kvitova y su póster.
   ["public/kvitova/presentacion-poster.webp", "96321ba1cbebbbe31dce771704bc6580c35300a4e814464667083c8d21ba96d7", VIDEO],
   ["public/kvitova/presentacion.mp4", "97245d44b848cc0e2e0e8056c665bbcdc110a9fe12aad4e280a6ec37685e1adb", VIDEO],
+  // Archivo con eje de anchura (titulares expandidos). Si no llega, se queda
+  // la fuente anterior en el mismo sitio y la compilación sigue igual.
+  ["src/app/fonts/archivo-latin.woff2", "401574ad4b90a1c960dfa95e83887288e639cffa35e8c3000457c6b102a55ed4", FUENTE_ANCHA],
 ].map(([ruta, sha256, commit]) => ({ ruta, sha256, commit }));
 
 const huella = (buf) => createHash("sha256").update(buf).digest("hex");
