@@ -14,6 +14,8 @@ import { BrandBand, CategoryRow, CategoryTiles, CompactList, ProductRail, Servic
 import HeroBackdrop from "@/components/site/HeroBackdrop";
 import HeroGiro, { type HeroGiroDatos } from "@/components/site/HeroGiro";
 import { skusConGiro } from "@/lib/photo360";
+import VideoPresentacion from "@/components/site/VideoPresentacion";
+import { VEHICULO_KVITOVA, VIDEO_KVITOVA, esTricicloKvitova } from "@/lib/kvitova-media";
 import { leerSeccion } from "@/lib/contenido-server";
 import { getT } from "@/lib/i18n";
 import { jsonLd, urlAbsoluta } from "@/lib/seo";
@@ -63,8 +65,7 @@ export default async function Home() {
   // visor 3D o vídeo girando); sin él, el banner queda como siempre.
   // Vale el vídeo del giro 360, el del visor 3D o, si no hay, el primer vídeo
   // de la ficha (el que se grabó dando la vuelta al triciclo).
-  const esKvitova = (p: (typeof todos)[number]) =>
-    /kvitova/i.test(`${p.brand?.name ?? ""} ${p.name}`) && (p.category?.slug === "triciclos-electricos" || /triciclo/i.test(p.name));
+  const esKvitova = esTricicloKvitova;
   const videoGiro = (p: (typeof todos)[number]) => p.spin360Video || p.model3dVideo || p.videos[0] || null;
   const conGiro = todos.filter((p) => esKvitova(p) && (p.model3dUrl || videoGiro(p)));
   const kvitova = conGiro.find((p) => p.model3dUrl) ?? conGiro.find((p) => p.slug === "triciclo-electrico-cargo") ?? conGiro.find((p) => p.featured) ?? conGiro[0];
@@ -73,6 +74,10 @@ export default async function Home() {
     modelo: kvitova.model3dUrl, video: videoGiro(kvitova),
     foto: kvitova.images.find((src) => !src.endsWith(".svg")) ?? kvitova.images[0] ?? null,
   } : null;
+  // Ficha a la que lleva el vídeo de presentación del triciclo.
+  const fichaKvitova = kvitova
+    ?? todos.find((p) => p.slug === "triciclo-electrico-cargo" && esKvitova(p))
+    ?? todos.find(esKvitova);
   const heroLineas = hero.title.split("\n");
   const heroCtas = hero.items.filter((i) => i.href);
   const heroEyebrow = hero.eyebrow.replace("{total}", String(total));
@@ -214,6 +219,24 @@ export default async function Home() {
 
       {/* ── Servicios en mosaico ── */}
       <ServiceBento items={servicios} />
+
+      {/* ── Vídeo del triciclo Kvitova (se carga al acercarse) ── */}
+      <section className="container-x mt-12 sm:mt-16" aria-labelledby="video-kvitova">
+        <div className="grid items-center gap-6 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
+          <VideoPresentacion src={VIDEO_KVITOVA.src} poster={VIDEO_KVITOVA.poster} label={t("kv.videoLabel")} playLabel={t("kv.videoPlay")} />
+          <div>
+            <span className="eyebrow !text-[color:var(--color-emphasis-ink)]">Kvitova</span>
+            <h2 id="video-kvitova" className="mt-1 h-sec">{t("kv.videoTitle")}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">{t("kv.videoText")}</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              {fichaKvitova && (
+                <Link href={`/producto/${fichaKvitova.slug}`} className="btn btn-emphasis">{t("kv.videoProduct")} <Icon name="chevronRight" size={16} /></Link>
+              )}
+              <Link href={`/despiece/${VEHICULO_KVITOVA}`} className="btn btn-ghost"><Icon name="wrench" size={15} /> {t("kv.videoParts")}</Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ── Destacados por categoría (pestañas) ── */}
       {destHead.visible && slides.length > 0 && (

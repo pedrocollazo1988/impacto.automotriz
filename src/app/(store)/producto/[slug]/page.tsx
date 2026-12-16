@@ -21,6 +21,8 @@ import { esVista, type Vista } from "@/lib/viewer";
 import { waHref } from "@/lib/site";
 import { jsonLd, metaPagina, migas, urlAbsoluta } from "@/lib/seo";
 import { getT } from "@/lib/i18n";
+import VideoPresentacion from "@/components/site/VideoPresentacion";
+import { VEHICULO_KVITOVA, VIDEO_KVITOVA, esTricicloKvitova } from "@/lib/kvitova-media";
 import { descripcionProducto, nombreCategoria, nombreMarca, nombreProducto, specsProducto } from "@/lib/datos-i18n";
 export const dynamic = "force-dynamic";
 
@@ -223,6 +225,19 @@ export default async function Producto({ params }: Props) {
           )}
         </div>
       </div>
+
+      {esTricicloKvitova(p) && (
+        <section className="mt-12 grid items-center gap-6 lg:grid-cols-[1.4fr_1fr] lg:gap-10" aria-labelledby="video-kvitova">
+          <VideoPresentacion src={VIDEO_KVITOVA.src} poster={VIDEO_KVITOVA.poster} label={t("kv.videoLabel")} playLabel={t("kv.videoPlay")} />
+          <div>
+            <h2 id="video-kvitova" className="font-display text-xl font-extrabold text-navy">{t("kv.videoTitle")}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">{t("kv.videoText")}</p>
+            <Link href={`/despiece/${VEHICULO_KVITOVA}`} className="btn btn-ghost mt-4">
+              <Icon name="wrench" size={15} /> {t("kv.videoParts")}
+            </Link>
+          </div>
+        </section>
+      )}
 
       <section className="mt-12">
         <div className="flex items-center gap-3">

@@ -11,6 +11,8 @@ import { resumenVehiculo, versionVehiculo } from "@/lib/datos-i18n";
 import { enContenido } from "@/lib/contenido-en";
 import DespieceGeneral, { type PiezaGeneral } from "@/components/despiece/DespieceGeneral";
 import { VISTA_GENERAL } from "@/lib/despiece-general";
+import DespieceFotos, { type PiezaCatalogo } from "@/components/despiece/DespieceFotos";
+import { FOTOS_DESPIECE, MODULOS_LATERAL } from "@/lib/kvitova-media";
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ vehiculo: string }> };
@@ -63,6 +65,15 @@ export default async function VehiculoDespiece({ params }: Props) {
       })).sort((a, b) => a.number - b.number)
     : [];
 
+  // Despiece sobre las fotos reales del vehículo, cuando las hay. Cada punto
+  // enlaza con su repuesto del catálogo por la referencia.
+  const fotos = FOTOS_DESPIECE[v.slug];
+  const catalogo: Record<string, PiezaCatalogo> = Object.fromEntries(
+    v.diagrams.flatMap((d) => d.pins.map((p) => [p.product.sku, {
+      slug: p.product.slug, name: p.product.name, priceUsd: Number(p.product.priceUsd), stock: p.product.stock,
+    }])),
+  );
+
   return (
     <div className="container-x py-8">
       <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
@@ -85,6 +96,14 @@ export default async function VehiculoDespiece({ params }: Props) {
           <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500">{t("parts.piecesSystems").replace("{n}", String(total)).replace("{m}", String(v.diagrams.length))}</p>
         </div>
       </header>
+
+      {fotos && (
+        <section className="mb-12" aria-labelledby="despiece-fotos">
+          <h2 id="despiece-fotos" className="font-display text-xl font-extrabold text-navy">{t("parts.photosTitle")}</h2>
+          <p className="mb-4 mt-1 max-w-2xl text-sm text-slate-500">{t("parts.photosText")}</p>
+          <DespieceFotos fotos={fotos} piezas={catalogo} modulos={MODULOS_LATERAL} />
+        </section>
+      )}
 
       {vista && piezas.length > 0 && (
         <section className="mb-12" aria-label={t("parts.generalTitle")}>
