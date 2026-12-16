@@ -795,6 +795,7 @@ export const SECCIONES: Seccion[] = [
         { titulo: "Envíos, devoluciones y garantía", texto: "Se rigen por nuestras políticas de envíos y entrega y de devoluciones y garantía, que forman parte de estos términos." },
         { titulo: "Uso del sitio", texto: "Te comprometes a usar la tienda de forma lícita, a dar datos verdaderos y a no interferir con su funcionamiento." },
         { titulo: "Cambios", texto: "Podemos actualizar estos términos. Cada pedido se rige por la versión vigente el día en que lo hiciste." },
+        { titulo: "Ley aplicable", texto: "Estos términos se rigen por la legislación vigente en la República de Cuba." },
       ],
     },
   },

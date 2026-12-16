@@ -5,6 +5,8 @@
 export const TEXTO_EN: Record<string, string> = {
   "Podemos actualizar estos términos. Cada pedido se rige por la versión vigente el día en que lo hiciste.": "We may update these terms. Each order is governed by the version in force on the day you placed it.",
   "Cambios": "Changes",
+  "Ley aplicable": "Governing law",
+  "Estos términos se rigen por la legislación vigente en la República de Cuba.": "These terms are governed by the laws in force in the Republic of Cuba.",
   "Te comprometes a usar la tienda de forma lícita, a dar datos verdaderos y a no interferir con su funcionamiento.": "You agree to use the store lawfully, to provide truthful information and not to interfere with how it works.",
   "Se rigen por nuestras políticas de envíos y entrega y de devoluciones y garantía, que forman parte de estos términos.": "These are governed by our shipping and delivery and our returns and warranty policies, which form part of these terms.",
   "Envíos, devoluciones y garantía": "Shipping, returns and warranty",
