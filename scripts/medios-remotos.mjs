@@ -9,18 +9,21 @@ import { dirname, join } from "node:path";
 
 const BASE = "https://raw.githubusercontent.com/pedrocollazo1988/impacto.automotriz";
 
+const FONDO_BLANCO = "be6381c1b29831d9471c23e608b40387aeea47bb";
+const VIDEO = "a6e8f503c572e11919874a5bb0e41211fc2b2e71";
+
+// Ruta, SHA-256 y commit de GitHub del que se trae cada fichero.
 const MEDIOS = [
-  // Despiece sobre fotos reales y vídeo de presentación del triciclo Kvitova.
-  ...[
-    ["public/kvitova/despiece-cabina.webp", "9f04b16b0db796d81886d292bcb9b7ae3b0b7c857b6f8f6a0ba1a53a89ba08db"],
-    ["public/kvitova/despiece-frente.webp", "5e34e72c8d7a0b9f452aee5a1cf0e04e8a73aca5ef54edb2f0f51e6f7e255d92"],
-    ["public/kvitova/despiece-lateral.webp", "589f7ab0448824c0d2d7d922431bf6cbedb0c6253d9fb797f240d1f634b2e30c"],
-    ["public/kvitova/despiece-tolva.webp", "2fe479b8dbc505b087e12baa0b508c68bb4f6aafcbbd66d6ff862316ee065e3e"],
-    ["public/kvitova/despiece-trasera.webp", "4ad5ff93a31d8fbaa5560de2f4e80ddd3c9460045e64535902cbb029712526a0"],
-    ["public/kvitova/presentacion-poster.webp", "96321ba1cbebbbe31dce771704bc6580c35300a4e814464667083c8d21ba96d7"],
-    ["public/kvitova/presentacion.mp4", "97245d44b848cc0e2e0e8056c665bbcdc110a9fe12aad4e280a6ec37685e1adb"],
-  ].map(([ruta, sha256]) => ({ ruta, sha256, commit: "a6e8f503c572e11919874a5bb0e41211fc2b2e71" })),
-];
+  // Despiece sobre fotos reales del triciclo Kvitova (fondo blanco).
+  ["public/kvitova/despiece-cabina.webp", "1a0d373d292e04b2fef96c3a8436c5d214891a9a74ed4b3412d9c686e23bdc0f", FONDO_BLANCO],
+  ["public/kvitova/despiece-frente.webp", "fd1a19cf2ee4ce96da8146ed83c51cfaa6dc4e23bc332c64f666cd4e085f3157", FONDO_BLANCO],
+  ["public/kvitova/despiece-lateral.webp", "387467806680a1d2f140e34ff48e4acaf24dbd7a1622fb8bd071140f190e2f9b", FONDO_BLANCO],
+  ["public/kvitova/despiece-tolva.webp", "e722734e7e90b9a9f5dcfe85f56b27a4bd22047a18711233788f487e3734d1d4", FONDO_BLANCO],
+  ["public/kvitova/despiece-trasera.webp", "7fb298fd387edbe09dbb0c5d6ae1b36948519f3bd90a0fec647848214bcc091d", FONDO_BLANCO],
+  // Vídeo de presentación del Kvitova y su póster.
+  ["public/kvitova/presentacion-poster.webp", "96321ba1cbebbbe31dce771704bc6580c35300a4e814464667083c8d21ba96d7", VIDEO],
+  ["public/kvitova/presentacion.mp4", "97245d44b848cc0e2e0e8056c665bbcdc110a9fe12aad4e280a6ec37685e1adb", VIDEO],
+].map(([ruta, sha256, commit]) => ({ ruta, sha256, commit }));
 
 const huella = (buf) => createHash("sha256").update(buf).digest("hex");
 
