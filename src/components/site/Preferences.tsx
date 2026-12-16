@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/brand/Icon";
 import type { Idioma } from "@/lib/i18n-dict";
@@ -10,6 +10,8 @@ export type { Idioma };
 type Ctx = {
   theme: Tema; setTheme: (t: Tema) => void;
   lang: Idioma; setLang: (l: Idioma) => void;
+  /** true mientras llega del servidor la página en el idioma nuevo. */
+  cambiandoIdioma: boolean;
   t: (key: string) => string;
 };
 const C = createContext<Ctx | null>(null);
@@ -40,6 +42,9 @@ export function PreferencesProvider({
   const [theme, setThemeState] = useState<Tema>(initialTheme);
   const [lang, setLangState] = useState<Idioma>(initialLang);
   const [ready, setReady] = useState(false);
+  // El cambio de idioma vuelve a pedir la página al servidor: la transición deja
+  // la página usable y el botón muestra que está trabajando desde el clic.
+  const [cambiandoIdioma, iniciar] = useTransition();
 
   // Tras hidratar se revalida contra localStorage: manda lo que el visitante
   // eligió en este navegador si el servidor no lo sabía (cookie borrada, etc.).
@@ -68,7 +73,7 @@ export function PreferencesProvider({
     const cookieLang = document.cookie.match(/(?:^|; )lang=(es|en)(?:;|$)/)?.[1];
     if (cookieLang !== lang) {
       document.cookie = `lang=${lang};path=/;max-age=31536000;samesite=lax`;
-      router.refresh();
+      iniciar(() => router.refresh());
     }
   }, [lang, ready, router]);
 
@@ -77,7 +82,7 @@ export function PreferencesProvider({
   const setLang = (l: Idioma) => {
     setLangState(l);
     document.cookie = `lang=${l};path=/;max-age=31536000;samesite=lax`;
-    router.refresh();
+    iniciar(() => router.refresh());
   };
   // El diccionario llega del servidor ya resuelto para el idioma de la petición
   // (con el español de respaldo mezclado). Antes se empaquetaban los dos idiomas
@@ -85,7 +90,7 @@ export function PreferencesProvider({
   // que evaluar antes de responder. Al cambiar de idioma, router.refresh()
   // trae el diccionario nuevo.
   const t = (key: string) => dict[key] ?? key;
-  return <C.Provider value={{ theme, setTheme, lang, setLang, t }}>{children}</C.Provider>;
+  return <C.Provider value={{ theme, setTheme, lang, setLang, cambiandoIdioma, t }}>{children}</C.Provider>;
 }
 
 /**
@@ -119,7 +124,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
 }
 
 export function LanguageToggle({ compact = false }: { compact?: boolean }) {
-  const { lang, setLang, t } = usePreferences();
+  const { lang, setLang, cambiandoIdioma, t } = usePreferences();
   return (
     <button
       type="button"
@@ -127,8 +132,9 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
       className="flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition hover:bg-white/10"
       title={t("lang.change")}
       aria-label={`${t("lang.change")} (${lang.toUpperCase()})`}
+      aria-busy={cambiandoIdioma || undefined}
     >
-      <Icon name="globe" size={14} />
+      <Icon name="globe" size={14} className={cambiandoIdioma ? "animate-spin" : undefined} />
       {!compact && <span>{lang.toUpperCase()}</span>}
     </button>
   );

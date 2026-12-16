@@ -518,6 +518,31 @@
 .dark .btn-emphasis svg { color: #061a3d; }
 .dark .text-\[color\:var\(--color-emphasis-ink\)\] { color: var(--color-emphasis) !important; }
 
+/* ── Modo noche · repaso de contrastes (dic 2026) ── */
+.dark { --color-ink: #e2e8f0; }
+.dark .page-hero { background: linear-gradient(180deg, #0f1a30 0%, #0b1220 100%); border-color: #24314a; color: #e2e8f0; }
+.dark .page-hero .h-page { color: #f1f5f9; }
+.dark .migas { color: #a3b1c6; }
+.dark .migas [aria-current="page"] { color: #e2e8f0 !important; }
+.dark .migas a:hover { color: #fff; }
+.dark .eyebrow:not(.eyebrow-light) { color: var(--color-action-hi); }
+.dark input::placeholder, .dark textarea::placeholder { color: #8a99ae; opacity: 1; }
+.dark .text-slate-500, .dark .text-slate-400 { color: #a3b1c6 !important; }
+.dark .text-slate-900, .dark .text-gray-900, .dark .text-gray-800, .dark .text-gray-700 { color: #e2e8f0 !important; }
+.dark .text-gray-600, .dark .text-gray-500 { color: #a3b1c6 !important; }
+.dark .bg-gray-50, .dark .bg-gray-100 { background-color: #0f172a !important; }
+.dark .border-gray-200, .dark .border-gray-100 { border-color: #24314a !important; }
+.dark .hover\:bg-slate-50:hover, .dark .hover\:bg-slate-100:hover, .dark .hover\:bg-white:hover { background-color: #17233a !important; }
+.dark .hover\:text-navy:hover { color: #fff !important; }
+.dark .text-emerald-600, .dark .text-green-600 { color: #4ade80 !important; }
+.dark .text-amber-600, .dark .text-orange-600 { color: #fbbf24 !important; }
+.dark .text-blue-600, .dark .text-sky-700, .dark .text-sky-600 { color: #93c5fd !important; }
+.dark select option { background: #101a2e; color: #e2e8f0; }
+/* Todo lo que va sobre el naranja de énfasis lleva tinta azul marino, también
+   en modo noche (la regla general aclaraba el texto y quedaba 2,2:1). */
+.dark .bg-\[color\:var\(--color-emphasis\)\], .dark .bg-\[color\:var\(--color-emphasis\)\] * { color: #061a3d !important; }
+.dark .\!text-\[color\:var\(--color-emphasis-ink\)\] { color: var(--color-emphasis) !important; }
+
 /* Mapa de la tienda (contacto). En modo noche el mapa de Google se invierte y
    se gira el tono para que no sea un bloque blanco en una página oscura. */
 .estado-tienda.is-open { color: #15803d; }
@@ -551,5 +576,33 @@ html[data-sin-intro] .intro-ia { display: none; }
   @media (min-width: 640px) { .page-hero .h-page { font-size: 2.5rem; } }
   .page-hero-in { padding-block: 2rem 2.25rem; }
   @media (min-width: 1024px) { .page-hero-in { padding-block: 2.5rem 2.75rem; } }
-  .migas { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin-bottom: .75rem; font-size: .75rem; color: rgb(100 116 139); }
+  .migas { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin-bottom: .75rem; font-size: .75rem; color: #4f5560; }
 }
+
+/* ── Respuesta inmediata al clic ──────────────────────────────────
+   touch-action: manipulation quita la espera del doble toque en móviles
+   (hasta 300 ms en algunos navegadores) en todo lo que se pulsa. */
+a, button, [role="button"], label, summary, select, input[type="checkbox"], input[type="radio"] { touch-action: manipulation; }
+button:not(:disabled), [role="button"], summary { cursor: pointer; }
+button[aria-busy="true"], .btn[aria-busy="true"] { cursor: progress; opacity: .8; }
+button:disabled { cursor: not-allowed; }
+
+/* Barra de navegación (NavProgress): sale al instante y avanza deprisa hasta
+   el 80 %; se completa y desaparece al pintar la página nueva. */
+.nav-progress {
+  position: fixed; top: 0; left: 0; z-index: 200; height: 3px; width: 100%;
+  background: linear-gradient(90deg, var(--color-emphasis), #ffb36b);
+  box-shadow: 0 0 10px rgb(244 123 32 / .6);
+  transform-origin: 0 50%; transform: scaleX(0); opacity: 0; pointer-events: none;
+  transition: transform .25s ease, opacity .35s ease .15s;
+}
+.nav-progress[data-activa="true"] { opacity: 1; transition: none; animation: nav-progreso 8s cubic-bezier(.1,.8,.2,1) forwards; }
+.nav-progress[data-activa="false"] { transform: scaleX(1); opacity: 0; }
+@keyframes nav-progreso { 0% { transform: scaleX(0); } 10% { transform: scaleX(.35); } 100% { transform: scaleX(.92); } }
+
+/* Esqueleto de carga con brillo que pasa (loading.tsx). */
+.skel { position: relative; overflow: hidden; border-radius: .5rem; background: rgb(15 23 42 / .07); }
+.skel::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(255 255 255 / .55), transparent); animation: skel-brillo 1.2s ease-in-out infinite; }
+.dark .skel { background: rgb(148 163 184 / .12); }
+.dark .skel::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / .07), transparent); }
+@keyframes skel-brillo { to { transform: translateX(100%); } }

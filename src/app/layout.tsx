@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { SITE, WHATSAPP, telefono } from "@/lib/site";
 import { SITE_URL, jsonLd } from "@/lib/seo";
 import { PreferencesProvider } from "@/components/site/Preferences";
+import NavProgress from "@/components/site/NavProgress";
 import { getLang, getT } from "@/lib/i18n";
 import { diccionarioGlobal } from "@/lib/i18n-cliente";
 import { getUbicacionTienda } from "@/lib/ubicacion-server";
@@ -162,7 +163,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Antes de pintar: evita el destello blanco al entrar en modo noche. */}
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem("theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}})()` }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([empresa(tienda), organizacion(tienda), sitioWeb]) }} />
-        <PreferencesProvider initialLang={lang} dict={diccionarioGlobal(lang)}>{children}</PreferencesProvider>
+        <PreferencesProvider initialLang={lang} dict={diccionarioGlobal(lang)}><NavProgress />{children}</PreferencesProvider>
       </body>
     </html>
   );

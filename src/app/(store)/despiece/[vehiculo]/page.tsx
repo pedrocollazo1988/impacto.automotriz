@@ -7,7 +7,7 @@ import { getVehicle, getVehiclesCached } from "@/lib/despiece";
 import Icon from "@/components/brand/Icon";
 import VehiclePicker from "@/components/despiece/VehiclePicker";
 import { getT } from "@/lib/i18n";
-import { resumenVehiculo, versionVehiculo } from "@/lib/datos-i18n";
+import { nombreProducto, resumenVehiculo, versionVehiculo } from "@/lib/datos-i18n";
 import { enContenido } from "@/lib/contenido-en";
 import DespieceGeneral, { type PiezaGeneral, type RecorteFotoDatos } from "@/components/despiece/DespieceGeneral";
 import { VISTA_GENERAL } from "@/lib/despiece-general";
@@ -70,7 +70,7 @@ export default async function VehiculoDespiece({ params }: Props) {
   const fotos = FOTOS_DESPIECE[v.slug];
   const catalogo: Record<string, PiezaCatalogo> = Object.fromEntries(
     v.diagrams.flatMap((d) => d.pins.map((p) => [p.product.sku, {
-      slug: p.product.slug, name: p.product.name, priceUsd: Number(p.product.priceUsd), stock: p.product.stock,
+      slug: p.product.slug, name: nombreProducto(p.product, lang), priceUsd: Number(p.product.priceUsd), stock: p.product.stock,
     }])),
   );
   // Con fotos reales, el dibujo y las láminas antiguas se retiran: cada pieza

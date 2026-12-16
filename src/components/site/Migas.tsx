@@ -6,7 +6,7 @@ import { getT } from "@/lib/i18n";
 export default async function Migas({ actual }: { actual: string }) {
   const { t } = await getT();
   return (
-    <nav aria-label="Migas de pan" className="migas">
+    <nav aria-label={t("nav.breadcrumb")} className="migas">
       <Link href="/" className="hover:text-navy">{t("nav.home")}</Link>
       <Icon name="chevronRight" size={12} />
       <span aria-current="page" className="text-slate-700">{actual}</span>

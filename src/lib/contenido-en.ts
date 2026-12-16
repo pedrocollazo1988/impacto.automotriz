@@ -367,8 +367,46 @@ export const TEXTO_EN: Record<string, string> = {
   "Carrocería": "Body",
 };
 
+// Textos que el negocio guardó desde el panel con otra redacción que la de
+// fábrica (portada, contacto, servicios). Se traducen igual: el visitante en
+// inglés no debe ver frases sueltas en español.
+Object.assign(TEXTO_EN, {
+  "Las partes, piezas y accesorios correctas": "The right parts, components and accessories",
+  "para tu vehículo, en un solo lugar": "for your vehicle, all in one place",
+  "Entrega en Artemisa y La Habana": "Delivery in Artemisa and Havana",
+  "En 2 provincias por el momento, trabajamos para seguir creciendo juntos": "In 2 provinces for now, and we're working to keep growing together",
+  "Consúltanos por WhatsApp con la marca, modelo y año de tu vehículo, o escríbenos por correo. Te respondemos lo antes posible.": "Message us on WhatsApp with your vehicle's make, model and year, or send us an email. We'll get back to you as soon as possible.",
+  "Servicio de transportación de cargas terrestres": "Land freight transport service",
+});
+
+const normal = (t: string) => t.replace(/\s+/g, " ").trim();
+let INDICE: Map<string, string> | null = null;
+const buscar = (t: string): string | undefined => {
+  if (TEXTO_EN[t] !== undefined) return TEXTO_EN[t];
+  INDICE ??= new Map(Object.entries(TEXTO_EN).map(([k, v]) => [normal(k), v]));
+  return INDICE.get(normal(t));
+};
+
+/** Traduce un texto del contenido. Si no está entero en el diccionario, prueba
+ *  línea a línea y trozo a trozo (los titulares llevan saltos de línea o la
+ *  palabra clave entre asteriscos), conservando esos marcadores. */
 export function enContenido(texto: string, lang: string): string {
-  return lang === "en" ? (TEXTO_EN[texto] ?? texto) : texto;
+  if (lang !== "en" || !texto) return texto;
+  const entero = buscar(texto);
+  if (entero !== undefined) return entero;
+  if (texto.includes("\n")) return texto.split("\n").map((l) => (l.trim() ? enContenido(l, lang) : l)).join("\n");
+  if (texto.includes("*")) {
+    return texto.split(/(\*[^*]+\*)/).map((trozo) => {
+      const marcado = /^\*[^*]+\*$/.test(trozo);
+      const dentro = marcado ? trozo.slice(1, -1) : trozo;
+      if (!dentro.trim()) return trozo;
+      const tr = buscar(dentro);
+      if (tr === undefined) return trozo;
+      const ini = dentro.match(/^\s*/)?.[0] ?? "", fin = dentro.match(/\s*$/)?.[0] ?? "";
+      return marcado ? `*${tr}*` : `${ini}${tr}${fin}`;
+    }).join("");
+  }
+  return texto;
 }
 
 // Etiquetas que solo existen en el panel (nombres de sección, ayudas y campos).
