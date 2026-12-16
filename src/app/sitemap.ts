@@ -1,3 +1,4 @@
+import { FOTOS_DESPIECE } from "@/lib/kvitova-media";
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL as site } from "@/lib/seo";
@@ -78,7 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })),
       ...vehicles.flatMap((v) => [
         { url: `${site}/despiece/${v.slug}`, lastModified: masNuevo(v.createdAt), changeFrequency: "monthly" as const, priority: 0.6 },
-        ...v.diagrams.map((d) => ({ url: `${site}/despiece/${v.slug}/${d.system.slug}`, lastModified: masNuevo(v.createdAt), changeFrequency: "monthly" as const, priority: 0.5 })),
+        ...(FOTOS_DESPIECE[v.slug] ? [] : v.diagrams).map((d) => ({ url: `${site}/despiece/${v.slug}/${d.system.slug}`, lastModified: masNuevo(v.createdAt), changeFrequency: "monthly" as const, priority: 0.5 })),
       ]),
     ];
   } catch (e) {

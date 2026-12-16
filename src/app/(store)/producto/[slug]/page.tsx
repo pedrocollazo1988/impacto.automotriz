@@ -22,7 +22,7 @@ import { waHref } from "@/lib/site";
 import { jsonLd, metaPagina, migas, urlAbsoluta } from "@/lib/seo";
 import { getT } from "@/lib/i18n";
 import VideoPresentacion from "@/components/site/VideoPresentacion";
-import { VEHICULO_KVITOVA, VIDEO_KVITOVA, esTricicloKvitova } from "@/lib/kvitova-media";
+import { FOTOS_DESPIECE, VEHICULO_KVITOVA, VIDEO_KVITOVA, esTricicloKvitova } from "@/lib/kvitova-media";
 import { descripcionProducto, nombreCategoria, nombreMarca, nombreProducto, specsProducto } from "@/lib/datos-i18n";
 export const dynamic = "force-dynamic";
 
@@ -180,7 +180,7 @@ export default async function Producto({ params }: Props) {
                 {p.pins.map((pin) => (
                   <li key={pin.id}>
                     <Link
-                      href={`/despiece/${pin.diagram.vehicle.slug}/${pin.diagram.system.slug}?pieza=${p.sku}`}
+                      href={FOTOS_DESPIECE[pin.diagram.vehicle.slug] ? `/despiece/${pin.diagram.vehicle.slug}?pieza=${p.sku}` : `/despiece/${pin.diagram.vehicle.slug}/${pin.diagram.system.slug}?pieza=${p.sku}`}
                       className="flex items-center gap-2 text-[color:var(--color-action-deep)] hover:underline"
                     >
                       <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[color:var(--color-navy)] font-mono text-[10px] font-bold text-white">{pin.number}</span>

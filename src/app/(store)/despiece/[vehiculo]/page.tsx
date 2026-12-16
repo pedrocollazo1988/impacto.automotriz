@@ -9,7 +9,7 @@ import VehiclePicker from "@/components/despiece/VehiclePicker";
 import { getT } from "@/lib/i18n";
 import { resumenVehiculo, versionVehiculo } from "@/lib/datos-i18n";
 import { enContenido } from "@/lib/contenido-en";
-import DespieceGeneral, { type PiezaGeneral } from "@/components/despiece/DespieceGeneral";
+import DespieceGeneral, { type PiezaGeneral, type RecorteFotoDatos } from "@/components/despiece/DespieceGeneral";
 import { VISTA_GENERAL } from "@/lib/despiece-general";
 import DespieceFotos, { type PiezaCatalogo } from "@/components/despiece/DespieceFotos";
 import { FOTOS_DESPIECE, MODULOS_LATERAL } from "@/lib/kvitova-media";
@@ -73,6 +73,12 @@ export default async function VehiculoDespiece({ params }: Props) {
       slug: p.product.slug, name: p.product.name, priceUsd: Number(p.product.priceUsd), stock: p.product.stock,
     }])),
   );
+  // Con fotos reales, el dibujo y las láminas antiguas se retiran: cada pieza
+  // del catálogo se ilustra con su trozo de foto.
+  const recortes: Record<string, RecorteFotoDatos> = {};
+  fotos?.forEach((f) => f.puntos.forEach((p) => {
+    if (p.sku && !recortes[p.sku]) recortes[p.sku] = { src: f.src, ancho: f.ancho, alto: f.alto, x: p.x, y: p.y };
+  }));
 
   return (
     <div className="container-x py-8">
@@ -107,10 +113,11 @@ export default async function VehiculoDespiece({ params }: Props) {
 
       {vista && piezas.length > 0 && (
         <section className="mb-12" aria-label={t("parts.generalTitle")}>
-          <DespieceGeneral vehicleSlug={v.slug} image={vista.image} piezas={piezas} />
+          <DespieceGeneral vehicleSlug={v.slug} image={vista.image} piezas={piezas} sinDibujo={!!fotos} recortes={recortes} />
         </section>
       )}
 
+      {!fotos && <>
       {vista && piezas.length > 0 && <h2 className="mb-3 font-display text-xl font-extrabold text-navy">{t("parts.sheetsTitle")}</h2>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {v.diagrams.map((d) => {
@@ -145,6 +152,8 @@ export default async function VehiculoDespiece({ params }: Props) {
           );
         })}
       </div>
+
+      </>}
 
       {otros.length > 0 && (
         <section className="mt-10">

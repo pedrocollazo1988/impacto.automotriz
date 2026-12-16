@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/brand/Icon";
@@ -25,7 +25,16 @@ export type PiezaGeneral = {
   };
 };
 
-type Props = { vehicleSlug: string; image: string; piezas: PiezaGeneral[] };
+/** Trozo de una foto real del vehículo donde se ve la pieza. */
+export type RecorteFotoDatos = { src: string; ancho: number; alto: number; x: number; y: number };
+
+type Props = {
+  vehicleSlug: string; image: string; piezas: PiezaGeneral[];
+  /** Sin el dibujo general: solo el catálogo de componentes, con fotos reales. */
+  sinDibujo?: boolean;
+  /** Recorte de la foto real de cada pieza, por referencia. */
+  recortes?: Record<string, RecorteFotoDatos>;
+};
 
 const ZOOM_MIN = 1, ZOOM_MAX = 3, ZOOM_PASO = 0.5;
 
@@ -35,7 +44,7 @@ const conFoto = (src: string | null) => !!src && !src.endsWith("placeholder.svg"
 // ficha de la pieza elegida al lado y, debajo, el catálogo de componentes con
 // filtro por familia. Al elegir una pieza en cualquiera de los tres sitios se
 // marca en los otros dos.
-export default function DespieceGeneral({ vehicleSlug, image, piezas }: Props) {
+export default function DespieceGeneral({ vehicleSlug, image, piezas, sinDibujo = false, recortes = {} }: Props) {
   const { t, lang } = usePreferences();
   const { items, add } = useCart();
   const [activa, setActiva] = useState<number | null>(null);
@@ -106,9 +115,18 @@ export default function DespieceGeneral({ vehicleSlug, image, piezas }: Props) {
     add(p.product.id, 1, variante?.id ?? null, stock);
   };
 
+  // Miniatura de una pieza sin foto propia: su recorte de la foto real del
+  // vehículo o, con el dibujo a la vista, su recorte del dibujo.
+  const miniatura = (p: PiezaGeneral) => {
+    const r = recortes[p.product.sku];
+    if (r) return <RecorteFoto {...r} />;
+    if (!sinDibujo) return <RecorteDibujo image={p.detalle.image} x={p.detalle.ax} y={p.detalle.ay} />;
+    return <span aria-hidden className="absolute inset-0 grid place-items-center bg-slate-50 text-slate-300"><Icon name="box" size={34} /></span>;
+  };
+
   return (
     <div>
-      <div ref={visor} className="grid scroll-mt-28 gap-5 lg:grid-cols-12 lg:items-start">
+      {!sinDibujo && <div ref={visor} className="grid scroll-mt-28 gap-5 lg:grid-cols-12 lg:items-start">
         {/* ── Dibujo ── */}
         <div className="lg:col-span-8">
           <div className="adm-panel overflow-hidden">
@@ -210,14 +228,14 @@ export default function DespieceGeneral({ vehicleSlug, image, piezas }: Props) {
             )}
           </div>
         </aside>
-      </div>
+      </div>}
 
       {/* ── Catálogo de componentes ── */}
-      <section className="mt-10" aria-labelledby="catalogo-componentes">
+      <section className={sinDibujo ? "" : "mt-10"} aria-labelledby="catalogo-componentes">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="catalogo-componentes" className="font-display text-2xl font-extrabold text-navy">{t("parts.componentsTitle")}</h2>
-            <p className="mt-0.5 text-sm text-slate-500">{t("parts.componentsText").replace("{n}", String(lista.length))}</p>
+            <p className="mt-0.5 text-sm text-slate-500">{t(sinDibujo ? "parts.componentsTextPhotos" : "parts.componentsText").replace("{n}", String(lista.length))}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <label className="sr-only" htmlFor="familia">{t("parts.family")}</label>
@@ -233,7 +251,7 @@ export default function DespieceGeneral({ vehicleSlug, image, piezas }: Props) {
                   aria-pressed={modo === m}
                   className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${modo === m ? "bg-[color:var(--color-navy)] text-white" : "text-slate-600 hover:text-navy"}`}
                 >
-                  <Icon name={m === "foto" ? "image" : "ruler"} size={13} /> {t(m === "foto" ? "parts.withPhoto" : "parts.inDiagram")}
+                  <Icon name={m === "foto" ? "image" : sinDibujo ? "grid" : "ruler"} size={13} /> {t(m === "foto" ? "parts.withPhoto" : sinDibujo ? "parts.inList" : "parts.inDiagram")}
                 </button>
               ))}
             </div>
@@ -247,7 +265,8 @@ export default function DespieceGeneral({ vehicleSlug, image, piezas }: Props) {
               const { libre } = stockDe(p);
               return (
                 <li key={p.number}>
-                  <button
+                  <Tarjeta
+                    href={sinDibujo ? `/producto/${p.product.slug}` : null}
                     onClick={() => elegir(p, true)}
                     className={`adm-panel group flex h-full w-full flex-col overflow-hidden text-left transition hover:-translate-y-0.5 hover:shadow-lg ${on ? "ring-2 ring-[color:var(--color-action)]" : ""}`}
                   >
@@ -255,7 +274,7 @@ export default function DespieceGeneral({ vehicleSlug, image, piezas }: Props) {
                       {conFoto(p.product.image) ? (
                         <Image src={p.product.image!} alt={p.product.name} fill sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 25vw" className="object-cover" />
                       ) : (
-                        <RecorteDibujo image={p.detalle.image} x={p.detalle.ax} y={p.detalle.ay} />
+                        miniatura(p)
                       )}
                       <span className="absolute left-2 top-2 grid h-7 w-7 place-items-center rounded-full border border-[color:var(--color-navy)] bg-white text-xs font-bold text-navy">{p.number}</span>
                     </span>
@@ -270,7 +289,7 @@ export default function DespieceGeneral({ vehicleSlug, image, piezas }: Props) {
                         </span>
                       </span>
                     </span>
-                  </button>
+                  </Tarjeta>
                 </li>
               );
             })}
@@ -295,16 +314,22 @@ export default function DespieceGeneral({ vehicleSlug, image, piezas }: Props) {
                   return (
                     <tr key={p.number} className={on ? "bg-[color:var(--color-action)]/8" : "hover:bg-slate-50"}>
                       <td className="px-3 py-2">
-                        <button onClick={() => elegir(p, true)} className="grid h-7 w-7 place-items-center rounded-full border border-[color:var(--color-navy)] text-xs font-bold text-navy hover:bg-[color:var(--color-navy)] hover:text-white" aria-label={t("parts.locate").replace("{n}", String(p.number))}>
-                          {p.number}
-                        </button>
+                        {sinDibujo ? (
+                          <span className="grid h-7 w-7 place-items-center rounded-full border border-[color:var(--color-navy)] text-xs font-bold text-navy">{p.number}</span>
+                        ) : (
+                          <button onClick={() => elegir(p, true)} className="grid h-7 w-7 place-items-center rounded-full border border-[color:var(--color-navy)] text-xs font-bold text-navy hover:bg-[color:var(--color-navy)] hover:text-white" aria-label={t("parts.locate").replace("{n}", String(p.number))}>
+                            {p.number}
+                          </button>
+                        )}
                       </td>
                       <td className="px-3 py-2">
                         <Link href={`/producto/${p.product.slug}`} className="font-semibold text-navy hover:underline">{p.product.name}</Link>
                         <p className="font-mono text-[11px] text-slate-400">{p.product.sku}</p>
                       </td>
                       <td className="px-3 py-2 text-xs text-slate-500">
-                        <Link href={`/despiece/${vehicleSlug}/${p.system.slug}?pieza=${p.product.sku}`} className="hover:text-navy hover:underline">{enContenido(p.system.name, lang)}</Link>
+                        {sinDibujo ? enContenido(p.system.name, lang) : (
+                          <Link href={`/despiece/${vehicleSlug}/${p.system.slug}?pieza=${p.product.sku}`} className="hover:text-navy hover:underline">{enContenido(p.system.name, lang)}</Link>
+                        )}
                       </td>
                       <td className="px-3 py-2 text-right font-mono text-xs font-bold text-navy">{money(p.product.priceUsd)}</td>
                       <td className={`px-3 py-2 text-right text-xs font-semibold ${libre > 0 ? "text-emerald-700" : "text-red-700"}`}>
@@ -324,6 +349,29 @@ export default function DespieceGeneral({ vehicleSlug, image, piezas }: Props) {
         )}
       </section>
     </div>
+  );
+}
+
+// Tarjeta del catálogo: enlace a la ficha del producto o botón que la marca en el dibujo.
+function Tarjeta({ href, onClick, className, children }: { href: string | null; onClick: () => void; className: string; children: ReactNode }) {
+  return href
+    ? <Link href={href} className={className}>{children}</Link>
+    : <button onClick={onClick} className={className}>{children}</button>;
+}
+
+// Recorte de una foto real del vehículo, ampliado y centrado en la pieza
+// (marco 4:3). Las fotos tienen el fondo blanco, así que el borde no se nota.
+function RecorteFoto({ src, ancho, alto, x, y }: RecorteFotoDatos) {
+  const k = 2.2;
+  const left = 50 - x * k;
+  const top = 50 - y * k * (alto / ancho) / 0.75;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src} alt="" aria-hidden loading="lazy" decoding="async"
+      className="absolute max-w-none select-none bg-white"
+      style={{ width: `${k * 100}%`, left: `${left}%`, top: `${top}%` }}
+    />
   );
 }
 

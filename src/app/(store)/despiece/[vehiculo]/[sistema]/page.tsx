@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { FOTOS_DESPIECE } from "@/lib/kvitova-media";
 import type { Metadata } from "next";
 import { getDiagram } from "@/lib/despiece";
 import Icon from "@/components/brand/Icon";
@@ -9,7 +10,7 @@ import { enContenido } from "@/lib/contenido-en";
 import { nombreProducto, versionVehiculo } from "@/lib/datos-i18n";
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ vehiculo: string; sistema: string }> };
+type Props = { params: Promise<{ vehiculo: string; sistema: string }>; searchParams: Promise<{ pieza?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { t, lang } = await getT();
@@ -31,9 +32,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function LaminaDespiece({ params }: Props) {
-  const { t, lang } = await getT();
+export default async function LaminaDespiece({ params, searchParams }: Props) {
   const { vehiculo, sistema } = await params;
+  // Los vehículos con despiece sobre fotos reales ya no usan las láminas
+  // dibujadas: los enlaces antiguos llevan a la página del vehículo.
+  if (FOTOS_DESPIECE[vehiculo]) {
+    const pieza = (await searchParams).pieza;
+    redirect(`/despiece/${vehiculo}${pieza ? `?pieza=${encodeURIComponent(pieza)}` : ""}`);
+  }
+  const { t, lang } = await getT();
   const d = await getDiagram(vehiculo, sistema);
   if (!d) notFound();
   const sistemaEn = enContenido(d.system.name, lang);

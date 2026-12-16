@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Icon from "@/components/brand/Icon";
 import { usePreferences } from "@/components/site/Preferences";
@@ -40,6 +40,15 @@ export default function DespieceFotos({ fotos, piezas, modulos }: Props) {
     setPunto(i);
     if (i != null && window.innerWidth < 1024) setTimeout(() => ficha.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
   };
+  // Enlace directo con ?pieza=REF: abre la foto donde sale esa pieza y la marca.
+  useEffect(() => {
+    const sku = new URLSearchParams(window.location.search).get("pieza");
+    if (!sku) return;
+    const f = fotos.findIndex((x) => x.puntos.some((p) => p.sku === sku));
+    if (f < 0) return;
+    setActual(f);
+    setPunto(fotos[f].puntos.findIndex((p) => p.sku === sku));
+  }, [fotos]);
   const cambiarFoto = (i: number) => { setActual(i); setPunto(null); setSeparado(false); };
 
   return (
@@ -67,7 +76,7 @@ export default function DespieceFotos({ fotos, piezas, modulos }: Props) {
             )}
           </div>
 
-          <div className={`relative flex justify-center bg-slate-50 ${verSeparado ? "px-2 py-8 sm:px-6" : ""}`}>
+          <div className={`relative flex justify-center bg-white ${verSeparado ? "px-2 py-8 sm:px-6" : ""}`}>
             <div
               className={`relative ${vertical ? "w-full max-w-[26rem]" : "w-full"} transition-transform duration-500 ${verSeparado ? "scale-[0.86]" : ""}`}
               style={{ aspectRatio: `${foto.ancho} / ${foto.alto}` }}
@@ -79,7 +88,7 @@ export default function DespieceFotos({ fotos, piezas, modulos }: Props) {
                   return (
                     <div
                       key={m.nombre.es}
-                      className="absolute inset-y-0 overflow-hidden rounded-lg shadow-xl ring-1 ring-slate-200 transition-transform duration-500 ease-out"
+                      className="absolute inset-y-0 overflow-hidden border-x border-dashed border-slate-200 transition-transform duration-500 ease-out"
                       style={{ left: `${m.desde}%`, width: `${ancho}%`, transform: `translate(${mover}%, ${i % 2 ? -4 : 3}%)` }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
