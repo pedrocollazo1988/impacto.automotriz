@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && node scripts/migrar.mjs && next build",
+    "build": "prisma generate && node scripts/medios-remotos.mjs && node scripts/migrar.mjs && next build",
     "start": "next start",
     "typecheck": "prisma generate && tsc --noEmit",
     "db:migrate": "prisma migrate dev",
