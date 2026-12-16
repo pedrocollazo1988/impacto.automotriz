@@ -25,6 +25,23 @@ const config: NextConfig = {
   },
   // URLs cortas de imagen (ver src/lib/cargador-imagen.ts): /img/<ancho>/<calidad>/<ruta>
   // es el mismo optimizador de Next con menos bytes en cada srcset.
+  // Hostinger (CDN + Passenger) devuelve 404 a algunos navegadores cuando la
+  // ruta del chunk lleva corchetes (app/(store)/producto/%5Bslug%5D/page-….js)
+  // y la página cae en «Algo no salió bien». En el navegador los chunks de las
+  // rutas dinámicas se llaman sin corchetes; el resto queda igual.
+  webpack(cfg, { isServer, dev }) {
+    if (!isServer && !dev) {
+      const original = cfg.output.filename;
+      cfg.output.filename = (datos: { chunk?: { name?: string | null } }) => {
+        const nombre = datos.chunk?.name ?? "";
+        if (/[[\]]/.test(nombre)) {
+          return `static/chunks/${nombre.replace(/[[\]]/g, "_")}-[contenthash].js`;
+        }
+        return typeof original === "function" ? original(datos) : original;
+      };
+    }
+    return cfg;
+  },
   async rewrites() {
     return [{ source: "/img/:w/:q/:path*", destination: "/_next/image?url=/:path*&w=:w&q=:q" }];
   },
