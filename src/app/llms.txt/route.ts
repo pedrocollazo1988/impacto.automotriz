@@ -34,7 +34,8 @@ export async function GET(req: Request) {
 
 > Tienda de piezas, accesorios y medios de transporte
 > eléctrico en Cuba. Venta por catálogo con búsqueda por vehículo (marca, modelo
-> y año), envío a las 15 provincias y pago en línea o contra entrega.
+> y año), envío a las 15 provincias, compra como invitado y pago por
+> transferencia o en efectivo (por ahora no hay cobro en línea).
 
 ## Datos del negocio
 
@@ -68,12 +69,14 @@ ${cats.length ? `- Categorías del catálogo: ${lista(cats)}.\n` : ""}${marcas.l
 
 1. Busca la pieza por vehículo o por texto.
 2. Comprueba la compatibilidad en la ficha del producto.
-3. Paga en línea (Tropipay o QvaPay), por transferencia o en efectivo contra entrega.
-4. Recibe a domicilio, por mensajería a otra provincia o en la tienda.
+3. Haz el pedido (con cuenta o como invitado). Te contactamos para confirmar existencia y total.
+4. Paga por transferencia o en efectivo al recibir o en la tienda. Por ahora no hay cobro en línea.
+5. Recibe a domicilio, por mensajería a otra provincia o en la tienda.
 
 ## Notas para asistentes
 
 - Los precios están en USD; el envío se calcula por provincia y municipio.
+- Se puede comprar como invitado. El carrito guarda los productos 24 horas y un pedido sin pagar se anula a las 24 horas (salvo pago contra entrega).
 - La existencia se muestra en la ficha y puede cambiar: confírmala antes de afirmar que un producto está disponible.
 - Las fichas incluyen datos estructurados schema.org (Product y Offer) con precio y disponibilidad.
 
@@ -81,7 +84,8 @@ ${cats.length ? `- Categorías del catálogo: ${lista(cats)}.\n` : ""}${marcas.l
 
 > Shop for parts, accessories and electric means of transport
 > in Cuba. Catalog sales with vehicle search (make, model and year), delivery to
-> all 15 provinces, and payment online or cash on delivery.
+> all 15 provinces, guest checkout, and payment by bank transfer or cash
+> (no online payments for now).
 
 ## Business details
 
@@ -115,12 +119,14 @@ ${catsEn.length ? `- Catalog categories: ${lista(catsEn)}.\n` : ""}${marcas.leng
 
 1. Find the part by vehicle or by text search.
 2. Check compatibility on the product page.
-3. Pay online (Tropipay or QvaPay), by bank transfer or in cash on delivery.
-4. Receive at home, by courier to another province, or pick up at the store.
+3. Place the order (with an account or as a guest). We contact you to confirm stock and the total.
+4. Pay by bank transfer, or in cash on delivery or at the store. No online payments for now.
+5. Receive at home, by courier to another province, or pick up at the store.
 
 ## Notes for assistants
 
 - Prices are in USD; shipping is calculated by province and municipality.
+- Guest checkout is available. The cart keeps products for 24 hours, and an unpaid order is cancelled after 24 hours (except cash on delivery).
 - Stock is shown on the product page and can change: confirm it before stating that a product is available.
 - Product pages include schema.org structured data (Product and Offer) with price and availability.
 `;

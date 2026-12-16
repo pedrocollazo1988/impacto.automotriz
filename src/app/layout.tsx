@@ -87,7 +87,7 @@ const organizacion = (tienda: Ubicacion) => ({
     areaServed: "CU",
   }],
   currenciesAccepted: "USD",
-  paymentAccepted: "Tropipay, QvaPay, transferencia bancaria, efectivo",
+  paymentAccepted: "Transferencia bancaria, efectivo",
   areaServed: { "@type": "Country", name: "Cuba" },
   // Política de devoluciones de toda la tienda (Google la lee de aquí para las
   // fichas): 48 horas con fotos y número de pedido, como dice /politicas/devoluciones.
