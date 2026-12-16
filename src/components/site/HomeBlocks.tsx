@@ -1,5 +1,5 @@
 import { usd } from "@/lib/dinero";
-import Image from "next/image";
+import Image from "@/components/Foto"; // next/image con URLs cortas
 import Link from "next/link";
 import Icon from "@/components/brand/Icon";
 import ProductCard, { type CardProduct } from "@/components/ProductCard";

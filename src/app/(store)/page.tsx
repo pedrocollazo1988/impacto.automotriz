@@ -1,7 +1,7 @@
 import { usd } from "@/lib/dinero";
 import Link from "next/link";
 import CierreCta from "@/components/site/CierreCta";
-import Image from "next/image";
+import Image from "@/components/Foto"; // next/image con URLs cortas
 import { prisma } from "@/lib/prisma";
 import { getBrandsCached, getCategoriesCached } from "@/lib/catalog";
 import Icon from "@/components/brand/Icon";

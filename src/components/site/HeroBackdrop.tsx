@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/Foto"; // next/image con URLs cortas
 import { useEffect, useState } from "react";
 
 const INTERVALO = 5500;

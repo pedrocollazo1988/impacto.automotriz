@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { ANCHOS_DISPOSITIVO, ANCHOS_IMAGEN } from "./src/lib/anchos-imagen";
 const config: NextConfig = {
   poweredByHeader: false,
   images: {
@@ -11,8 +12,6 @@ const config: NextConfig = {
       { protocol: "https", hostname: "impactoautomotriz.com" },
       { protocol: "https", hostname: "www.impactoautomotriz.com" },
     ],
-    // Escalones más finos en la zona móvil: sin 320/360/420 el navegador salta
-    // de 256 a 384 px y descarga hasta un 40 % más de bytes de los necesarios.
     // AVIF pesa ~22 % menos que WebP en estas fotos; el navegador elige por
     // Accept y los navegadores viejos siguen recibiendo WebP.
     formats: ["image/avif", "image/webp"],
@@ -20,8 +19,14 @@ const config: NextConfig = {
     // fotos se vuelven a descargar enteras. Son assets que no cambian de
     // contenido (si cambia el producto, cambia el nombre del archivo).
     minimumCacheTTL: 2678400,
-    deviceSizes: [320, 360, 420, 480, 640, 768, 1024, 1280, 1920, 3840],
-    imageSizes: [16, 32, 48, 64, 96, 128, 192, 256, 384],
+    // Ver src/lib/anchos-imagen.ts: la lupa de la ficha usa la misma lista.
+    deviceSizes: ANCHOS_DISPOSITIVO,
+    imageSizes: ANCHOS_IMAGEN,
+  },
+  // URLs cortas de imagen (ver src/lib/cargador-imagen.ts): /img/<ancho>/<calidad>/<ruta>
+  // es el mismo optimizador de Next con menos bytes en cada srcset.
+  async rewrites() {
+    return [{ source: "/img/:w/:q/:path*", destination: "/_next/image?url=/:path*&w=:w&q=:q" }];
   },
   async headers() {
     // CSP: Next inyecta scripts inline con nonce en el HTML, pero el nonce cambia

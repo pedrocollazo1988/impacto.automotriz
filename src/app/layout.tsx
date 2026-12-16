@@ -5,7 +5,7 @@ import { SITE, WHATSAPP, telefono } from "@/lib/site";
 import { SITE_URL, jsonLd } from "@/lib/seo";
 import { PreferencesProvider } from "@/components/site/Preferences";
 import { getLang, getT } from "@/lib/i18n";
-import { DICCIONARIO } from "@/lib/i18n-dict";
+import { diccionarioGlobal } from "@/lib/i18n-cliente";
 import { getUbicacionTienda } from "@/lib/ubicacion-server";
 import { calleDe, type Ubicacion } from "@/lib/ubicacion";
 
@@ -151,7 +151,6 @@ const sitioWeb = {
 
 // Los textos del panel (adm.*) se quedan fuera: los añade app/admin/layout.tsx.
 // En la tienda eran casi la mitad del diccionario y engordaban cada página.
-const sinPanel = (d: Record<string, string>) => Object.fromEntries(Object.entries(d).filter(([k]) => !k.startsWith("adm.")));
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // El idioma viaja en la cookie para que el primer HTML salga ya traducido:
@@ -163,7 +162,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Antes de pintar: evita el destello blanco al entrar en modo noche. */}
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem("theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}})()` }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([empresa(tienda), organizacion(tienda), sitioWeb]) }} />
-        <PreferencesProvider initialLang={lang} dict={sinPanel(lang === "es" ? DICCIONARIO.es : { ...DICCIONARIO.es, ...DICCIONARIO.en })}>{children}</PreferencesProvider>
+        <PreferencesProvider initialLang={lang} dict={diccionarioGlobal(lang)}>{children}</PreferencesProvider>
       </body>
     </html>
   );

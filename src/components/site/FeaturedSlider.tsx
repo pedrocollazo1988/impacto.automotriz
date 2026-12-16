@@ -1,7 +1,7 @@
 "use client";
 import { usd } from "@/lib/dinero";
 
-import Image from "next/image";
+import Image from "@/components/Foto"; // next/image con URLs cortas
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "@/components/brand/Icon";
@@ -29,6 +29,15 @@ export default function FeaturedSlider({ slides }: { slides: Slide[] }) {
   const n = slides.length;
 
   const ir = useCallback((k: number) => setI(((k % n) + n) % n), [n]);
+  // Las fotos de una diapositiva se pintan cuando está a la vista o es la
+  // siguiente/anterior (así ya están cargadas al llegar). El HTML inicial solo
+  // lleva las de las dos primeras: el resto eran ~15 KB de srcset que nadie veía
+  // y que pagaba cada agente de IA que lee la portada. Los textos y enlaces de
+  // todas las diapositivas sí van en el HTML.
+  const [vistas, setVistas] = useState<Set<number>>(() => new Set([0, 1, n - 1]));
+  useEffect(() => {
+    setVistas((v) => (v.has(i) && v.has((i + 1) % n) && v.has((i - 1 + n) % n) ? v : new Set([...v, i, (i + 1) % n, (i - 1 + n) % n])));
+  }, [i, n]);
 
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
@@ -113,6 +122,7 @@ export default function FeaturedSlider({ slides }: { slides: Slide[] }) {
           {slides.map((s, k) => {
             const [principal, ...resto] = s.productos;
             const visible = k === i;
+            const conFotos = vistas.has(k);
             return (
               <div
                 key={s.slug}
@@ -154,7 +164,7 @@ export default function FeaturedSlider({ slides }: { slides: Slide[] }) {
 
                 {/* Vitrina de productos */}
                 <div className="grid grid-cols-3 grid-rows-2 gap-2 p-4 pt-2 sm:gap-3 sm:p-6 md:p-6 md:pl-0">
-                  {principal && (
+                  {principal && conFotos && (
                     <Link href={`/producto/${principal.slug}`} tabIndex={-1} className="group relative col-span-2 row-span-2 aspect-square overflow-hidden rounded-2xl bg-white md:aspect-auto md:min-h-[300px] lg:min-h-[340px]">
                       <Image src={principal.img} alt={principal.nombre} fill sizes="(max-width:768px) 62vw, 36vw" priority={k === 0}
                         className="object-cover transition-transform duration-700 group-hover:scale-105" unoptimized={principal.img.endsWith(".svg")} />
@@ -165,7 +175,7 @@ export default function FeaturedSlider({ slides }: { slides: Slide[] }) {
                       )}
                     </Link>
                   )}
-                  {resto.slice(0, 2).map((p) => (
+                  {conFotos && resto.slice(0, 2).map((p) => (
                     <Link key={p.slug} href={`/producto/${p.slug}`} tabIndex={visible ? 0 : -1} aria-label={`${p.nombre} · ${usd(p.precio)} USD`}
                       className="group relative aspect-square overflow-hidden rounded-2xl bg-white md:aspect-auto">
                       <Image src={p.img} alt="" fill sizes="(max-width:768px) 30vw, 18vw" className="object-cover transition-transform duration-700 group-hover:scale-105" unoptimized={p.img.endsWith(".svg")} />

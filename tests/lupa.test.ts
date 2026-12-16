@@ -58,8 +58,8 @@ describe("origenEn", () => {
 
 describe("anchoParaZoom", () => {
   it("pide el escalón siguiente al tamaño que se dibuja", () => {
-    // 400 px CSS a 2x y densidad 1 = 800 px reales -> escalón 1024.
-    expect(anchoParaZoom(400, 2, 1)).toBe(1024);
+    // 400 px CSS a 2x y densidad 1 = 800 px reales -> escalón 828.
+    expect(anchoParaZoom(400, 2, 1)).toBe(828);
   });
 
   it("tiene en cuenta la densidad de pantalla", () => {

@@ -101,6 +101,26 @@
 }
 
 @layer components {
+  /* Tarjeta de producto (components/ProductCard). Las clases de maquetación
+     viven aquí y no repetidas en cada tarjeta: la portada pinta ~45 tarjetas y
+     cada clase viaja dos veces (HTML y payload de React). Los colores que el
+     modo noche reasigna por nombre de utilidad (bg-white, text-slate-500…)
+     siguen en el JSX. */
+  .pc { @apply relative flex h-full flex-col rounded-xl border border-transparent p-2.5 transition duration-200 hover:border-slate-200 hover:shadow-[0_12px_32px_-16px_rgb(2_27_72_/_0.35)] sm:p-3; }
+  .pc-media { @apply relative aspect-square overflow-hidden rounded-lg bg-[color:var(--color-canvas)]; }
+  .pc-img { @apply object-cover transition-transform duration-500 group-hover:scale-[1.04]; }
+  .pc-tags { @apply absolute left-2 top-2 flex flex-col items-start gap-1.5; }
+  .pc-body { @apply flex flex-1 flex-col px-0.5 pt-3; }
+  .pc-brand { @apply truncate text-[11px] font-bold uppercase tracking-wide; }
+  /* El color va aquí y no como utilidad: una utilidad text-slate-800 ganaría al
+     group-hover de la capa components. En modo noche manda la regla de los h3. */
+  .pc-name { @apply mt-0.5 line-clamp-2 text-sm leading-snug text-slate-800 transition group-hover:text-[color:var(--color-action)]; }
+  .pc-price { @apply font-display text-[1.35rem] font-extrabold leading-none sm:text-2xl; }
+  .pc-stock { @apply mt-1.5 flex items-center gap-1 text-xs font-medium; }
+  .pc-dot { @apply inline-block h-1.5 w-1.5 rounded-full; }
+}
+
+@layer components {
   .container-x { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: 1rem; }
 
   /* Antetítulo: versalitas cortas en la fuente de texto, como las etiquetas
@@ -518,3 +538,8 @@
 @keyframes intro-salida { to { opacity: 0; visibility: hidden; } }
 html[data-sin-intro] .intro-ia { display: none; }
 @media (prefers-reduced-motion: reduce) { .intro-ia { display: none; } }
+
+/* Iconos (components/brand/Icon). Fuera de @layer a propósito: así gana a las
+   utilidades de Tailwind igual que antes ganaban los atributos y el style en
+   línea que llevaba cada <svg>. */
+.ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; shape-rendering: geometricPrecision; display: inline-block; vertical-align: -0.125em; flex-shrink: 0; }

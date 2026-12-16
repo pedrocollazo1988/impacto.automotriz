@@ -1,6 +1,6 @@
 import { usd } from "@/lib/dinero";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/Foto"; // next/image con URLs cortas
 import Icon from "@/components/brand/Icon";
 import CardVideo from "@/components/CardVideo";
 import { tieneVista360 } from "@/lib/vista360";
@@ -44,14 +44,14 @@ export default async function ProductCard({ p, priority = false }: { p: CardProd
   // al pasar el ratón aparece el borde y una sombra suave, sin saltos.
   const linea = p.brand ? nombreMarca(p.brand, lang) : eyebrow;
   return (
-    <Link href={`/producto/${p.slug}`} className="group relative flex h-full flex-col rounded-xl border border-transparent bg-white p-2.5 transition duration-200 hover:border-slate-200 hover:shadow-[0_12px_32px_-16px_rgb(2_27_72_/_0.35)] sm:p-3">
-      <div className="relative aspect-square overflow-hidden rounded-lg bg-[color:var(--color-canvas)]">
+    <Link href={`/producto/${p.slug}`} className="pc group bg-white">
+      <div className="pc-media">
         {video ? (
           <CardVideo src={video} poster={img} alt={nombre} />
         ) : (
-          <Image src={img} alt={nombre} fill sizes="(max-width:640px) 46vw, (max-width:1024px) 30vw, 240px" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" unoptimized={img.endsWith(".svg")} priority={priority} />
+          <Image src={img} alt={nombre} fill sizes="(max-width:640px) 46vw, (max-width:1024px) 30vw, 240px" className="pc-img" unoptimized={img.endsWith(".svg")} priority={priority} />
         )}
-        <div className="absolute left-2 top-2 flex flex-col items-start gap-1.5">
+        <div className="pc-tags">
           {ahorro > 0 && <span className="tag-save">{t("card.save").replace("{n}", usd(ahorro))}</span>}
           {p.stock <= 0 && <span className="badge bg-slate-900/85 text-white">{t("card.outOfStock")}</span>}
           {low && <span className="badge bg-white/95 text-amber-700">{t("card.lowStock")} {p.stock}</span>}
@@ -65,16 +65,16 @@ export default async function ProductCard({ p, priority = false }: { p: CardProd
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col px-0.5 pt-3">
-        <span className="truncate text-[11px] font-bold uppercase tracking-wide text-slate-500">{linea}</span>
-        <h3 className="mt-0.5 line-clamp-2 text-sm leading-snug text-slate-800 transition group-hover:text-[color:var(--color-action)]">{nombre}</h3>
+      <div className="pc-body">
+        <span className="pc-brand text-slate-500">{linea}</span>
+        <h3 className="pc-name">{nombre}</h3>
         <div className="mt-auto pt-2.5">
           {off > 0 && <s className="block text-xs text-slate-500">{usd(antes)} USD</s>}
-          <span className={`font-display text-[1.35rem] font-extrabold leading-none sm:text-2xl ${off > 0 ? "text-[color:var(--color-emphasis-ink)]" : "text-navy"}`}>
+          <span className={`pc-price ${off > 0 ? "text-[color:var(--color-emphasis-ink)]" : "text-navy"}`}>
             {usd(precio)} <span className="text-xs font-bold text-slate-500">USD</span>
           </span>
-          <p className={`mt-1.5 flex items-center gap-1 text-xs font-medium ${p.stock > 0 ? "text-emerald-700" : "text-red-600"}`}>
-            <span className={`inline-block h-1.5 w-1.5 rounded-full ${p.stock > 0 ? "bg-[color:var(--color-ok)]" : "bg-red-500"}`} />
+          <p className={`pc-stock ${p.stock > 0 ? "text-emerald-700" : "text-red-600"}`}>
+            <span className={`pc-dot ${p.stock > 0 ? "bg-[color:var(--color-ok)]" : "bg-red-500"}`} />
             {p.stock > 0 ? t("card.inStock") : t("card.outOfStock")}
           </p>
         </div>

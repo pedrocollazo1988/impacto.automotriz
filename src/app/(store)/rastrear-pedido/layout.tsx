@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getT } from "@/lib/i18n";
+import TextosSeccion from "@/components/site/TextosSeccion";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -11,5 +12,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <TextosSeccion seccion="rastrear-pedido">{children}</TextosSeccion>;
 }

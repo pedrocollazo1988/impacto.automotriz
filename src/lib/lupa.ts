@@ -1,3 +1,4 @@
+import { ANCHOS_DISPOSITIVO } from "./anchos-imagen";
 // Módulo puro de la lupa. Vive aparte del componente para poder probar los
 // topes y la velocidad sin navegador.
 
@@ -37,6 +38,5 @@ export function origenEn(x: number, y: number, ancho: number, alto: number) {
 // a 4x la deja borrosa: con la lupa se pide la imagen a su tamaño natural.
 export function anchoParaZoom(anchoVisibleCss: number, zoom: number, dpr = 1): number {
   const px = anchoVisibleCss * zoom * dpr;
-  const escalones = [320, 360, 420, 480, 640, 768, 1024, 1280, 1920, 3840];
-  return escalones.find((e) => e >= px) ?? 3840;
+  return ANCHOS_DISPOSITIVO.find((e) => e >= px) ?? ANCHOS_DISPOSITIVO[ANCHOS_DISPOSITIVO.length - 1];
 }

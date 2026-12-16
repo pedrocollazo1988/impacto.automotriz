@@ -72,24 +72,15 @@ const paths: Record<string, React.ReactNode> = {
 /** Nombres válidos, para que el panel ofrezca un selector en vez de texto libre. */
 export const NOMBRES_ICONO = Object.keys(paths);
 
+// Los atributos comunes (trazo, relleno, alineación) van en la clase .ic de
+// globals.css y no repetidos en cada <svg>: la portada pinta ~90 iconos y cada
+// uno viaja dos veces (HTML y payload de React), ~30 KB que pagaban el móvil y
+// cualquier agente de IA que lea la página. .ic va fuera de las capas de
+// Tailwind para que gane, igual que antes ganaba el style en línea.
 export default function Icon({ name, size = "1em", strokeWidth = 2, className, style, ...rest }: { name: keyof typeof paths | string; size?: number | string; strokeWidth?: number } & SVGProps<SVGSVGElement>) {
+  const estilo = strokeWidth !== 2 ? { strokeWidth, ...style } : style;
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      shapeRendering="geometricPrecision"
-      aria-hidden="true"
-      focusable="false"
-      className={className ? `shrink-0 ${className}` : "shrink-0"}
-      style={{ display: "inline-block", verticalAlign: "-0.125em", ...style }}
-      {...rest}
-    >
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className={className ? `ic ${className}` : "ic"} style={estilo} {...rest}>
       {paths[name] ?? paths.info}
     </svg>
   );
