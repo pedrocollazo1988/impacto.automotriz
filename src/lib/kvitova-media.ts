@@ -50,6 +50,12 @@ export type FotoDespiece = {
   alto: number;
   titulo: { es: string; en: string };
   puntos: PuntoFoto[];
+  /**
+   * Ventana de la foto que se muestra, en % [x0, y0, x1, y1], para no enseñar
+   * el blanco sobrante alrededor del vehículo. Los puntos siguen en % de la
+   * foto entera.
+   */
+  encuadre?: [number, number, number, number];
 };
 
 const n = (es: string, en: string) => ({ es, en });
@@ -57,37 +63,37 @@ const n = (es: string, en: string) => ({ es, en });
 export const FOTOS_DESPIECE: Record<string, FotoDespiece[]> = {
   [VEHICULO_KVITOVA]: [
     {
-      id: "lateral", src: "/kvitova/despiece-lateral.webp?v=blanco", ancho: 1020, alto: 765,
+      id: "lateral", src: "/kvitova/despiece-lateral.webp?v=blanco", ancho: 1020, alto: 765, encuadre: [0, 24, 100, 95],
       titulo: n("Lateral", "Side"),
       puntos: [
-        { x: 31, y: 45, sku: "KVI-CAR-01", nombre: n("Tolva de carga", "Cargo box"), nota: n("Caja de acero con barandas laterales y lonas.", "Steel box with side rails and covers.") },
-        { x: 24.5, y: 83, sku: "KVI-RUE-01", nombre: n("Neumático trasero 12\"", "12\" rear tyre"), nota: n("Dos ruedas traseras de carga.", "Two load-bearing rear wheels.") },
+        { x: 25, y: 57, sku: "KVI-CAR-01", nombre: n("Tolva de carga", "Cargo box"), nota: n("Caja de acero con barandas laterales y lonas.", "Steel box with side rails and covers.") },
+        { x: 26, y: 81, sku: "KVI-RUE-01", nombre: n("Neumático trasero 12\"", "12\" rear tyre"), nota: n("Dos ruedas traseras de carga.", "Two load-bearing rear wheels.") },
         { x: 32, y: 79, sku: "KVI-RUE-03", nombre: n("Rin de acero 12\"", "12\" steel rim"), nota: n("Aro metálico pintado en plata.", "Silver-painted steel rim.") },
         { x: 40, y: 73, sku: "KVI-MOT-02", nombre: n("Eje trasero y diferencial", "Rear axle and differential"), nota: n("Va bajo la tolva, entre las ruedas traseras.", "Sits under the box, between the rear wheels.") },
         { x: 36, y: 68.5, sku: "KVI-SUS-02", nombre: n("Ballestas traseras", "Rear leaf springs"), nota: n("Soportan la carga sobre el eje.", "Carry the load over the axle.") },
         { x: 65, y: 52, sku: "KVI-CAR-02", nombre: n("Asiento del conductor", "Driver seat"), nota: n("Acolchado, con reposabrazos.", "Padded, with armrests.") },
-        { x: 79, y: 39, sku: "KVI-MAN-01", nombre: n("Puño acelerador", "Throttle grip"), nota: n("Con selector de marcha y reversa.", "With speed selector and reverse.") },
+        { x: 84, y: 43, sku: "KVI-MAN-01", nombre: n("Puño acelerador", "Throttle grip"), nota: n("Con selector de marcha y reversa.", "With speed selector and reverse.") },
         { x: 90, y: 45, sku: "KVI-MAN-02", nombre: n("Display digital", "Digital display"), nota: n("Velocímetro, batería y odómetro.", "Speed, battery and odometer.") },
         { x: 91.5, y: 60, sku: "KVI-SUS-01", nombre: n("Horquilla delantera", "Front fork"), nota: n("Barras telescópicas con muelle.", "Telescopic legs with springs.") },
         { x: 95, y: 73, sku: "KVI-RUE-01", nombre: n("Neumático delantero", "Front tyre"), nota: n("Misma medida que los traseros.", "Same size as the rear ones.") },
       ],
     },
     {
-      id: "frente", src: "/kvitova/despiece-frente.webp?v=blanco", ancho: 765, alto: 1020,
+      id: "frente", src: "/kvitova/despiece-frente.webp?v=blanco", ancho: 765, alto: 1020, encuadre: [4, 0, 91, 100],
       titulo: n("Frente", "Front"),
       puntos: [
         { x: 50, y: 42, nombre: n("Faro delantero LED", "LED headlight"), nota: n("Faro redondo con cromado.", "Round chrome headlight.") },
         { x: 35, y: 42, nombre: n("Intermitentes", "Turn signals"), nota: n("Ámbar, a cada lado del faro.", "Amber, either side of the headlight.") },
         { x: 43, y: 59, sku: "KVI-SUS-01", nombre: n("Horquilla telescópica", "Telescopic fork"), nota: n("Dos amortiguadores con muelle.", "Two spring shock absorbers.") },
         { x: 51, y: 88, sku: "KVI-RUE-01", nombre: n("Neumático delantero", "Front tyre"), nota: n("Dibujo de tacos para tracción.", "Block tread for grip.") },
-        { x: 79, y: 21, sku: "KVI-MAN-01", nombre: n("Puño acelerador", "Throttle grip"), nota: n("Lado derecho del manillar.", "Right side of the handlebar.") },
+        { x: 28, y: 22, sku: "KVI-MAN-01", nombre: n("Puño acelerador", "Throttle grip"), nota: n("Lado derecho del manillar.", "Right side of the handlebar.") },
         { x: 50, y: 32, sku: "KVI-MAN-02", nombre: n("Display y switch", "Display and key switch"), nota: n("Sobre el manillar, a la vista.", "On the handlebar, in view.") },
         { x: 21, y: 48, nombre: n("Defensas laterales", "Side guards"), nota: n("Tubo negro que protege el carenado.", "Black tube protecting the fairing.") },
         { x: 15, y: 6, nombre: n("Retrovisores", "Mirrors"), nota: n("Par de espejos regulables.", "Pair of adjustable mirrors.") },
       ],
     },
     {
-      id: "cabina", src: "/kvitova/despiece-cabina.webp?v=blanco", ancho: 1020, alto: 765,
+      id: "cabina", src: "/kvitova/despiece-cabina.webp?v=blanco", ancho: 1020, alto: 765, encuadre: [0, 5, 96, 100],
       titulo: n("Cabina", "Cab"),
       puntos: [
         { x: 46, y: 47, sku: "KVI-CAR-02", nombre: n("Asiento acolchado", "Padded seat"), nota: n("Para conductor y acompañante.", "For driver and passenger.") },
@@ -99,7 +105,7 @@ export const FOTOS_DESPIECE: Record<string, FotoDespiece[]> = {
       ],
     },
     {
-      id: "trasera", src: "/kvitova/despiece-trasera.webp?v=blanco", ancho: 765, alto: 1020,
+      id: "trasera", src: "/kvitova/despiece-trasera.webp?v=blanco", ancho: 765, alto: 1020, encuadre: [0, 24, 100, 88],
       titulo: n("Trasera", "Rear"),
       puntos: [
         { x: 54, y: 67, sku: "KVI-CAR-01", nombre: n("Compuerta trasera", "Tailgate"), nota: n("Abre hacia abajo para cargar.", "Drops down for loading.") },
@@ -109,7 +115,7 @@ export const FOTOS_DESPIECE: Record<string, FotoDespiece[]> = {
       ],
     },
     {
-      id: "tolva", src: "/kvitova/despiece-tolva.webp?v=blanco", ancho: 765, alto: 1020,
+      id: "tolva", src: "/kvitova/despiece-tolva.webp?v=blanco", ancho: 765, alto: 1020, encuadre: [0, 8, 100, 90],
       titulo: n("Tolva", "Cargo box"),
       puntos: [
         { x: 50, y: 50, sku: "KVI-CAR-01", nombre: n("Piso de chapa estriada", "Checker-plate floor"), nota: n("Antideslizante y fácil de limpiar.", "Non-slip and easy to clean.") },
