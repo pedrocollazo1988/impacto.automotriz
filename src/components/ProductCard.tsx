@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "@/components/Foto"; // next/image con URLs cortas
 import Icon from "@/components/brand/Icon";
 import CardVideo from "@/components/CardVideo";
+import VistaRapida from "@/components/VistaRapida";
 import { tieneVista360 } from "@/lib/vista360";
 import { fotos360 } from "@/lib/photo360";
 import { getT } from "@/lib/i18n";
@@ -51,13 +52,19 @@ export default async function ProductCard({ p, priority = false }: { p: CardProd
   const textoEstado = { agotado: t("card.outOfStock"), disponible: t("card.inStock"), zona: t("card.inZone"), otra: t("card.otherStore") }[estado];
   const colorEstado = { agotado: "text-red-600", disponible: "text-emerald-700", zona: "text-emerald-700", otra: "text-amber-700" }[estado];
   const puntoEstado = { agotado: "bg-red-500", disponible: "bg-[color:var(--color-ok)]", zona: "bg-[color:var(--color-ok)]", otra: "bg-amber-500" }[estado];
+  // Segunda foto: aparece al pasar el ratón (como en las tiendas de referencia).
+  const img2 = !video ? p.images.find((x, i) => i > 0 && x && x !== img) : undefined;
   return (
+    <div className="pc-caja">
     <Link href={`/producto/${p.slug}`} className="pc group bg-white">
       <div className="pc-media">
         {video ? (
           <CardVideo src={video} poster={img} alt={nombre} />
         ) : (
-          <Image src={img} alt={nombre} fill sizes="(max-width:640px) 46vw, (max-width:1024px) 30vw, 240px" className="pc-img" unoptimized={img.endsWith(".svg")} priority={priority} />
+          <>
+            <Image src={img} alt={nombre} fill sizes="(max-width:640px) 46vw, (max-width:1024px) 30vw, 240px" className={`pc-img ${img2 ? "pc-img-1" : ""}`} unoptimized={img.endsWith(".svg")} priority={priority} />
+            {img2 && <Image src={img2} alt="" aria-hidden fill sizes="(max-width:640px) 46vw, (max-width:1024px) 30vw, 240px" className="pc-img pc-img-2" unoptimized={img2.endsWith(".svg")} />}
+          </>
         )}
         <div className="pc-tags">
           {ahorro > 0 && <span className="tag-save">{t("card.save").replace("{n}", usd(ahorro))}</span>}
@@ -88,5 +95,7 @@ export default async function ProductCard({ p, priority = false }: { p: CardProd
         </div>
       </div>
     </Link>
+    {p.stock > 0 && <VistaRapida slug={p.slug} nombre={nombre} />}
+    </div>
   );
 }

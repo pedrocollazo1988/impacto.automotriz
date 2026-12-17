@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Icon from "@/components/brand/Icon";
+import TituloLetras from "@/components/site/TituloLetras";
 
 export type BotonCierre = { titulo?: string; href?: string | null; icono?: string | null; externo?: boolean };
 
@@ -16,7 +17,7 @@ export default function CierreCta({ titulo, texto, botones, extra, className = "
     <section className={`container-x ${className}`}>
       <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-[color:var(--color-navy)] p-8 text-white sm:p-10 lg:flex-row lg:items-center">
         <div>
-          <h2 className="font-display text-2xl font-extrabold uppercase leading-tight sm:text-3xl">{titulo}</h2>
+          <TituloLetras texto={titulo} className="font-display text-2xl font-extrabold uppercase leading-tight sm:text-3xl" />
           {texto && <p className="mt-2 max-w-xl text-white/75">{texto}</p>}
         </div>
         <div className="flex flex-wrap gap-3">

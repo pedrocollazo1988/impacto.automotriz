@@ -7,6 +7,7 @@ import Icon from "@/components/brand/Icon";
 import { useCart } from "@/components/CartProvider";
 import { NAV_PRINCIPAL, NAV_EMPRESA, SITE, telefono, waHref, type Enlace, type Red } from "@/lib/site";
 import { LanguageToggle, ThemeToggle, usePreferences } from "@/components/site/Preferences";
+import BuscadorPredictivo from "@/components/site/BuscadorPredictivo";
 import UserMenu from "@/components/site/UserMenu";
 import ZonaChip from "@/components/zona/ZonaChip";
 
@@ -111,7 +112,7 @@ export default function SiteHeader({
 
           <form action="/catalogo" role="search" className="relative hidden flex-1 md:block lg:hidden">
             <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-            <input
+            <BuscadorPredictivo
               name="q"
               placeholder={t("header.search")}
               aria-label={t("header.searchShort")}
@@ -153,7 +154,7 @@ export default function SiteHeader({
           <ZonaChip variante="movil" />
           <div className="relative min-w-0 flex-1">
             <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-            <input name="q" placeholder={t("header.searchShort")} aria-label={t("header.searchShort")} className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm outline-none transition focus:border-[color:var(--color-action)] focus:bg-white focus:ring-4 focus:ring-[color:var(--color-action)]/15" />
+            <BuscadorPredictivo name="q" placeholder={t("header.searchShort")} aria-label={t("header.searchShort")} className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm outline-none transition focus:border-[color:var(--color-action)] focus:bg-white focus:ring-4 focus:ring-[color:var(--color-action)]/15" />
           </div>
         </form>
       </div>
@@ -190,7 +191,7 @@ export default function SiteHeader({
             tooldescription={t("header.toolDesc")}
           >
             <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" size={17} />
-            <input
+            <BuscadorPredictivo
               name="q"
               toolparamdescription={t("header.toolParam")}
               placeholder={t("header.searchShort")}

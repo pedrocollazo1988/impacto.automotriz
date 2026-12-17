@@ -887,6 +887,21 @@ export const SECCIONES: Seccion[] = [
     },
   },
   {
+    key: "blog-ventana",
+    label: "Blog · ventana de suscripción",
+    descripcion: "La ventana que invita a suscribirse al boletín. Sale una sola vez a cada visitante, a los pocos segundos de entrar; si la ocultas, no sale a nadie. Mientras nadie la edite se muestra también en inglés.",
+    campos: [
+      { key: "eyebrow", label: "Antetítulo", ancho: true },
+      { key: "title", label: "Título", ancho: true },
+      { key: "subtitle", label: "Texto", tipo: "parrafo", ancho: true },
+    ],
+    defecto: {
+      eyebrow: "¿Primera vez por aquí?",
+      title: "Ofertas y piezas nuevas antes que nadie",
+      subtitle: "Suscríbete y te avisamos cuando entren repuestos nuevos o haya rebajas. Sin spam y con baja en un clic.",
+    },
+  },
+  {
     key: "facturacion",
     label: "Prefactura · datos de la MIPYME",
     descripcion: "Estos datos salen en la prefactura de cada pedido: nombre, NIT, domicilio, cuentas, representante y firmas.",

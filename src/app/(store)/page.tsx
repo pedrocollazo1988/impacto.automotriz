@@ -1,6 +1,7 @@
 import { usd } from "@/lib/dinero";
 import Link from "next/link";
 import CierreCta from "@/components/site/CierreCta";
+import { BlogPortada, PreguntasPortada, TestimoniosPortada } from "@/components/site/PortadaExtras";
 import ZonaSugerencia from "@/components/zona/ZonaSugerencia";
 import Image from "@/components/Foto"; // next/image con URLs cortas
 import { prisma } from "@/lib/prisma";
@@ -329,6 +330,11 @@ export default async function Home() {
       {marcasHead.visible && <BrandBand title={t("home.brandsShop")} brands={marcasVisibles.map((b) => ({ slug: b.slug, nombre: nombreMarca(b, lang) }))} />}
 
       {pasos.visible && <PasosCompra eyebrow={pasos.eyebrow} title={pasos.title} pasos={pasos.items.map((i) => [i.icono || "check", i.titulo || "", i.texto || ""])} />}
+
+      {/* ── Opiniones, guías del blog y preguntas frecuentes ── */}
+      <TestimoniosPortada />
+      <BlogPortada />
+      <PreguntasPortada />
 
       {/* ── Garantías de compra, al final como en las tiendas de referencia ── */}
       {confianza.visible && confianza.items.length > 0 && (
