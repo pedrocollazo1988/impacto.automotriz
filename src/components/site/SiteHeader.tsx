@@ -70,7 +70,7 @@ export default function SiteHeader({
       {/* Barra de utilidad fija: si se ocultaba al bajar, el header cambiaba
           de alto y el contenido daba un salto. */}
       <div className="hidden bg-[color:var(--color-navy-deep)] text-white/75 lg:block">
-          <div className="container-x flex h-9 items-center justify-between gap-4 text-xs">
+          <div className="topbar container-x flex h-10 items-center justify-between gap-4 text-xs">
             <p className="flex items-center gap-4">
               <span className="flex items-center gap-1.5"><Icon name="clock" size={13} /> {lang === "en" ? SITE.horarioEn : SITE.horario}</span>
               {/* El teléfono no se repite aquí: va destacado en la barra blanca («Llámanos»). */}
@@ -83,8 +83,7 @@ export default function SiteHeader({
               {navEmpresaSinRepetir.map((l) => (
                 <Link key={l.href} href={l.href} className="transition hover:text-white">{tr(l.href, l.label)}</Link>
               ))}
-              <ThemeToggle />
-              <LanguageToggle />
+              <span className="topbar-prefs"><ThemeToggle /><LanguageToggle /></span>
             </nav>
         </div>
       </div>
@@ -93,7 +92,7 @@ export default function SiteHeader({
           escritorio el buscador baja a la barra oscura del menú. */}
       <div className="border-b border-slate-200/80 bg-white">
         <div className="container-x flex items-center gap-2 py-3 sm:gap-5 lg:py-4">
-          <Logo size="sm" tagline={false} className="min-w-0" />
+          <Logo size="sm" tagline={false} className="logo-cabecera min-w-0" />
 
           <form action="/catalogo" role="search" className="relative hidden flex-1 md:block lg:hidden">
             <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
@@ -105,29 +104,29 @@ export default function SiteHeader({
             />
           </form>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
             {telefono && (
-              <a href={`tel:${telefono.replace(/\s/g, "")}`} className="hidden items-center gap-2 rounded-xl px-2 py-1.5 text-navy transition hover:bg-slate-100 lg:flex">
-                <Icon name="phone" size={20} />
+              <a href={`tel:${telefono.replace(/\s/g, "")}`} className="hdr-tel group mr-2 hidden items-center gap-2.5 text-navy lg:flex">
+                <span className="hdr-btn"><Icon name="phone" size={18} /></span>
                 <span className="flex flex-col leading-tight">
                   <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{t("header.callUs")}</span>
                   <span className="text-sm font-bold">{telefono}</span>
                 </span>
               </a>
             )}
-            <Link href="/comparar" aria-label={t("header.compare")} className="hidden h-12 w-12 place-items-center rounded-xl text-slate-700 lg:h-11 lg:w-11 transition hover:bg-slate-100 hover:text-navy sm:grid">
-              <Icon name="compare" size={20} />
+            <Link href="/comparar" aria-label={t("header.compare")} title={t("header.compare")} className="hdr-btn !hidden sm:!grid">
+              <Icon name="compare" size={18} />
             </Link>
-            <Link href="/cuenta#deseos" aria-label={t("header.wishlist")} title={t("header.wishlist")} className="hidden h-12 w-12 place-items-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-navy sm:grid lg:h-11 lg:w-11">
-              <Icon name="heart" size={20} />
+            <Link href="/cuenta#deseos" aria-label={t("header.wishlist")} title={t("header.wishlist")} className="hdr-btn !hidden sm:!grid">
+              <Icon name="heart" size={18} />
             </Link>
             <UserMenu />
-            <button type="button" onClick={abrirPanel} title={t("header.cart")} aria-haspopup="dialog" className="relative flex h-10 items-center gap-1.5 rounded-xl px-2 text-navy transition hover:bg-slate-100 sm:h-12 lg:h-11">
-              <Icon name="cart" size={21} />
+            <button type="button" onClick={abrirPanel} title={t("header.cart")} aria-haspopup="dialog" className="hdr-btn hdr-btn-carrito relative">
+              <Icon name="cart" size={19} />
               <span className="sr-only">{t("header.cart")}</span>
-              <span className="grid h-6 min-w-6 place-items-center rounded-full bg-[color:var(--color-navy)] px-1.5 text-[11px] font-bold text-white">{count}</span>
+              <span className="hdr-contador">{count}</span>
             </button>
-            <button onClick={() => setOpen((v) => !v)} aria-label={t("header.menu")} aria-expanded={open} className="grid h-10 w-10 place-items-center rounded-xl text-navy transition hover:bg-slate-100 sm:h-12 sm:w-12 lg:hidden">
+            <button onClick={() => setOpen((v) => !v)} aria-label={t("header.menu")} aria-expanded={open} className="hdr-btn lg:!hidden">
               <Icon name={open ? "close" : "menu"} size={22} />
             </button>
           </div>

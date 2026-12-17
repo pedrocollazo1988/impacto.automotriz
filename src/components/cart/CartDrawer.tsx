@@ -92,7 +92,7 @@ export default function CartDrawer() {
         </button>
       )}
       <aside ref={caja} role="dialog" aria-modal="true" aria-label={t("cart.title")} aria-hidden={!panel} inert={!panel}
-        className="flex h-full flex-col bg-white shadow-[-24px_0_60px_-20px_rgba(2,27,72,0.45)]">
+        className={`flex h-full flex-col bg-white ${panel ? "shadow-[-24px_0_60px_-20px_rgba(2,27,72,0.45)]" : ""}`}>
         <header className="flex items-center gap-3 border-b border-slate-200 px-5 py-4">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-[color:var(--color-emphasis)] text-[#061a3d]"><Icon name="cart" size={20} /></span>
           <h2 className="flex-1 font-display text-lg font-extrabold uppercase tracking-tight text-navy">

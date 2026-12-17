@@ -617,7 +617,7 @@ button:disabled { cursor: not-allowed; }
 .hero-titulo {
   font-family: var(--font-display); font-weight: 900; font-stretch: 122%;
   text-transform: uppercase; letter-spacing: -0.02em; line-height: .96;
-  font-size: clamp(1.7rem, 1rem + 2.3vw, 2.7rem);
+  font-size: clamp(1.5rem, .9rem + 2.6vw, 2.7rem);
 }
 .hero-titulo .linea { display: block; overflow: hidden; padding-bottom: .04em; margin-bottom: -.04em; }
 .hero-titulo .linea > span { display: inline-block; animation: linea-entra .75s cubic-bezier(.2,.8,.15,1) both; }
@@ -637,3 +637,78 @@ html:not([data-sin-intro]) .hero-titulo .linea > span { animation-delay: 1.05s; 
 /* Escenario del producto de la portada: suelo de estudio en vez de un fondo plano. */
 .escenario { background: radial-gradient(120% 75% at 50% 100%, #d9e3f0 0%, #eef2f7 55%, #f7f9fc 100%); }
 .dark .escenario { background: radial-gradient(120% 75% at 50% 100%, #24324d 0%, #16223a 55%, #101a2e 100%); }
+
+/* ── Cabecera ─────────────────────────────────────────────────────
+   Todos los botones de la barra del logo con la misma forma: círculo de
+   44 px con borde fino; al pasar, se rellenan de azul marino. El carrito
+   lleva su contador en el naranja de énfasis. */
+.hdr-btn {
+  position: relative; display: grid; place-items: center; flex: 0 0 auto;
+  width: 2.75rem; height: 2.75rem; border-radius: 999px;
+  border: 1px solid rgb(15 23 42 / .12); background: #fff; color: var(--color-navy);
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.hdr-btn:hover, .hdr-tel:hover .hdr-btn { background: var(--color-navy); border-color: var(--color-navy); color: #fff; box-shadow: 0 10px 20px -12px rgb(11 42 91 / .8); }
+.hdr-btn:active { transform: scale(.95); }
+.hdr-contador {
+  position: absolute; top: -4px; right: -4px; display: grid; place-items: center;
+  min-width: 1.25rem; height: 1.25rem; padding-inline: .3rem; border-radius: 999px;
+  background: var(--color-emphasis); color: #061a3d; font-size: .68rem; font-weight: 800; line-height: 1;
+  box-shadow: 0 0 0 2px #fff;
+}
+.dark .hdr-btn { background: #101a2e; border-color: #334155; color: #e2e8f0; }
+.dark .hdr-btn:hover, .dark .hdr-tel:hover .hdr-btn { background: var(--color-action-hi); border-color: var(--color-action-hi); color: #061a3d; }
+.dark .hdr-btn svg { color: inherit; }
+.dark .hdr-contador { box-shadow: 0 0 0 2px #101a2e; color: #061a3d !important; }
+
+/* Logo un punto más grande en escritorio, con el símbolo algo más presente. */
+@media (min-width: 1024px) {
+  .logo-cabecera .logo-mark, .logo-cabecera .logo-mark-night { height: 44px !important; }
+  .logo-cabecera .logo-name { font-size: 20px; }
+  .logo-cabecera .logo-surl { font-size: 10px; }
+}
+.logo-cabecera .logo-mark { filter: drop-shadow(0 4px 8px rgb(11 42 91 / .18)); }
+
+/* ── Tarjetas de categoría sobre la banda azul ────────────────────
+   Antes el velo era el mismo azul de la banda y la tarjeta se fundía con
+   ella. Ahora el velo es grafito casi negro, la tarjeta lleva un filo claro y
+   sombra, y al pasar sube con una raya naranja al pie. */
+.cat-tile { box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 24px 40px -24px rgb(0 0 0 / .8); transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease; }
+.cat-tile::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+  background: var(--color-emphasis); transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1);
+}
+.cat-tile:hover { transform: translateY(-6px); box-shadow: 0 0 0 1px rgb(244 123 32 / .7), 0 34px 50px -26px rgb(0 0 0 / .9); }
+.cat-tile:hover::after, .cat-tile:focus-visible::after { transform: scaleX(1); }
+.cat-tile-velo { background: linear-gradient(to top, rgb(8 12 20 / .92) 0%, rgb(8 12 20 / .55) 38%, rgb(8 12 20 / 0) 70%); }
+.cat-tile-num {
+  align-self: flex-start; margin-bottom: .6rem; border-radius: 999px; padding: .25rem .6rem;
+  background: rgb(255 255 255 / .14); backdrop-filter: blur(6px);
+  font-size: .7rem; font-weight: 700; letter-spacing: .02em; color: #fff;
+}
+.cat-tile:hover .btn-outline-light { background: var(--color-emphasis); border-color: var(--color-emphasis); color: #061a3d; }
+
+/* Tarjeta de producto: al pasar, marco naranja fino como en las tiendas de
+   neumáticos de referencia (antes era un borde gris casi invisible). */
+.pc:hover { border-color: rgb(244 123 32 / .75); }
+
+/* Barra superior: separadores finos entre enlaces y las preferencias en una
+   cápsula, para que no parezca una lista suelta. */
+.topbar nav > a + a { position: relative; }
+.topbar nav > a + a::before { content: ""; position: absolute; left: -.5rem; top: 50%; height: .8rem; width: 1px; background: rgb(255 255 255 / .18); transform: translateY(-50%); }
+.topbar-prefs { display: inline-flex; align-items: center; gap: .1rem; margin-left: .25rem; padding: .1rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / .16); }
+.topbar-prefs button { min-height: 1.75rem; border-radius: 999px; }
+
+/* Pestañas grandes del carrusel de destacados: títulos en mayúsculas anchas,
+   la activa en blanco con subrayado naranja y las demás atenuadas. */
+.tab-grande {
+  position: relative; padding: .35rem 0 .5rem; font-family: var(--font-display); font-weight: 850; font-stretch: 112%;
+  text-transform: uppercase; letter-spacing: -.005em; font-size: .95rem; line-height: 1; color: rgb(255 255 255 / .45);
+  transition: color .2s ease;
+}
+@media (min-width: 640px) { .tab-grande { font-size: 1.2rem; } }
+.tab-grande:hover { color: rgb(255 255 255 / .8); }
+.tab-grande[aria-selected="true"] { color: #fff; }
+.tab-grande::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 3px; background: var(--color-emphasis); transform: scaleX(0); transform-origin: 0 50%; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.tab-grande[aria-selected="true"]::after { transform: scaleX(1); }

@@ -34,15 +34,16 @@ export async function CategoryTiles({ title, subtitle, items }: { title: string;
         >
           {items.map((c, i) => (
             <Link key={c.slug} href={`/catalogo?categoria=${c.slug}`}
-              className="group relative flex aspect-[3/4] w-[72%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-2xl bg-[color:var(--color-navy)] p-5 sm:w-[42%] lg:w-[23.5%]">
+              className="cat-tile group relative flex aspect-[3/4] w-[72%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-2xl bg-[color:var(--color-navy)] p-5 sm:w-[42%] lg:w-[23.5%]">
               {c.img && (
                 <Image src={c.img} alt="" fill sizes="(max-width:640px) 72vw, (max-width:1024px) 42vw, 280px"
                   className="object-cover transition-transform duration-700 group-hover:scale-105" unoptimized={svg(c.img)} />
               )}
-              <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#061a3d] via-[#061a3d]/55 to-[#061a3d]/5" />
+              <span aria-hidden className="cat-tile-velo absolute inset-0" />
               {c.etiqueta && (
                 <span className="tag-save absolute left-4 top-4">{c.etiqueta}</span>
               )}
+              {c.total > 0 && <span className="cat-tile-num relative">{c.total} {t("home.products")}</span>}
               <span className="relative font-display text-2xl font-extrabold uppercase leading-[1.05] sm:text-[1.7rem]">{c.nombre}</span>
               {c.texto && <span className="relative mt-2 line-clamp-3 text-sm text-white/80">{c.texto}</span>}
               <span className={`btn relative mt-4 self-start !px-4 !py-2.5 !text-xs ${i === 0 ? "btn-emphasis" : "btn-outline-light"}`}>

@@ -84,7 +84,7 @@ export default function FeaturedSlider({ slides }: { slides: Slide[] }) {
     >
       {/* Pestañas de categoría */}
       <div className="relative z-10 flex items-center gap-2 border-b border-white/10 px-3 sm:px-5">
-        <div role="tablist" aria-label={t("home.sliderTabs")} className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto py-2.5">
+        <div role="tablist" aria-label={t("home.sliderTabs")} className="no-scrollbar flex min-w-0 flex-1 gap-5 overflow-x-auto py-3 sm:gap-7">
           {slides.map((s, k) => (
             <button
               key={s.slug}
@@ -95,7 +95,7 @@ export default function FeaturedSlider({ slides }: { slides: Slide[] }) {
               aria-controls={`slide-${s.slug}`}
               tabIndex={k === i ? 0 : -1}
               onClick={() => ir(k)}
-              className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition sm:text-[13px] ${k === i ? "bg-[#ffffff] text-[#0b2a5b]" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
+              className="tab-grande shrink-0"
             >
               {s.nombre}
             </button>

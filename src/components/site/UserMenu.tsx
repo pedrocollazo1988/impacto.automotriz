@@ -61,7 +61,7 @@ export default function UserMenu({ variante = "boton" }: { variante?: "boton" | 
   }, [abierto]);
 
   if (cliente === undefined) {
-    return <span aria-busy="true" aria-label={t("menu.cargando")} className="h-9 w-9 animate-pulse rounded-full bg-slate-200/80" />;
+    return <span aria-busy="true" aria-label={t("menu.cargando")} className="h-11 w-11 animate-pulse rounded-full bg-slate-200/80" />;
   }
 
   if (!cliente) {
@@ -73,9 +73,9 @@ export default function UserMenu({ variante = "boton" }: { variante?: "boton" | 
           aria-label={t("menu.entrar")}
           title={t("menu.entrar")}
           aria-haspopup="dialog"
-          className="btn btn-accent grid h-9 w-9 place-items-center rounded-full !p-0 shadow-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] focus-visible:ring-offset-2 active:scale-[.97]"
+          className="hdr-btn"
         >
-          <Icon name="user" size={16} />
+          <Icon name="user" size={18} />
         </button>
       </>
     );
