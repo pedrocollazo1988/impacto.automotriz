@@ -161,8 +161,8 @@ export default function ZoneRulesEditor() {
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <select className="input input-sm" value={methodId} onChange={(e) => setMethodId(Number(e.target.value))}><option value={0}>{t("adm.zonas.methodOption")}</option>{methods.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
-        <select className="input input-sm" value={provId} onChange={(e) => setProvId(Number(e.target.value))}><option value={0}>{t("adm.zonas.provinceOption")}</option>{provs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+        <select className="input input-sm w-auto min-w-[13rem]" value={methodId} onChange={(e) => setMethodId(Number(e.target.value))}><option value={0}>{t("adm.zonas.methodOption")}</option>{methods.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
+        <select className="input input-sm w-auto min-w-[13rem]" value={provId} onChange={(e) => setProvId(Number(e.target.value))}><option value={0}>{t("adm.zonas.provinceOption")}</option>{provs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
       </div>
       {methodId > 0 && provId > 0 ? (
         <div className="adm-panel">
@@ -183,9 +183,9 @@ export default function ZoneRulesEditor() {
         <h2 className="font-display text-sm font-bold text-navy">{t("adm.zonas.checkTitle")}</h2>
         <p className="mt-1 text-xs text-slate-500">{t("adm.zonas.checkHint")}</p>
         <div className="mt-3 flex flex-wrap items-end gap-2">
-          <select className="input input-sm" value={methodId} onChange={(e) => setMethodId(Number(e.target.value))} aria-label={t("adm.zonas.ariaMethod")}><option value={0}>{t("adm.zonas.methodShort")}</option>{methods.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
-          <select className="input input-sm" value={provId} onChange={(e) => setProvId(Number(e.target.value))} aria-label={t("adm.zonas.ariaProvince")}><option value={0}>{t("adm.zonas.provinceOption")}</option>{provs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-          <select className="input input-sm" value={testMun} onChange={(e) => setTestMun(Number(e.target.value))} aria-label={t("adm.zonas.ariaMunicipality")}><option value={0}>{t("adm.zonas.municipalityOption")}</option>{muns.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
+          <select className="input input-sm w-auto min-w-[13rem]" value={methodId} onChange={(e) => setMethodId(Number(e.target.value))} aria-label={t("adm.zonas.ariaMethod")}><option value={0}>{t("adm.zonas.methodShort")}</option>{methods.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
+          <select className="input input-sm w-auto min-w-[13rem]" value={provId} onChange={(e) => setProvId(Number(e.target.value))} aria-label={t("adm.zonas.ariaProvince")}><option value={0}>{t("adm.zonas.provinceOption")}</option>{provs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+          <select className="input input-sm w-auto min-w-[13rem]" value={testMun} onChange={(e) => setTestMun(Number(e.target.value))} aria-label={t("adm.zonas.ariaMunicipality")}><option value={0}>{t("adm.zonas.municipalityOption")}</option>{muns.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
           <label className="text-xs font-semibold text-slate-600">{t("adm.zonas.subtotal")} <input className="input input-sm ml-1 w-24" inputMode="decimal" value={testSubtotal} onChange={(e) => setTestSubtotal(e.target.value)} /></label>
           <button type="button" className="btn btn-ghost btn-sm" onClick={probar}>{t("adm.zonas.check")}</button>
         </div>

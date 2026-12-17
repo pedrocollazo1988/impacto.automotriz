@@ -7,6 +7,7 @@ import { admT } from "@/lib/admin/textos";
 import { calcularKpis, periodoDe, resumirVentas, type PedidoVenta } from "@/lib/admin/ventas";
 import { PageHeader } from "@/components/admin/ui";
 import VentasPanel from "./VentasPanel";
+import Pendientes from "@/components/admin/Pendientes";
 import { numeroPedido } from "@/lib/numeracion";
 export const dynamic = "force-dynamic";
 
@@ -63,6 +64,7 @@ export default async function Inicio({ searchParams }: { searchParams: Busqueda 
 
   return (
     <>
+      <Pendientes u={u} lang={lang} />
       <PageHeader title={tx("v.title")} subtitle={tx("v.subtitle")} />
       <VentasPanel
         periodo={{ clave: periodo.clave, desde: periodo.desde, hasta: periodo.hasta }}

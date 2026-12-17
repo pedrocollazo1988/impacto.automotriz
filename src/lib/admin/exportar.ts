@@ -196,3 +196,116 @@ export async function exportarPdf(titulo: string, subtitulo: string, bloques: Bl
   }
   doc.save(nombreArchivo(titulo, "pdf"));
 }
+
+function base64ABytes(dataUrl: string): Uint8Array {
+  const b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function textoCelda(v: string | number | null, col?: ColumnaExport) {
+  if (v == null) return "";
+  if (typeof v === "number" && col?.numero) {
+    const dec = col.formato === "0" ? 0 : 2;
+    return v.toLocaleString("es-ES", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  return String(v);
+}
+
+/**
+ * Documento de Word (.docx) con la misma estructura que el PDF: cabecera de la
+ * marca, cifras, gráficos y tablas. Se abre y se edita en Word, LibreOffice o
+ * Google Docs. Página apaisada para que las tablas anchas quepan.
+ */
+export async function exportarWord(titulo: string, subtitulo: string, bloques: BloquePdf[]) {
+  const d = await import("docx");
+  const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ImageRun, AlignmentType, ShadingType, BorderStyle, PageOrientation, Header, Footer, PageNumber, HeadingLevel } = d;
+  const borde = { style: BorderStyle.SINGLE, size: 4, color: "D8DEE8" };
+  const bordes = { top: borde, bottom: borde, left: borde, right: borde };
+  const hijos: (InstanceType<typeof Paragraph> | InstanceType<typeof Table>)[] = [];
+  const ANCHO_UTIL = 900; // px aprox. de una A4 apaisada con márgenes de 2 cm
+
+  hijos.push(new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun({ text: titulo, bold: true, size: 36, color: MARINO })] }));
+  hijos.push(new Paragraph({ spacing: { after: 240 }, children: [new TextRun({ text: subtitulo, size: 20, color: "5B6068" })] }));
+
+  const tabla = (hoja: HojaExport) =>
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        new TableRow({
+          tableHeader: true,
+          children: hoja.columnas.map((c) => new TableCell({
+            borders: bordes,
+            shading: { type: ShadingType.CLEAR, color: "auto", fill: MARINO },
+            margins: { top: 60, bottom: 60, left: 80, right: 80 },
+            children: [new Paragraph({ alignment: c.numero ? AlignmentType.RIGHT : AlignmentType.LEFT, children: [new TextRun({ text: c.titulo, bold: true, color: "FFFFFF", size: 17 })] })],
+          })),
+        }),
+        ...hoja.filas.map((f, n) => new TableRow({
+          children: hoja.columnas.map((c, i) => new TableCell({
+            borders: bordes,
+            shading: n % 2 ? { type: ShadingType.CLEAR, color: "auto", fill: "F4F7FC" } : undefined,
+            margins: { top: 40, bottom: 40, left: 80, right: 80 },
+            children: [new Paragraph({ alignment: c.numero ? AlignmentType.RIGHT : AlignmentType.LEFT, children: [new TextRun({ text: textoCelda(f[i], c), size: 17 })] })],
+          })),
+        })),
+      ],
+    });
+
+  for (const b of bloques) {
+    if (b.tipo === "cifras") {
+      const porFila = Math.min(4, b.cifras.length) || 1;
+      const filas: (typeof b.cifras)[] = [];
+      for (let i = 0; i < b.cifras.length; i += porFila) filas.push(b.cifras.slice(i, i + porFila));
+      hijos.push(new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        rows: filas.map((fila) => new TableRow({
+          children: Array.from({ length: porFila }, (_, i) => {
+            const c = fila[i];
+            return new TableCell({
+              borders: bordes,
+              shading: { type: ShadingType.CLEAR, color: "auto", fill: "F8FAFC" },
+              margins: { top: 100, bottom: 100, left: 140, right: 140 },
+              children: c ? [
+                new Paragraph({ children: [new TextRun({ text: c.etiqueta, size: 16, color: "5B6068" })] }),
+                new Paragraph({ children: [new TextRun({ text: c.valor, bold: true, size: 28, color: MARINO })] }),
+                ...(c.nota ? [new Paragraph({ children: [new TextRun({ text: c.nota, size: 14, color: "5B6068" })] })] : []),
+              ] : [new Paragraph("")],
+            });
+          }),
+        })),
+      }));
+      hijos.push(new Paragraph({ spacing: { after: 200 }, children: [] }));
+    } else if (b.tipo === "imagen") {
+      // Alto máximo para que quepan dos gráficas pequeñas por página.
+      let ancho = b.mitad ? Math.round(ANCHO_UTIL * 0.62) : ANCHO_UTIL;
+      let alto = Math.round((b.imagen.alto / b.imagen.ancho) * ancho);
+      const maxAlto = b.mitad ? 250 : 330;
+      if (alto > maxAlto) { ancho = Math.round((maxAlto / alto) * ancho); alto = maxAlto; }
+      hijos.push(new Paragraph({ keepNext: true, spacing: { before: 200, after: 80 }, children: [new TextRun({ text: b.imagen.titulo, bold: true, size: 22, color: MARINO })] }));
+      hijos.push(new Paragraph({
+        children: [new ImageRun({ type: "png", data: base64ABytes(b.imagen.dataUrl), transformation: { width: ancho, height: alto } })],
+      }));
+    } else {
+      if (b.titulo) hijos.push(new Paragraph({ keepNext: true, spacing: { before: 240, after: 80 }, children: [new TextRun({ text: b.titulo, bold: true, size: 22, color: MARINO })] }));
+      hijos.push(tabla(b.hoja));
+      hijos.push(new Paragraph({ spacing: { after: 160 }, children: [] }));
+    }
+  }
+
+  const doc = new Document({
+    creator: "Impacto Automotriz",
+    title: titulo,
+    styles: { default: { document: { run: { font: "Calibri", size: 20 } } } },
+    sections: [{
+      properties: { page: { size: { orientation: PageOrientation.LANDSCAPE }, margin: { top: 1000, bottom: 900, left: 1000, right: 1000 } } },
+      headers: { default: new Header({ children: [new Paragraph({ border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: MARINO, space: 4 } }, children: [new TextRun({ text: "IMPACTO AUTOMOTRIZ", bold: true, color: MARINO, size: 20 }), new TextRun({ text: `   ·   ${titulo}`, color: "5B6068", size: 18 })] })] }) },
+      footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ children: [PageNumber.CURRENT, " / ", PageNumber.TOTAL_PAGES], size: 16, color: "78808C" })] })] }) },
+      children: hijos,
+    }],
+  });
+  const blob = await Packer.toBlob(doc);
+  descargar(blob, nombreArchivo(titulo, "docx"));
+}

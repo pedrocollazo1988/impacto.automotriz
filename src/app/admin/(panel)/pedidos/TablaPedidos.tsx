@@ -40,7 +40,7 @@ export const ESTADOS = ["PENDING_PAYMENT", "PAID", "PREPARING", "SHIPPED", "DELI
 
 const unicos = (xs: string[]) => [...new Set(xs.filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
 
-export default function TablaPedidos({ filas, puedeQuitar, consulta }: { filas: FilaPedido[]; puedeQuitar: boolean; consulta: string }) {
+export default function TablaPedidos({ filas, puedeQuitar, consulta, inicial }: { filas: FilaPedido[]; puedeQuitar: boolean; consulta: string; inicial?: Record<string, string> }) {
   const { tx } = useAdmT();
   const { t } = usePreferences();
   // Se guarda el id, no la fila: tras una acción, router.refresh() trae los
@@ -97,6 +97,7 @@ export default function TablaPedidos({ filas, puedeQuitar, consulta }: { filas: 
         dateOf={(r) => r.createdAt}
         initialSort={{ key: "date", dir: "desc" }}
         initialQuery={consulta}
+        initialFilters={inicial}
         exportName={tx("ped.title")}
         caption={tx("ped.title")}
         rowClassName={(r) => (r.status === "CANCELED" ? "opacity-60" : "")}

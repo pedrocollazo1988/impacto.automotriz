@@ -14,11 +14,14 @@ export const dynamic = "force-dynamic";
 // cliente; con más pedidos que esto conviene paginar en el servidor.
 const MAX = 5000;
 
-export default async function Pedidos({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default async function Pedidos({ searchParams }: { searchParams: Promise<{ q?: string; estado?: string; cobro?: string }> }) {
   const u = await requirePage("orders");
   const { lang } = await getT();
   const tx = admT(lang);
-  const { q } = await searchParams;
+  const { q, estado, cobro } = await searchParams;
+  const inicial: Record<string, string> = {};
+  if (estado && /^[A-Z_]{3,20}$/.test(estado)) inicial.status = estado;
+  if (cobro === "0" || cobro === "1") inicial.paid = cobro;
   const [orders, provincias, municipios] = await Promise.all([
     prisma.order.findMany({
       orderBy: { createdAt: "desc" },
@@ -66,7 +69,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
     <>
       <PageHeader title={tx("ped.title")} subtitle={tx("ped.subtitle")} />
       <Panel>
-        <TablaPedidos filas={filas} puedeQuitar={u.role === "ADMIN"} consulta={q ?? ""} />
+        <TablaPedidos filas={filas} puedeQuitar={u.role === "ADMIN"} consulta={q ?? ""} inicial={inicial} />
       </Panel>
     </>
   );
