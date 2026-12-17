@@ -12,7 +12,9 @@ export type CategoriaFinder = { slug: string; nombre: string };
 // Buscador del banner con dos pestañas, como las tiendas de recambios de
 // referencia: «Por vehículo» (marca, modelo y año → filtros de compatibilidad)
 // y «Por pieza» (nombre o referencia y categoría → búsqueda del catálogo).
-export default function VehicleFinder({ categorias = [] }: { categorias?: CategoriaFinder[] }) {
+// Con «ancho» ocupa todo el banner en escritorio: pestañas a la izquierda y
+// campos y botón en una sola fila, como la barra de vehículo de las tiendas de recambios.
+export default function VehicleFinder({ categorias = [], ancho = false }: { categorias?: CategoriaFinder[]; ancho?: boolean }) {
   const { t } = usePreferences();
   const router = useRouter();
   const id = useId();
@@ -46,7 +48,7 @@ export default function VehicleFinder({ categorias = [] }: { categorias?: Catego
   };
 
   return (
-    <div className="buscador card relative overflow-hidden">
+    <div className={`buscador card relative overflow-hidden${ancho ? " buscador-ancho" : ""}`}>
       <div role="tablist" aria-label={t("finder.title")} className="buscador-tabs" onKeyDown={teclas}>
         {pestañas.map((p) => (
           <button key={p.k} type="button" role="tab" id={`${id}-tab-${p.k}`} aria-controls={`${id}-panel`}
@@ -57,6 +59,7 @@ export default function VehicleFinder({ categorias = [] }: { categorias?: Catego
       </div>
       <form id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${modo}`} onSubmit={buscar} className="p-5 sm:p-6">
         <p className="text-xs text-slate-500">{modo === "vehiculo" ? t("finder.subtitle") : t("finder.partSubtitle")}</p>
+        <div className="buscador-fila">
         {modo === "vehiculo" ? (
           <div className="buscador-campos mt-3">
             <div>
@@ -93,9 +96,10 @@ export default function VehicleFinder({ categorias = [] }: { categorias?: Catego
             </div>
           </div>
         )}
-        <button type="submit" className="btn btn-emphasis mt-4 w-full">
+        <button type="submit" className="btn btn-emphasis buscador-enviar mt-4 w-full">
           <Icon name="search" size={18} /> {modo === "vehiculo" ? t("finder.search") : t("finder.searchPart")}
         </button>
+        </div>
       </form>
     </div>
   );

@@ -86,6 +86,20 @@ export async function CategoryRow({ tile, items }: { tile: Tile; items: CardProd
               <ProductCard p={p} />
             </div>
           ))}
+          {/* Con menos de cuatro productos la fila dejaba un hueco a la derecha:
+              lo ocupa una casilla que lleva a la categoría entera. */}
+          {items.length < 4 && (
+            <Link href={`/catalogo?categoria=${tile.slug}`}
+              className="fila-mas group w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23.5%]">
+              <span className="fila-mas-icono"><Icon name="grid" size={20} /></span>
+              <span className="mt-4 font-display text-lg font-extrabold leading-tight text-navy">
+                {t("home.rowAll").replace("{n}", String(tile.total)).replace("{cat}", tile.nombre)}
+              </span>
+              <span className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-[color:var(--color-emphasis-ink)]">
+                {t("home.exploreCat")} <Icon name="chevronRight" size={14} />
+              </span>
+            </Link>
+          )}
         </Rail>
       </div>
     </section>
@@ -160,26 +174,41 @@ export async function CompactList({ title, href, items }: { title: string; href:
   );
 }
 
+/** Texto del botón de cada servicio según adónde lleva: «Comprar ahora» solo
+ *  donde de verdad se compra; en el resto, lo que pasa al pulsarlo. */
+function accionServicio(href: string) {
+  if (href.startsWith("/despiece")) return "home.svcParts";
+  if (href.startsWith("/marcas-y-modelos")) return "home.svcBrands";
+  if (href.startsWith("/catalogo") || href.startsWith("/ofertas") || href.startsWith("/producto")) return "home.shopNow";
+  return "home.svcMore";
+}
+
 /** Mosaico de servicios: una pieza grande y varias pequeñas, con foto. */
 export async function ServiceBento({ items }: { items: { titulo: string; texto: string; href: string; img: string | null; icono: string }[] }) {
   const { t } = await getT();
   if (items.length === 0) return null;
+  const lista = items.slice(0, 5);
+  // A la derecha de la pieza grande caben cuatro casillas (2 × 2). Si hay menos
+  // piezas pequeñas, las de la última columna crecen a dos filas para no dejar
+  // huecos: con tres, la segunda ocupa la columna entera; con dos, ambas.
+  const pequenas = lista.length - 1;
+  const alto = new Set<number>(pequenas === 3 ? [2] : pequenas === 2 ? [1, 2] : pequenas === 1 ? [1] : []);
   return (
     <section className="container-x mt-12 sm:mt-16">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
-        {items.slice(0, 5).map((it, i) => (
+      <div className={`grid gap-4 sm:grid-cols-2 lg:grid-rows-2 ${pequenas === 1 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+        {lista.map((it, i) => (
           <Link key={it.href + it.titulo} href={it.href}
-            className={`group relative flex min-h-[15rem] flex-col justify-end overflow-hidden rounded-2xl bg-[color:var(--color-navy)] p-5 text-white sm:p-6 ${i === 0 ? "sm:col-span-2 lg:row-span-2 lg:min-h-[30rem]" : ""}`}>
+            className={`group relative flex min-h-[15rem] flex-col justify-end overflow-hidden rounded-2xl bg-[color:var(--color-navy)] p-5 text-white sm:p-6 ${i === 0 ? "sm:col-span-2 lg:row-span-2 lg:min-h-[30rem]" : ""} ${alto.has(i) ? "lg:row-span-2" : ""}`}>
             {it.img && (
               <Image src={it.img} alt="" fill sizes={i === 0 ? "(max-width:1024px) 100vw, 50vw" : "(max-width:640px) 100vw, (max-width:1024px) 50vw, 25vw"}
                 className="object-cover transition-transform duration-700 group-hover:scale-105" unoptimized={svg(it.img)} />
             )}
-            <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#061a3d] via-[#061a3d]/55 to-transparent" />
+            <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#061a3d] via-[#061a3d]/55 to-[#061a3d]/20" />
             <span className="relative grid h-10 w-10 place-items-center rounded-full bg-white/15 backdrop-blur-sm"><Icon name={it.icono} size={19} /></span>
             <span className={`relative mt-3 font-display font-extrabold uppercase leading-[1.05] ${i === 0 ? "text-3xl sm:text-4xl" : "text-xl sm:text-2xl"}`}>{it.titulo}</span>
             {it.texto && <span className="relative mt-2 max-w-md text-sm text-white/80">{it.texto}</span>}
             <span className={`btn relative mt-4 self-start !px-4 !py-2.5 !text-xs ${i === 0 ? "btn-emphasis" : "btn-outline-light"}`}>
-              {t("home.shopNow")} <Icon name="chevronRight" size={14} />
+              {t(accionServicio(it.href))} <Icon name="chevronRight" size={14} />
             </span>
           </Link>
         ))}

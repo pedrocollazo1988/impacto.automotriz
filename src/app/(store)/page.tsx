@@ -158,20 +158,28 @@ export default async function Home() {
   } : null;
 
   // Mosaico de servicios: los accesos del panel, cada uno con una foto real
-  // distinta de la tienda.
+  // distinta de la tienda. El despiece y la transportación llevan su propia
+  // foto (la lámina del despiece y el triciclo de carga) en vez de una pieza
+  // cualquiera, para que la imagen cuente de qué va cada servicio.
   const fotosLibres = Array.from(new Set(conFoto.map((p) => p.images[0]).filter((src) => !src.endsWith(".svg"))));
+  const fotoTriciclo = giro?.foto && !giro.foto.endsWith(".svg") ? giro.foto : null;
+  const fotoServicio = (href: string, i: number) =>
+    (href.startsWith("/despiece") && lamina?.src)
+    || ((href.startsWith("/transportacion") || href.startsWith("/renta")) && fotoTriciclo)
+    || fotosLibres[(i * 3 + 2) % Math.max(1, fotosLibres.length)]
+    || null;
   const servicios = accesos.visible
     ? accesos.items.map((it, i) => ({
         titulo: it.titulo || "", texto: it.texto || "", href: it.href || "/catalogo", icono: it.icono || "grid",
-        img: fotosLibres[(i * 3 + 2) % Math.max(1, fotosLibres.length)] ?? null,
+        img: fotoServicio(it.href || "/catalogo", i),
       }))
     : [];
 
-  // Subtítulo y botones del banner. Con el triciclo girando van debajo de él en
-  // el móvil, para que el giro quede a la vista sin desplazarse.
+  // Subtítulo y botones del banner, bajo el titular. Con el triciclo girando,
+  // en el móvil el giro va primero para que quede a la vista sin desplazarse.
   const heroTexto = (
     <>
-      <p className={`${giro ? "" : "mt-5 "}max-w-xl text-base leading-relaxed text-white/80 sm:text-lg`}>
+      <p className={`mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg`}>
         {hero.subtitle} {hayGiro || giro ? t("home.hero360") : t("home.heroPhotos")}
       </p>
       <div className="mt-7 flex flex-wrap gap-3">
@@ -200,7 +208,7 @@ export default async function Home() {
       <section className="relative overflow-hidden bg-[color:var(--color-navy-deep)] text-white">
         <HeroBackdrop images={fotosHero} />
         <div className={`container-x relative grid grid-cols-1 items-center gap-8 ${giro ? "pb-14 pt-5 sm:pb-20 sm:pt-8 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-6 lg:pb-24 lg:pt-10" : "pb-14 pt-10 sm:pb-20 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pb-28 lg:pt-20"}`}>
-          <div className={giro ? "lg:col-start-1" : ""}>
+          <div className={giro ? "lg:col-start-1 lg:row-start-1" : ""}>
             <span className="eyebrow !text-[color:var(--color-emphasis)]">{heroEyebrow}</span>
             <h1 className="hero-titulo mt-3">
               {heroLineas.map((linea, i) => (
@@ -209,16 +217,15 @@ export default async function Home() {
                 </span>
               ))}
             </h1>
-            {!giro && heroTexto}
+            {heroTexto}
           </div>
           {giro && (
-            <div className="order-first min-w-0 lg:order-none lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-start">
+            <div className="order-first min-w-0 lg:order-none lg:col-start-2 lg:row-start-1 lg:self-center">
               <HeroGiro datos={giro} />
             </div>
           )}
-          {giro && <div className="lg:col-start-1">{heroTexto}</div>}
-          <div className={giro ? "lg:col-start-1" : ""}>
-            <VehicleFinder categorias={categories.filter((c) => c._count.products > 0).map((c) => ({ slug: c.slug, nombre: nombreCategoria(c, lang) }))} />
+          <div className={giro ? "lg:col-span-2" : ""}>
+            <VehicleFinder ancho={!!giro} categorias={categories.filter((c) => c._count.products > 0).map((c) => ({ slug: c.slug, nombre: nombreCategoria(c, lang) }))} />
           </div>
         </div>
         <svg className="hero-corte" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
