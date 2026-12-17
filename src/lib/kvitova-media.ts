@@ -19,9 +19,9 @@ export const VIDEO_KVITOVA = {
  * rótulos KVITOVA vueltos a poner al derecho. Va en WebM (VP9) y MP4 (H.264).
  */
 export const GIRO_KVITOVA = {
-  webm: "/kvitova/giro-360.webm?v=3",
-  mp4: "/kvitova/giro-360.mp4?v=3",
-  poster: "/kvitova/giro-360-poster.webp?v=3",
+  webm: "/kvitova/giro-360.webm?v=4",
+  mp4: "/kvitova/giro-360.mp4?v=4",
+  poster: "/kvitova/giro-360-poster.webp?v=4",
 };
 
 /** Slug del vehículo del despiece al que pertenecen las fotos. */
