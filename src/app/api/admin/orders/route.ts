@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { devolverATiendas } from "@/lib/tiendas-server";
+import { leerReparto } from "@/lib/tiendas";
 import { prisma, asegurarEsquema } from "@/lib/prisma";
 import { audit, handle, requireAdmin, errorPanel, textoPanel } from "@/lib/auth";
 import { notifyBackInStock, sendTransactional } from "@/lib/mailer";
@@ -33,6 +35,7 @@ export const POST = handle(async (req: Request) => {
       const prod = await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.qty } }, select: { stock: true, sku: true, name: true, slug: true } });
       if (prod.stock - item.qty <= 0 && prod.stock > 0) reposiciones.set(item.productId, { name: prod.name, slug: prod.slug });
       if (item.variantId) await tx.productVariant.updateMany({ where: { id: item.variantId }, data: { stock: { increment: item.qty } } });
+          await devolverATiendas(tx, item.productId, leerReparto(item.storeAlloc));
       await tx.productMovement.create({
         data: {
           productId: item.productId, variantId: item.variantId, productName: prod.name, sku: prod.sku,
@@ -78,6 +81,7 @@ export const POST = handle(async (req: Request) => {
           const prod = await tx.product.update({ where: { id: i.productId }, data: { stock: { increment: i.qty } }, select: { stock: true, sku: true, name: true, slug: true } });
           if (prod.stock - i.qty <= 0 && prod.stock > 0) reposiciones.set(i.productId, { name: prod.name, slug: prod.slug });
           if (i.variantId) await tx.productVariant.updateMany({ where: { id: i.variantId }, data: { stock: { increment: i.qty } } });
+          await devolverATiendas(tx, i.productId, leerReparto(i.storeAlloc));
           await tx.productMovement.create({
             data: {
               productId: i.productId, variantId: i.variantId, productName: prod.name, sku: prod.sku,

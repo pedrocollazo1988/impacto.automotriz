@@ -1,6 +1,7 @@
 import { usd } from "@/lib/dinero";
 import Link from "next/link";
 import CierreCta from "@/components/site/CierreCta";
+import ZonaSugerencia from "@/components/zona/ZonaSugerencia";
 import Image from "@/components/Foto"; // next/image con URLs cortas
 import { prisma } from "@/lib/prisma";
 import { getBrandsCached, getCategoriesCached } from "@/lib/catalog";
@@ -352,6 +353,7 @@ export default async function Home() {
       {cierre.visible && (
         <CierreCta titulo={cierre.title} texto={cierre.subtitle} botones={cierre.items.map((it) => ({ titulo: it.titulo, href: it.href || "/contacto" }))} />
       )}
+      <ZonaSugerencia />
     </div>
   );
 }

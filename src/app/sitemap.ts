@@ -20,6 +20,7 @@ const FIJAS: [string, number, Entrada["changeFrequency"]][] = [
   ["/despiece", 0.7, "weekly"],
   ["/preguntas-frecuentes", 0.6, "monthly"],
   ["/contacto", 0.6, "monthly"],
+  ["/tiendas", 0.6, "weekly"],
   ["/servicios", 0.5, "monthly"],
   ["/renta", 0.5, "monthly"],
   ["/transportacion-de-carga", 0.5, "monthly"],

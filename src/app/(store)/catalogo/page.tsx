@@ -13,6 +13,8 @@ import { skusConGiro } from "@/lib/photo360";
 import { leerSeccion } from "@/lib/contenido-server";
 import { getT } from "@/lib/i18n";
 import { nombreCategoria, nombreMarca } from "@/lib/datos-i18n";
+import { getTiendasActivas, getZona } from "@/lib/tiendas-server";
+import ZonaCambiar from "@/components/zona/ZonaCambiar";
 
 const OPCIONES_OTROS = [
   ["disponible", "catalog.onlyAvailable"],
@@ -26,7 +28,7 @@ type SP = Promise<Record<string, string | undefined>>;
 // Solo la categoría (o la marca) crea una página distinta para Google. La
 // búsqueda, el orden y los demás filtros generan miles de combinaciones casi
 // iguales: se dejan rastrear para seguir los enlaces, pero no se indexan.
-const FILTROS_SIN_INDICE = ["q", "orden", "disponible", "oferta", "vista3d", "min", "max", "make", "model", "year", "pagina"];
+const FILTROS_SIN_INDICE = ["zona", "tienda", "q", "orden", "disponible", "oferta", "vista3d", "min", "max", "make", "model", "year", "pagina"];
 
 export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
   const s = await searchParams;
@@ -55,6 +57,13 @@ export default async function Catalogo({ searchParams }: { searchParams: SP }) {
   const min = s.min ? Number(s.min) : undefined;
   const max = s.max ? Number(s.max) : undefined;
   const searchIds = s.q?.trim() ? await searchProductIds(s.q.trim()) : null;
+  // Tiendas: con zona elegida se enseña lo que hay en sus tiendas (se puede
+  // ver todo con ?zona=todo); ?tienda=<slug> filtra por una tienda concreta.
+  const [zona, tiendas] = await Promise.all([getZona(), getTiendasActivas().catch(() => [])]);
+  const tiendaSel = s.tienda ? tiendas.find((x) => x.slug === s.tienda) : undefined;
+  const filtraZona = !tiendaSel && !!zona?.tiendas.length && s.zona !== "todo";
+  const idsTienda = tiendaSel ? [tiendaSel.id] : filtraZona ? zona!.tiendas.map((x) => x.id) : null;
+  const principal = tiendas.find((x) => x.isMain) ?? tiendas[0];
 
   const where: Prisma.ProductWhereInput = {
     active: true,
@@ -62,6 +71,7 @@ export default async function Catalogo({ searchParams }: { searchParams: SP }) {
     ...(s.categoria ? { category: { slug: s.categoria } } : {}),
     ...(s.marca ? { brand: { slug: s.marca } } : {}),
     ...(s.disponible === "1" ? { stock: { gt: 0 } } : {}),
+    ...(idsTienda ? { storeStock: { some: { storeId: { in: idsTienda }, qty: { gt: 0 } } } } : {}),
     ...(s.oferta === "1" ? { compareAtUsd: { not: null } } : {}),
     // Solo los SKU con secuencia de fotos real: filtrar por categoría prometía
   // giro en vehículos que la ficha muestra quietos.
@@ -89,7 +99,7 @@ export default async function Catalogo({ searchParams }: { searchParams: SP }) {
     return `/catalogo${qs ? `?${qs}` : ""}`;
   };
   const hayGiro = skusConGiro().length > 0;
-  const activeCount = ["categoria", "marca", "disponible", "oferta", "vista3d", "min", "max", "make", "model", "year", "q"].filter((k) => s[k]).length;
+  const activeCount = ["tienda", "categoria", "marca", "disponible", "oferta", "vista3d", "min", "max", "make", "model", "year", "q"].filter((k) => s[k]).length;
   const vehLabel = [s.make, s.model, s.year].filter(Boolean).join(" ");
 
   const Filter = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -125,12 +135,45 @@ export default async function Catalogo({ searchParams }: { searchParams: SP }) {
         </div>
       </div>
 
+      {/* Zona del cliente: qué tiendas se están mirando y cómo cambiarlo. */}
+      {tiendas.length > 0 && (
+        <div className="zona-barra mb-4 text-sm">
+          <Icon name="pin" size={18} className="shrink-0 text-[color:var(--color-emphasis)]" />
+          <p className="min-w-0 flex-1 text-slate-700">
+            {tiendaSel ? t("catalog.zoneStore").replace("{tienda}", tiendaSel.name).replace("{lugar}", `${tiendaSel.municipalityName}, ${tiendaSel.provinceName}`)
+              : filtraZona ? t("catalog.zoneFiltered").replace("{tiendas}", zona!.tiendas.map((x) => x.name).join(", ")).replace("{lugar}", `${zona!.municipalityName}, ${zona!.provinceName}`)
+              : zona && !zona.tiendas.length ? t("catalog.zoneNone").replace("{provincia}", zona.provinceName).replace("{tienda}", principal?.name ?? "")
+              : zona ? t("catalog.zoneAll").replace("{lugar}", zona.municipalityName)
+              : t("catalog.zonePick")}
+          </p>
+          <span className="flex flex-wrap items-center gap-2">
+            {tiendaSel && <Link href={link({ tienda: undefined })} className="btn btn-ghost btn-sm">{t("catalog.zoneClearStore")}</Link>}
+            {filtraZona && <Link href={link({ zona: "todo" })} className="btn btn-ghost btn-sm">{t("catalog.zoneSeeAll")}</Link>}
+            {!tiendaSel && zona?.tiendas.length && s.zona === "todo" ? <Link href={link({ zona: undefined })} className="btn btn-ghost btn-sm">{t("catalog.zoneOnlyMine")}</Link> : null}
+            <ZonaCambiar />
+          </span>
+        </div>
+      )}
       <div className="grid gap-6 lg:grid-cols-[250px_1fr]">
         {/* Filtros */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <FiltrosCatalogo abierto={activeCount > 0} resumen={<>
             <Icon name="filter" size={16} /> {t("catalog.filters")} {activeCount > 0 && <span className="badge bg-[color:var(--color-action)] text-white">{activeCount}</span>}
           </>}>
+            {tiendas.length > 1 && (
+              <Filter title={t("catalog.store")}>
+                <div className="space-y-1 text-sm">
+                  {tiendas.map((x) => (
+                    <Link key={x.id} href={link({ tienda: s.tienda === x.slug ? undefined : x.slug, zona: undefined })}
+                      className={`flex min-h-12 items-center gap-2 rounded-lg px-2 py-1.5 transition lg:min-h-0 ${s.tienda === x.slug ? "bg-[color:var(--color-navy)] font-semibold text-white" : "hover:bg-slate-50"}`}>
+                      <Icon name="pin" size={14} className={s.tienda === x.slug ? "text-white" : "text-[color:var(--color-emphasis)]"} />
+                      <span className="min-w-0 flex-1 truncate">{x.name}</span>
+                      <span className={`text-[10px] ${s.tienda === x.slug ? "text-white/70" : "text-slate-500"}`}>{x.municipalityName}</span>
+                    </Link>
+                  ))}
+                </div>
+              </Filter>
+            )}
             <Filter title={t("catalog.category")}>
               <div className="space-y-1 text-sm">
                 {categories.map((c) => (
@@ -198,8 +241,10 @@ export default async function Catalogo({ searchParams }: { searchParams: SP }) {
             <div className="card grid place-items-center p-12 text-center">
               <span className="grid h-14 w-14 place-items-center rounded-2xl bg-slate-100 text-slate-400"><Icon name="search" size={26} /></span>
               <h3 className="mt-4 font-display text-lg font-bold text-navy">{t("catalog.noResults")}</h3>
-              <p className="mt-1 max-w-sm text-sm text-slate-500">{t("catalog.emptyHint")}</p>
-              <Link href="/catalogo" className="btn btn-primary mt-4">{t("catalog.viewAll")}</Link>
+              <p className="mt-1 max-w-sm text-sm text-slate-500">{idsTienda ? t("catalog.emptyZoneHint") : t("catalog.emptyHint")}</p>
+              {idsTienda
+                ? <Link href={link({ zona: "todo", tienda: undefined })} className="btn btn-primary mt-4">{t("catalog.zoneSeeAll")}</Link>
+                : <Link href="/catalogo" className="btn btn-primary mt-4">{t("catalog.viewAll")}</Link>}
             </div>
           )}
         </section>

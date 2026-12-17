@@ -25,6 +25,7 @@ const CLAVE_MOVIMIENTO: Record<string, string> = {
   DEVOLUCION: "adm.prod.movDevolucion",
   CANCELACION: "adm.prod.movCancelacion",
   BAJA: "adm.prod.movBaja",
+  TRASPASO: "adm.prod.movTraspaso",
 };
 
 const COLOR: Record<string, string> = {
@@ -35,6 +36,7 @@ const COLOR: Record<string, string> = {
   DEVOLUCION: "bg-violet-50 text-violet-700",
   CANCELACION: "bg-red-50 text-red-700",
   BAJA: "bg-red-50 text-red-700",
+  TRASPASO: "bg-sky-50 text-sky-700",
 };
 
 const fecha = (d: Date) =>

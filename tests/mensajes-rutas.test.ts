@@ -12,6 +12,7 @@ const RUTAS_CLIENTE = [
   "src/app/api/reviews",
   "src/app/api/geo",
   "src/app/api/email",
+  "src/app/api/zona",
 ];
 
 const ficheros = (dir: string): string[] => {

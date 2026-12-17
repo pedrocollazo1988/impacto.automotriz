@@ -5,6 +5,8 @@ import { errorHttp, textoMensaje } from "@/lib/mensajes";
 import { handle, HttpError } from "@/lib/auth";
 import { priceCart } from "@/lib/pricing";
 import { buildOrderDelivery, deliveryInput } from "@/lib/shipping";
+import { descontarDeTiendas, getTiendasActivas } from "@/lib/tiendas-server";
+import { tiendasDeZona } from "@/lib/tiendas";
 import { evaluateCoupon } from "@/lib/coupons";
 import { getCustomer } from "@/lib/customer-auth";
 import { limit } from "@/lib/ratelimit";
@@ -86,6 +88,11 @@ export const POST = handle(async (req: Request) => {
   // Se fija el año aquí para que un pedido a medianoche del 31 no cambie de año a medias.
   const anio = anioCuba();
   await asegurarSerie(prisma, anio);
+  // Tiendas de las que conviene servir: la de recogida o las de la zona de entrega.
+  const activas = await getTiendasActivas().catch(() => []);
+  const preferidas = delivery.storeId
+    ? [delivery.storeId]
+    : tiendasDeZona(activas, delivery.municipalityId, delivery.provinceId).tiendas.map((t) => t.id);
   // 2) Pedido + stock + cupón en una sola transacción (si algo falla, se revierte todo).
   const order = await prisma.$transaction(async (tx) => {
     // Número del año (2026-0001…): se reserva aquí para que, si algo falla, no se gaste.
@@ -107,6 +114,15 @@ export const POST = handle(async (req: Request) => {
       }
       const r = await tx.product.updateMany({ where: { id: l.productId, stock: { gte: l.qty } }, data: { stock: { decrement: l.qty } } });
       if (r.count === 0) throw new HttpError(409, textoMensaje("msg.checkout.sinExistencias", idioma).replace("{producto}", l.name));
+      // Las unidades salen de la tienda de recogida o de las de la zona de
+      // entrega; si no alcanzan, de la principal y luego de las demás.
+      const reparto = await descontarDeTiendas(tx, l.productId, l.qty, preferidas).catch((e) => {
+        if (e instanceof Error && e.message === "SIN_EXISTENCIAS_TIENDA") throw new HttpError(409, textoMensaje("msg.checkout.sinExistencias", idioma).replace("{producto}", l.name));
+        throw e;
+      });
+      if (reparto) {
+        await tx.orderItem.updateMany({ where: { orderId: created.id, productId: l.productId, variantId: l.variantId ?? null }, data: { storeAlloc: reparto } });
+      }
       const after = await tx.product.findUnique({ where: { id: l.productId }, select: { stock: true, sku: true, name: true } });
       const stockAfter = after?.stock ?? 0;
       await tx.productMovement.create({

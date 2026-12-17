@@ -35,6 +35,7 @@ const GRUPOS: [ClaveAdmin, Enlace[]][] = [
   ]],
   ["nav.g.settings", [
     ["/admin/pagos", { dic: "adm.shell.payments" }, "payments", "card"],
+    ["/admin/tiendas", { adm: "nav.stores" }, "logistics", "pin"],
     ["/admin/envios", { dic: "adm.shell.logistics" }, "logistics", "truck"],
     ["/admin/equipo", { dic: "adm.shell.team" }, "team", "user"],
     ["/admin/auditoria", { dic: "adm.shell.activity" }, "team", "clock"],

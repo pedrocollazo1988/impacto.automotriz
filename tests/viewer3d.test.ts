@@ -20,6 +20,11 @@ const { capturado, prismaFalso } = vi.hoisted(() => {
   };
 });
 
+// Las tiendas tienen sus propias pruebas (tests/tiendas.test.ts); aquí no hay tabla Store.
+vi.mock("@/lib/tiendas-server", () => ({
+  cuadrarTiendas: vi.fn(async () => {}), fijarExistenciasTiendas: vi.fn(async () => 0),
+  hayTiendas: vi.fn(async () => false), devolverATiendas: vi.fn(async () => {}),
+}));
 vi.mock("@/lib/prisma", () => ({ prisma: prismaFalso }));
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), unstable_cache: (f: unknown) => f }));
 

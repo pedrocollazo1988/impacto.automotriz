@@ -5,6 +5,7 @@ import { usePreferences } from "@/components/site/Preferences";
 import { descripcionEntrega, nombreEntrega } from "@/lib/datos-i18n";
 import Icon from "@/components/brand/Icon";
 import { ubicacion } from "@/lib/ubicacion";
+import { useZona } from "@/components/zona/ZonaProvider";
 
 type Opt = { id: number; name: string };
 type Quote = {
@@ -12,10 +13,12 @@ type Quote = {
   feeUsd: number; etaMinDays: number; etaMaxDays: number; requiresAddress: boolean;
   slots: { id: number; label: string }[];
   pickupPoints: { id: number; name: string; address: string; hours: string | null }[];
+  /** Tiendas donde recoger (si hay tiendas creadas); las de la zona van primero. */
+  stores?: { id: number; name: string; address: string; municipality: string; province: string; hours: string | null; phone: string | null; cercana: boolean }[];
 };
 export type DeliveryChoice = {
   municipalityId: number; methodId: number; address?: string; reference?: string; recipientName: string; recipientPhone: string;
-  recipientCi?: string; isGift: boolean; slotId?: number; scheduledDate?: string; pickupPointId?: number;
+  recipientCi?: string; isGift: boolean; slotId?: number; scheduledDate?: string; pickupPointId?: number; storeId?: number;
 };
 
 // Selector de entrega para el checkout: provincia → municipio → métodos disponibles → datos.
@@ -23,13 +26,22 @@ export type DeliveryChoice = {
 // El costo final lo recalcula el servidor con buildOrderDelivery().
 export default function DeliverySelector({ subtotalUsd, onChange }: { subtotalUsd: number; onChange: (c: DeliveryChoice | null, feeUsd: number, methodName?: string) => void }) {
   const { t, lang } = usePreferences();
+  const { zona } = useZona();
   const [provs, setProvs] = useState<Opt[]>([]); const [muns, setMuns] = useState<Opt[]>([]); const [quotes, setQuotes] = useState<Quote[]>([]);
-  const [prov, setProv] = useState(""); const [mun, setMun] = useState(""); const [methodId, setMethodId] = useState<number>();
-  const [f, setF] = useState({ address: "", reference: "", recipientName: "", recipientPhone: "", recipientCi: "", isGift: false, slotId: "", scheduledDate: "", pickupPointId: "" });
+  // La zona elegida en la cabecera sirve de punto de partida (se puede cambiar).
+  const [prov, setProv] = useState(zona ? String(zona.provinceId) : ""); const [mun, setMun] = useState(""); const [methodId, setMethodId] = useState<number>();
+  const [f, setF] = useState({ address: "", reference: "", recipientName: "", recipientPhone: "", recipientCi: "", isGift: false, slotId: "", scheduledDate: "", pickupPointId: "", storeId: "" });
   const set = (k: keyof typeof f, v: string | boolean) => setF((p) => ({ ...p, [k]: v }));
 
   useEffect(() => { fetch("/api/geo").then((r) => r.json()).then(setProvs); }, []);
-  useEffect(() => { setMun(""); setMuns([]); setQuotes([]); setMethodId(undefined); if (prov) fetch(`/api/geo?provinceId=${prov}`).then((r) => r.json()).then(setMuns); }, [prov]);
+  useEffect(() => {
+    setMun(""); setMuns([]); setQuotes([]); setMethodId(undefined);
+    if (prov) fetch(`/api/geo?provinceId=${encodeURIComponent(prov)}`).then((r) => r.json()).then((d: Opt[]) => {
+      setMuns(d);
+      if (zona && String(zona.provinceId) === prov && d.some((m) => m.id === zona.municipalityId)) setMun(String(zona.municipalityId));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prov]);
   useEffect(() => {
     setMethodId(undefined); setQuotes([]);
     if (!mun) return;
@@ -38,19 +50,27 @@ export default function DeliverySelector({ subtotalUsd, onChange }: { subtotalUs
   }, [mun, subtotalUsd]);
 
   const q = quotes.find((x) => x.methodId === methodId);
+  const tiendas = q?.kind === "STORE_PICKUP" ? q.stores ?? [] : [];
+  // Recogida en tienda: se propone la de la zona del cliente.
+  useEffect(() => {
+    if (tiendas.length && !tiendas.some((x) => String(x.id) === f.storeId)) set("storeId", String((tiendas.find((x) => x.cercana) ?? tiendas[0]).id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q?.methodId, tiendas.length]);
+  const faltaRecogida = q?.kind === "STORE_PICKUP" && (tiendas.length ? !f.storeId : !f.pickupPointId);
   const faltas = q ? [
     !f.recipientName.trim() ? t("delivery.missingName") : "",
     !f.recipientPhone.trim() ? t("delivery.missingPhone") : "",
     q.requiresAddress && !f.address.trim() ? t("delivery.missingAddress") : "",
-    q.kind === "STORE_PICKUP" && !f.pickupPointId ? t("delivery.missingPickup") : "",
+    faltaRecogida ? t(tiendas.length ? "delivery.missingStore" : "delivery.missingPickup") : "",
   ].filter(Boolean) : [];
   useEffect(() => {
     const ok = q && f.recipientName.trim().length > 1 && f.recipientPhone.trim().length > 5 &&
-      (!q.requiresAddress || f.address.trim()) && (q.kind !== "STORE_PICKUP" || f.pickupPointId);
+      (!q.requiresAddress || f.address.trim()) && !faltaRecogida;
     onChange(ok ? {
       municipalityId: Number(mun), methodId: q!.methodId, address: f.address || undefined, reference: f.reference || undefined,
       recipientName: f.recipientName, recipientPhone: f.recipientPhone, recipientCi: f.recipientCi || undefined, isGift: f.isGift,
-      slotId: f.slotId ? Number(f.slotId) : undefined, scheduledDate: f.scheduledDate || undefined, pickupPointId: f.pickupPointId ? Number(f.pickupPointId) : undefined,
+      slotId: f.slotId ? Number(f.slotId) : undefined, scheduledDate: f.scheduledDate || undefined, pickupPointId: !tiendas.length && f.pickupPointId ? Number(f.pickupPointId) : undefined,
+      storeId: tiendas.length && f.storeId ? Number(f.storeId) : undefined,
     } : null, q?.feeUsd ?? 0, q ? nombreEntrega(q, lang) : undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, f, mun, lang]);
@@ -73,11 +93,35 @@ export default function DeliverySelector({ subtotalUsd, onChange }: { subtotalUs
 
       {q && (
         <div className="space-y-3">
-          {q.kind === "STORE_PICKUP" && (
+          {tiendas.length > 0 && (
+            <fieldset className="space-y-2">
+              <legend className="mb-1 text-sm font-semibold text-slate-700">{t("delivery.chooseStore")}</legend>
+              {tiendas.map((x) => (
+                <label key={x.id} className={`flex cursor-pointer gap-3 rounded-xl border p-3 text-sm transition ${f.storeId === String(x.id) ? "border-[color:var(--color-action)] bg-[color:var(--color-action)]/5 ring-2 ring-[color:var(--color-action)]/25" : "border-slate-200 hover:border-slate-300"}`}>
+                  <input type="radio" name="tienda" className="mt-1" checked={f.storeId === String(x.id)} onChange={() => set("storeId", String(x.id))} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-1.5 font-semibold text-navy">{x.name}{x.cercana && <span className="rounded-full bg-[color:var(--color-emphasis)] px-1.5 py-px text-[10px] font-extrabold uppercase text-[#061a3d]">{t("stores.yourZone")}</span>}</span>
+                    <span className="block text-xs text-slate-500">{x.address} · {x.municipality}, {x.province}</span>
+                    {x.hours && <span className="block text-xs text-slate-400">{x.hours}</span>}
+                  </span>
+                </label>
+              ))}
+              <p className="flex items-start gap-1.5 text-xs text-slate-500"><Icon name="info" size={13} className="mt-0.5 shrink-0" /> {t("delivery.storeNote")}</p>
+              {(() => {
+                const sel = tiendas.find((x) => String(x.id) === f.storeId);
+                return sel ? (
+                  <a href={ubicacion(sel.address).verMapa} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--color-action)] link-underline">
+                    <Icon name="pin" size={15} /> {t("delivery.viewMap")}
+                  </a>
+                ) : null;
+              })()}
+            </fieldset>
+          )}
+          {q.kind === "STORE_PICKUP" && !tiendas.length && (
             <select className={input} value={f.pickupPointId} onChange={(e) => set("pickupPointId", e.target.value)}>
               <option value="">{t("delivery.pickup")}</option>{q.pickupPoints.map((p) => <option key={p.id} value={p.id}>{p.name} — {p.address}{p.hours ? ` (${p.hours})` : ""}</option>)}
             </select>)}
-          {q.kind === "STORE_PICKUP" && (() => {
+          {q.kind === "STORE_PICKUP" && !tiendas.length && (() => {
             const punto = q.pickupPoints.find((p) => String(p.id) === f.pickupPointId);
             return punto ? (
               <a href={ubicacion(punto.address).verMapa} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--color-action)] link-underline">

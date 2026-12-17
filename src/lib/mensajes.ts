@@ -27,6 +27,8 @@ const MENSAJES = {
   "msg.envio.metodoNoDisponible": ["Método de entrega no disponible", "Delivery method not available"],
   "msg.envio.faltaDireccion": ["Falta la dirección de entrega", "Delivery address is required"],
   "msg.envio.eligePunto": ["Elige un punto de recogida", "Choose a pickup point"],
+  "msg.zona.municipio": ["Ese municipio no existe. Elige otro de la lista.", "That municipality doesn't exist. Pick another one from the list."],
+  "msg.envio.eligeTienda": ["Elige la tienda donde recogerás el pedido", "Choose the store where you'll pick up the order"],
   "msg.envio.franjaInvalida": ["Franja horaria inválida", "Invalid time slot"],
   "msg.envio.franjaCompleta": ["Esa franja ya está completa", "That time slot is already full"],
   "msg.cupon.invalido": ["Cupón no válido", "Invalid coupon"],

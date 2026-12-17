@@ -887,3 +887,64 @@ html:not([data-sin-intro]) .hero-titulo .linea > span { animation-delay: 1.05s; 
 .topbar-redes { display: inline-flex; align-items: center; gap: .15rem; padding-left: .85rem; border-left: 1px solid rgb(255 255 255 / .18); }
 .topbar-redes a { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; transition: background-color .2s ease, color .2s ease; }
 .topbar-redes a:hover { background: var(--color-emphasis); color: #061a3d; }
+
+/* ───────── Zona del cliente y tiendas ───────── */
+.zona-chip { display: inline-flex; max-width: 16rem; align-items: center; gap: .35rem; border-radius: 999px; padding: .2rem .6rem; color: #fff; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .14); transition: background .2s, border-color .2s; }
+.zona-chip:hover { background: rgb(255 255 255 / .16); border-color: var(--color-emphasis); }
+.zona-chip svg:first-child { color: var(--color-emphasis); }
+.zona-chip-movil { display: inline-flex; max-width: 42vw; min-height: 44px; flex-shrink: 0; align-items: center; gap: .3rem; border-radius: 999px; padding: 0 .75rem; font-size: .8rem; color: var(--color-navy); background: #fff; border: 1px solid #cbd5e1; }
+.zona-chip-movil svg:first-child { color: var(--color-emphasis); }
+.zona-chip-movil:hover { border-color: var(--color-navy); }
+.dark .zona-chip-movil { background: #101a2e; border-color: #334155; color: #e2e8f0; }
+
+.zona-modal { position: fixed; inset: 0; z-index: 60; display: grid; align-items: end; justify-items: center; }
+@media (min-width: 640px) { .zona-modal { align-items: center; padding: 1rem; } }
+.zona-velo { position: absolute; inset: 0; background: rgb(6 24 51 / .6); backdrop-filter: blur(3px); animation: zona-fundido .2s ease-out; }
+.zona-caja { position: relative; width: 100%; max-width: 34rem; max-height: 92svh; overflow-y: auto; border-radius: 1.25rem 1.25rem 0 0; background: #fff; box-shadow: 0 30px 70px -20px rgb(0 0 0 / .55); animation: zona-sube .28s cubic-bezier(.2,.8,.2,1); }
+@media (min-width: 640px) { .zona-caja { border-radius: 1.25rem; } }
+.zona-cabeza { position: relative; display: flex; align-items: flex-start; gap: .75rem; padding: 1rem 3rem 1rem 1rem; background: linear-gradient(135deg, var(--color-navy-deep), var(--color-navy)); border-bottom: 3px solid var(--color-emphasis); }
+.zona-icono { display: grid; place-items: center; flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--color-emphasis); color: #061a3d; }
+.zona-cerrar { position: absolute; top: .6rem; right: .6rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; color: #fff; background: rgb(255 255 255 / .1); }
+.zona-cerrar:hover { background: rgb(255 255 255 / .22); }
+.zona-aviso { display: flex; align-items: flex-start; gap: .5rem; border-radius: .75rem; padding: .6rem .75rem; font-size: .85rem; line-height: 1.35; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; }
+.zona-aviso svg { flex-shrink: 0; margin-top: .1rem; }
+.zona-aviso-lejos { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+.dark .zona-caja, .dark .zona-sugerencia { background: #101a2e; }
+.dark .zona-aviso { color: #a7f3d0; background: #0b2a33; border-color: #14532d; }
+.dark .zona-aviso-lejos { color: #fcd34d; background: #33270a; border-color: #713f12; }
+
+.zona-sugerencia { position: fixed; z-index: 45; left: .75rem; right: .75rem; bottom: .75rem; max-width: 24rem; overflow: hidden; border-radius: 1.1rem; background: #fff; box-shadow: 0 24px 60px -18px rgb(6 26 61 / .55), 0 0 0 1px rgb(15 23 42 / .06); animation: zona-sube .35s cubic-bezier(.2,.8,.2,1); }
+@media (min-width: 640px) { .zona-sugerencia { left: 1.25rem; right: auto; bottom: 1.25rem; } }
+.zona-sugerencia-alta { bottom: 6.5rem; }
+@media (min-width: 640px) { .zona-sugerencia-alta { bottom: 5.5rem; } }
+@keyframes zona-sube { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes zona-fundido { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .zona-caja, .zona-sugerencia, .zona-velo { animation: none; } }
+@media print { .zona-sugerencia, .zona-modal { display: none; } }
+
+/* Barra de zona del catálogo y la ficha */
+.zona-barra { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; border-radius: 1rem; padding: .75rem 1rem; background: linear-gradient(90deg, rgb(31 95 173 / .07), transparent); border: 1px solid rgb(31 95 173 / .18); }
+.dark .zona-barra { background: linear-gradient(90deg, rgb(143 180 234 / .08), transparent); border-color: #24314a; }
+
+/* Tarjetas de tienda */
+.tienda-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 1.1rem; background: #fff; border: 1px solid #e2e8f0; transition: border-color .2s, box-shadow .2s; }
+.tienda-card:hover { border-color: #cbd5e1; box-shadow: 0 18px 40px -24px rgb(11 42 91 / .45); }
+.tienda-card[data-cercana="true"] { border-color: var(--color-emphasis); box-shadow: 0 0 0 1px var(--color-emphasis); }
+.tienda-mapa { position: relative; aspect-ratio: 16 / 9; background: #e2e8f0; }
+.tienda-mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.dark .tienda-card { background: #101a2e; border-color: #24314a; }
+.dark .tienda-mapa { background: #0f172a; }
+
+/* Existencias por tienda en la ficha */
+.stock-tiendas li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .25rem .75rem; padding: .65rem .25rem; border-top: 1px solid #f1f5f9; }
+.stock-tiendas li:first-child { border-top: 0; }
+.stock-tiendas li[data-cercana="true"] { border-radius: .75rem; padding-inline: .6rem; background: rgb(244 123 32 / .08); border-top-color: transparent; }
+.stock-nivel { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; border-radius: 999px; padding: .15rem .6rem; font-size: .75rem; font-weight: 700; }
+.stock-nivel-disponible { color: #047857; background: #ecfdf5; }
+.stock-nivel-pocas { color: #b45309; background: #fffbeb; }
+.stock-nivel-agotado { color: #b91c1c; background: #fef2f2; }
+.dark .stock-tiendas li { border-top-color: #1e293b; }
+.dark .stock-nivel-disponible { color: #a7f3d0; background: #0b2a33; }
+.dark .stock-nivel-pocas { color: #fcd34d; background: #33270a; }
+.dark .stock-nivel-agotado { color: #fca5a5; background: #3a1418; }
+.topbar a, .topbar nav > span, .topbar p > span { white-space: nowrap; }

@@ -1,6 +1,7 @@
 // Semilla del despiece interactivo. Idempotente: se puede correr varias veces sin
 // duplicar nada. La usan el comando `npm run db:seed:despiece` y el boton del admin.
 import type { PrismaClient } from "@prisma/client";
+import { cuadrarTiendas } from "./tiendas-server";
 
 export const SYSTEMS = [
   { slug: "propulsion", name: "Propulsión", icon: "bolt", blurb: "Motor, diferencial y selector de fuerza.", sortOrder: 1 },
@@ -246,6 +247,7 @@ export async function sembrarDespiece(prisma: PrismaClient) {
     };
     const row = await prisma.product.upsert({ where: { sku: p.sku }, update: data, create: data });
     productIds[p.sku] = row.id;
+    await cuadrarTiendas(prisma, row.id); // el total nuevo se reparte en la tienda principal
     if (p.variants?.length) {
       for (const v of p.variants) {
         await prisma.productVariant.upsert({

@@ -24,6 +24,7 @@ model Province {
   rules          DeliveryRule[]
   pickupPoints   PickupPoint[]
   subscribers    Subscriber[]
+  stores         Store[]
 }
 
 model Municipality {
@@ -32,8 +33,57 @@ model Municipality {
   provinceId Int
   province   Province       @relation(fields: [provinceId], references: [id])
   rules      DeliveryRule[]
+  stores     Store[]
 
   @@unique([provinceId, name])
+}
+
+// ───────── Tiendas (sucursales) y existencias por tienda ─────────
+// Product.stock sigue siendo el total vendible: es siempre la suma de las filas
+// StoreStock del producto (lo mantiene src/lib/tiendas-stock.ts). Sin tiendas
+// creadas la web funciona como antes, con una sola existencia por producto.
+model Store {
+  id             Int          @id @default(autoincrement())
+  slug           String       @unique
+  name           String       @db.VarChar(120)
+  provinceId     Int
+  province       Province     @relation(fields: [provinceId], references: [id])
+  municipalityId Int
+  municipality   Municipality @relation(fields: [municipalityId], references: [id])
+  address        String       @db.VarChar(300)
+  reference      String?      @db.VarChar(200)
+  lat            Decimal?     @db.Decimal(9, 6)
+  lng            Decimal?     @db.Decimal(9, 6)
+  phone          String?      @db.VarChar(30)
+  phone2         String?      @db.VarChar(30)
+  whatsapp       String?      @db.VarChar(20) // solo dígitos, formato internacional
+  email          String?      @db.VarChar(160)
+  hours          String?      @db.VarChar(160)
+  hoursEn        String?      @db.VarChar(160)
+  // Tienda principal: recibe las existencias que no tienen tienda asignada
+  // (importaciones, altas sin reparto, devoluciones antiguas).
+  isMain         Boolean      @default(false)
+  // Se puede recoger el pedido aquí.
+  pickup         Boolean      @default(true)
+  active         Boolean      @default(true)
+  sortOrder      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  stock          StoreStock[]
+
+  @@index([provinceId, municipalityId])
+}
+
+model StoreStock {
+  storeId   Int
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  qty       Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@id([storeId, productId])
+  @@index([productId])
 }
 
 // ───────── Logística administrable ─────────
@@ -233,6 +283,10 @@ model OrderItem {
   name      String @db.Text
   unitUsd   Decimal @db.Decimal(10, 2)
   qty       Int
+  // De qué tienda(s) sale la línea: [{ "storeId": 1, "qty": 2 }]. Null en
+  // pedidos anteriores a las tiendas o si no hay tiendas creadas.
+  /// ![{ storeId: number; qty: number }[]]
+  storeAlloc Json?
 }
 
 // ───────── Catálogo ─────────
@@ -320,6 +374,7 @@ model Product {
   compatWith     ProductCompatibility[] @relation("compatSource")
   compatOf       ProductCompatibility[] @relation("compatTarget")
   movements      ProductMovement[]
+  storeStock     StoreStock[]
 }
 
 // Historial de inventario: altas, ediciones de existencias, ventas, devoluciones
@@ -374,6 +429,8 @@ model OrderDelivery {
   slotId           Int?
   scheduledDate    DateTime?      @db.Date
   pickupPointId    Int?
+  // Tienda donde se recoge (STORE_PICKUP) o desde la que sale el pedido.
+  storeId          Int?
   feeUsd           Decimal        @db.Decimal(10, 2)
   confirmationCode String @db.Text
   status           DeliveryStatus @default(PENDING)
