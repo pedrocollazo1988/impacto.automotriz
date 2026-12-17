@@ -1,4 +1,5 @@
 "use client";
+import { TURNSTILE_SITE_KEY } from "@/lib/turnstile-clave";
 import { usd } from "@/lib/dinero";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -101,7 +102,7 @@ export default function Checkout() {
     if (faltantes.length) { setErr(t("checkout.review")); return; }
     if (!cartOk) return setErr(t("checkout.adjustStock"));
     if (!metodo && !coordinar) return setErr(t("checkout.choosePayment"));
-    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captcha) return setErr(t("checkout.captcha"));
+    if (TURNSTILE_SITE_KEY && !captcha) return setErr(t("checkout.captcha"));
     setBusy(true); setErr("");
     const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items, customer: { ...c, email: c.email.trim() }, delivery, paymentMethod: coordinar ? "" : pay, coupon: coupon?.code, turnstileToken: captcha }) });
     const j = await r.json(); setBusy(false);

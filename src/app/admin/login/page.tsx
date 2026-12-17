@@ -1,4 +1,5 @@
 "use client";
+import { TURNSTILE_SITE_KEY } from "@/lib/turnstile-clave";
 import { useState } from "react";
 import Icon from "@/components/brand/Icon";
 import Logo from "@/components/brand/Logo";
@@ -14,7 +15,7 @@ export default function Login() {
     setErr("");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim())) return setErr(t("adm.shell.errEmail"));
     if (!p) return setErr(t("adm.shell.errPassword"));
-    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captcha) return setErr(t("adm.shell.errCaptcha"));
+    if (TURNSTILE_SITE_KEY && !captcha) return setErr(t("adm.shell.errCaptcha"));
     setBusy(true);
     try {
       const r = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: e, password: p, turnstileToken: captcha }) });

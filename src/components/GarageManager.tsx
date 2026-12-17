@@ -1,4 +1,5 @@
 "use client";
+import { TURNSTILE_SITE_KEY } from "@/lib/turnstile-clave";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -17,7 +18,7 @@ export default function GarageManager({ vehicles }: { vehicles: V[] }) {
     if (f.model.trim().length < 1) return setErr(t("garage.errModel"));
     const year = Number(f.year);
     if (!Number.isInteger(year) || year < 1900 || year > 2100) return setErr(t("garage.errYear"));
-    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captcha) return setErr(t("garage.errCaptcha"));
+    if (TURNSTILE_SITE_KEY && !captcha) return setErr(t("garage.errCaptcha"));
     const r = await fetch("/api/account/garage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ make: f.make, model: f.model, year, turnstileToken: captcha }) });
     if (!r.ok) { setCaptcha(""); setCaptchaKey((k) => k + 1); return setErr((await r.json()).error ?? t("garage.errDatos")); } setF({ make: "", model: "", year: "" }); setCaptcha(""); setCaptchaKey((k) => k + 1); setErr(""); router.refresh();
   };

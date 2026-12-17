@@ -1,4 +1,5 @@
 "use client";
+import { TURNSTILE_SITE_KEY } from "@/lib/turnstile-clave";
 import { useState } from "react";
 import Icon from "@/components/brand/Icon";
 import Turnstile from "@/components/Turnstile";
@@ -16,7 +17,7 @@ export default function VerifyBanner() {
   const verificar = async () => {
     setError(""); setMsg("");
     if (!/^\d{6}$/.test(pin)) return setError(t("verify.errLen"));
-    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !token) return setError(t("verify.errCaptcha"));
+    if (TURNSTILE_SITE_KEY && !token) return setError(t("verify.errCaptcha"));
     setBusy(true);
     const r = await fetch("/api/account/verify-pin", {
       method: "POST", headers: { "Content-Type": "application/json" },

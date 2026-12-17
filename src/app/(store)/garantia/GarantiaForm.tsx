@@ -1,4 +1,5 @@
 "use client";
+import { TURNSTILE_SITE_KEY } from "@/lib/turnstile-clave";
 import { useState } from "react";
 import Icon from "@/components/brand/Icon";
 import Turnstile from "@/components/Turnstile";
@@ -35,7 +36,7 @@ export default function GarantiaForm() {
     const n = numero.replace(/\D/g, "");
     if (!n) return setError(t("warranty.errNumero"));
     if (contacto.trim().length < 5) return setError(t("warranty.errContacto"));
-    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captcha) return setError(t("warranty.errCaptcha"));
+    if (TURNSTILE_SITE_KEY && !captcha) return setError(t("warranty.errCaptcha"));
 
     setCargando(true);
     try {

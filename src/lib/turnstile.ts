@@ -1,24 +1,30 @@
 import { HttpError } from "./auth";
 import { textoMensaje, type IdiomaMensaje } from "./mensajes";
+import { TURNSTILE_SITE_KEY, claveTurnstileValida } from "./turnstile-clave";
 
-export const turnstileActivo = () => !!process.env.TURNSTILE_SECRET_KEY;
+/**
+ * Turnstile está activo cuando la web muestra el widget (site key válida),
+ * igual que en el cliente, para que ambos lados pidan lo mismo.
+ */
+export const turnstileActivo = () => !!TURNSTILE_SITE_KEY;
 
 /**
  * Valida el token de Cloudflare Turnstile en el servidor.
  *
- * Sin TURNSTILE_SECRET_KEY se omite para no bloquear el desarrollo local, pero
- * producción debe definirla junto con NEXT_PUBLIC_TURNSTILE_SITE_KEY.
+ * Se omite si falta alguna de las dos claves o no tiene formato válido, para no
+ * bloquear la tienda; producción debe definir NEXT_PUBLIC_TURNSTILE_SITE_KEY y
+ * TURNSTILE_SECRET_KEY con los valores completos («0x…»).
  */
 export async function requireTurnstile(req: Request, token?: string | null, idioma: IdiomaMensaje = "es") {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-  if (!secret) {
-    // Evita una falsa sensación de seguridad: si la web pide CAPTCHA pero el
-    // servidor no puede validarlo, es un error de configuración, no un bypass.
-    if (siteKey) throw new HttpError(500, "Falta TURNSTILE_SECRET_KEY en el servidor.");
+  // Sin site key válida la web no muestra el widget: no hay nada que validar.
+  if (!TURNSTILE_SITE_KEY) return;
+  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  if (!claveTurnstileValida(secret)) {
+    // Clave secreta ausente o mal guardada en el hosting: se registra el fallo
+    // pero no se bloquean los formularios de los clientes.
+    console.error("Turnstile: TURNSTILE_SECRET_KEY falta o no tiene formato válido; se omite la comprobación.");
     return;
   }
-  if (!siteKey) throw new HttpError(500, "Falta NEXT_PUBLIC_TURNSTILE_SITE_KEY en el servidor.");
   if (!token || token.length > 2048) throw new HttpError(400, textoMensaje("msg.captcha.requerido", idioma));
 
   const body = new URLSearchParams({ secret, response: token });

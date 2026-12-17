@@ -1,4 +1,5 @@
 "use client";
+import { TURNSTILE_SITE_KEY } from "@/lib/turnstile-clave";
 import { useEffect, useState } from "react";
 import Icon from "@/components/brand/Icon";
 import PasswordField from "@/components/PasswordField";
@@ -26,7 +27,7 @@ export default function AuthForm({ google = false, next, aviso }: { google?: boo
   const [turnstileToken, setTurnstileToken] = useState("");
   const [captcha, setCaptcha] = useState<CaptchaValue>({ token: "", answer: "", ok: false });
   const [captchaKey, setCaptchaKey] = useState(0);
-  const usaTurnstile = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const usaTurnstile = !!TURNSTILE_SITE_KEY;
   const [msg, setMsg] = useState("");
   const [msgOk, setMsgOk] = useState(false);
   const [busy, setBusy] = useState(false);
