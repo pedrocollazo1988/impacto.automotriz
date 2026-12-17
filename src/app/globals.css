@@ -780,3 +780,40 @@ html:not([data-sin-intro]) .hero-titulo .linea > span { animation-delay: 1.05s; 
 .dark .promo-despiece { background: #0b1324; }
 @media (max-width: 479px) { .promo { align-items: start; min-height: 0; } .promo-foto-circulo { width: 5.5rem; border-width: 4px; } .promo-foto-lamina { width: 7rem; } .promo-titulo { font-size: 1.45rem; } }
 @media (prefers-reduced-motion: reduce) { .promo-punto, .buscador [role="tabpanel"] { animation: none; } .promo, .promo-foto img { transition: none; } }
+
+/* ── Ventanas y panel del carrito con cabecera de marca ──────────────
+   Banda azul marino con raya naranja al pie, como el corte del banner. */
+.panel-cabecera { background: var(--color-navy-deep); color: #fff; border-bottom: 3px solid var(--color-emphasis); }
+.panel-titulo { font-family: var(--font-display); font-weight: 900; font-stretch: 118%; text-transform: uppercase; letter-spacing: -.01em; font-size: 1.15rem; line-height: 1; color: #fff; }
+.panel-num { color: var(--color-emphasis); }
+.panel-cerrar {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / .2); color: rgb(255 255 255 / .85); transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+.panel-cerrar:hover { background: var(--color-emphasis); border-color: var(--color-emphasis); color: #061a3d; }
+.panel-cerrar:active { transform: scale(.94); }
+.ventana > .card { border-radius: 0 0 1rem 1rem; border-top: 0; }
+.ventana { animation: ventana-entra .32s cubic-bezier(.2,.8,.2,1) both; border-radius: 1rem; }
+@keyframes ventana-entra { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+.dark .panel-cabecera { background: #0b1324; }
+.dark .panel-titulo, .dark .panel-cerrar { color: #e2e8f0; }
+.dark .panel-cerrar:hover { color: #061a3d; }
+
+/* Acceso: pestañas Entrar / Crear cuenta subrayadas en naranja y título en
+   las mayúsculas anchas de los titulares. */
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid rgb(15 23 42 / .1); }
+.auth-tab {
+  position: relative; min-height: 2.9rem; padding: .5rem .75rem .7rem; color: #64748b;
+  font-family: var(--font-display); font-weight: 850; font-stretch: 112%; text-transform: uppercase; font-size: .88rem; transition: color .2s ease;
+}
+.auth-tab { white-space: nowrap; }
+@media (max-width: 419px) { .auth-tab { font-size: .76rem; padding-inline: .25rem; } }
+.auth-tab:hover { color: var(--color-navy); }
+.auth-tab[aria-selected="true"] { color: var(--color-navy); }
+.auth-tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px; background: var(--color-emphasis); transform: scaleX(0); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.auth-tab[aria-selected="true"]::after { transform: scaleX(1); }
+.auth-titulo { font-family: var(--font-display); font-weight: 900; font-stretch: 116%; text-transform: uppercase; letter-spacing: -.015em; font-size: 1.4rem; line-height: 1; color: var(--color-navy); }
+.dark .auth-tabs { border-color: #24314a; }
+.dark .auth-tab { color: #94a3b8; }
+.dark .auth-tab:hover, .dark .auth-tab[aria-selected="true"], .dark .auth-titulo { color: #e2e8f0; }
+@media (prefers-reduced-motion: reduce) { .ventana { animation: none; } }

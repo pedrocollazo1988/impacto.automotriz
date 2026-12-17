@@ -93,13 +93,12 @@ export default function CartDrawer() {
       )}
       <aside ref={caja} role="dialog" aria-modal="true" aria-label={t("cart.title")} aria-hidden={!panel} inert={!panel}
         className={`flex h-full flex-col bg-white ${panel ? "shadow-[-24px_0_60px_-20px_rgba(2,27,72,0.45)]" : ""}`}>
-        <header className="flex items-center gap-3 border-b border-slate-200 px-5 py-4">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-[color:var(--color-emphasis)] text-[#061a3d]"><Icon name="cart" size={20} /></span>
-          <h2 className="flex-1 font-display text-lg font-extrabold uppercase tracking-tight text-navy">
-            {t("cart.title")} {count > 0 && <span className="text-enfasis">({count})</span>}
+        <header className="panel-cabecera flex items-center gap-3 px-5 py-4">
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-[color:var(--color-emphasis)] text-[#061a3d]"><Icon name="cart" size={20} /></span>
+          <h2 className="panel-titulo flex-1">
+            {t("cart.title")} {count > 0 && <span className="panel-num">({count})</span>}
           </h2>
-          <button data-cerrar onClick={cerrarPanel} aria-label={t("gallery.close")}
-            className="grid h-10 w-10 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-navy">
+          <button data-cerrar onClick={cerrarPanel} aria-label={t("gallery.close")} className="panel-cerrar">
             <Icon name="close" size={20} />
           </button>
         </header>

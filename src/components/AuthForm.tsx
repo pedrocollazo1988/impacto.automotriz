@@ -224,16 +224,16 @@ export default function AuthForm({ google = false, next, aviso }: { google?: boo
   return (
     <div className="card p-6">
       {modo !== "codigo" && (
-        <div className="mb-5 flex gap-1 rounded-xl bg-slate-100 p-1" role="tablist" aria-label={t("auth.login")}>
+        <div className="auth-tabs mb-5" role="tablist" aria-label={t("auth.login")}>
           {(["login", "register"] as const).map((m) => (
-            <button key={m} role="tab" aria-selected={modo === m} onClick={() => reiniciar(m)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition ${modo === m ? "bg-white text-navy shadow-sm" : "text-slate-600 hover:text-navy"}`}>
+            <button key={m} role="tab" aria-selected={modo === m} onClick={() => reiniciar(m)} className="auth-tab">
               {m === "login" ? t("auth.enter") : t("auth.create")}
             </button>
           ))}
         </div>
       )}
 
-      <h2 className="font-display text-xl font-bold text-navy">{titulos[modo]}</h2>
+      <h2 className="auth-titulo">{titulos[modo]}</h2>
       {aviso && !msg && modo === "login" && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{aviso}</p>}
 
       {(modo === "login" || modo === "register") && puedeTelefono && (
@@ -272,7 +272,7 @@ export default function AuthForm({ google = false, next, aviso }: { google?: boo
           {otp.proposito === "reset" && (
             <PasswordField medidor datos={f} placeholder={t("otp.newPassword")} autoComplete="new-password" value={f.password} onChange={(e) => set("password", e.target.value)} />
           )}
-          <button disabled={busy || codigo.length !== 6} onClick={() => verificar(codigo)} className="btn btn-primary w-full disabled:opacity-50">
+          <button disabled={busy || codigo.length !== 6} onClick={() => verificar(codigo)} className="btn btn-emphasis w-full disabled:opacity-50">
             {busy ? `${t("otp.verify")}…` : otp.proposito === "reset" ? t("otp.reset") : t("otp.verify")}
           </button>
           <p className="text-center text-xs text-slate-500">{t("otp.hint")}</p>
@@ -356,7 +356,7 @@ export default function AuthForm({ google = false, next, aviso }: { google?: boo
           {modo === "register" && (usaTurnstile ? <Turnstile key={captchaKey} onToken={setTurnstileToken} /> : <Captcha key={captchaKey} onChange={setCaptcha} error={intento && !captchaEscrito ? t("auth.captcha") : ""} />)}
           {modo !== "register" && canal === "phone" && usaTurnstile && <Turnstile key={captchaKey} onToken={setTurnstileToken} />}
 
-          <button disabled={busy} onClick={go} className="btn btn-primary w-full disabled:opacity-50">{busy ? "…" : etiquetaBoton}</button>
+          <button disabled={busy} onClick={go} className="btn btn-emphasis w-full disabled:opacity-50">{busy ? "…" : etiquetaBoton}</button>
 
           {canal === "phone" && modo === "login" && (
             <button type="button" onClick={() => { setConClave((v) => !v); setMsg(""); }} className="w-full text-center text-xs font-semibold text-slate-500 hover:text-navy">
