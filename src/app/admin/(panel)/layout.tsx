@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 type Enlace = [string, { adm: ClaveAdmin } | { dic: string }, Perm, string];
 const GRUPOS: [ClaveAdmin, Enlace[]][] = [
   ["nav.g.sales", [
-    ["/admin", { adm: "nav.dashboard" }, "reports", "chart"],
+    ["/admin", { adm: "nav.dashboard" }, "reports", "home"],
     ["/admin/pedidos", { adm: "nav.orders" }, "orders", "box"],
     ["/admin/clientes", { adm: "nav.customers" }, "orders", "user"],
     ["/admin/cupones", { dic: "adm.shell.coupons" }, "coupons", "tag"],
@@ -22,11 +22,14 @@ const GRUPOS: [ClaveAdmin, Enlace[]][] = [
   ["nav.g.catalog", [
     ["/admin/productos", { dic: "adm.shell.products" }, "products", "cube"],
     ["/admin/categorias", { dic: "adm.shell.categories" }, "products", "grid"],
+    ["/admin/marcas", { adm: "nav.brands" }, "products", "spark"],
     ["/admin/despiece", { dic: "adm.shell.parts" }, "products", "layers"],
     ["/admin/resenas", { dic: "adm.shell.reviews" }, "reviews", "star"],
+    ["/admin/avisos", { adm: "nav.alerts" }, "products", "bell"],
   ]],
   ["nav.g.marketing", [
     ["/admin/campanas", { dic: "adm.shell.email" }, "email", "mail"],
+    ["/admin/suscriptores", { adm: "nav.subscribers" }, "email", "users"],
     ["/admin/sms", { dic: "adm.shell.sms" }, "email", "mobile"],
   ]],
   ["nav.g.web", [

@@ -12,7 +12,7 @@ const OPCIONES: { valor: Tema; clave: string; icono: string }[] = [
 
 /** Claro · Oscuro · Automático. La preferencia vive en la cuenta del usuario del
  *  equipo (y en el navegador como respaldo), así que viaja entre dispositivos. */
-export default function AdminThemeSwitch() {
+export default function AdminThemeSwitch({ className = "hidden sm:flex" }: { className?: string }) {
   const { theme, setTheme, t } = usePreferences();
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function AdminThemeSwitch() {
   };
 
   return (
-    <div role="radiogroup" aria-label={t("theme.change")} className="hidden items-center gap-0.5 rounded-xl border border-slate-200 bg-slate-50 p-0.5 sm:flex">
+    <div role="radiogroup" aria-label={t("theme.change")} className={`items-center gap-0.5 rounded-xl border border-slate-200 bg-slate-50 p-0.5 ${className}`}>
       {OPCIONES.map((o) => {
         const activo = theme === o.valor;
         return (

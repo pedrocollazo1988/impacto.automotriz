@@ -12,6 +12,7 @@ import type { Tema } from "@/components/admin/charts";
 import type { Grupo, Kpis, Resumen } from "@/lib/admin/ventas";
 import { variacion } from "@/lib/admin/ventas";
 import { TONO_ESTADO } from "./pedidos/TablaPedidos";
+import ExportMenu, { type FormatoExport } from "@/components/admin/ExportMenu";
 
 type Reciente = { id: string; number: string; createdAt: string; customerName: string; totalUsd: number; status: string; paid: boolean; payment: string };
 type Detalle = { number: string; createdAt: string; customerName: string; status: string; paid: boolean; totalUsd: number; discountUsd: number; shippingUsd: number; payment: string; delivery: string; province: string; units: number };
@@ -42,8 +43,6 @@ export default function VentasPanel({ periodo, resumen, previo, recientes, detal
   const { tx, lang } = useAdmT();
   const { t } = usePreferences();
   const [metrica, setMetrica] = useState<"revenue" | "orders">("revenue");
-  const [exportando, setExportando] = useState(false);
-  const [menu, setMenu] = useState(false);
   const k = resumen.kpis;
   const estado = useCallback((s: string) => t(`ord.st.${s}`), [t]);
   const vacio = k.orders === 0;
@@ -168,11 +167,9 @@ export default function VentasPanel({ periodo, resumen, previo, recientes, detal
   ];
 
   // ───── Exportar informe completo ─────
-  async function exportar(tipo: "xlsx" | "pdf") {
-    setMenu(false);
-    setExportando(true);
-    try {
-      const [{ exportarExcel, exportarPdf }, { aPng }] = await Promise.all([import("@/lib/admin/exportar"), import("@/components/admin/charts")]);
+  async function exportar(tipo: FormatoExport) {
+    {
+      const [{ exportarExcel, exportarPdf, exportarWord }, { aPng }] = await Promise.all([import("@/lib/admin/exportar"), import("@/components/admin/charts")]);
       const graficas: [string, (tm: Tema) => ChartConfiguration][] = [
         [tx("v.c.trend"), gTendencia],
         [tx("v.c.funnel"), gEstados],
@@ -203,15 +200,14 @@ export default function VentasPanel({ periodo, resumen, previo, recientes, detal
       const titulo = tx("v.report");
       if (tipo === "xlsx") await exportarExcel(titulo, hojas, imagenes);
       else {
-        await exportarPdf(n(tx("v.report")), rango, [
+        const salida = tipo === "docx" ? exportarWord : exportarPdf;
+        await salida(n(tx("v.report")), rango, [
           { tipo: "cifras", cifras: [...cifras, ...secundarias].map((c) => ({ etiqueta: c.label, valor: c.valor, nota: c.hint })) },
           ...imagenes.map((im, i) => ({ tipo: "imagen" as const, imagen: im, mitad: i > 0 })),
           { tipo: "tabla", titulo: tx("v.c.top"), hoja: { ...hojas[7], filas: hojas[7].filas.slice(0, 25) } },
           { tipo: "tabla", titulo: tx("v.sheet.orders"), hoja: hojas[8] },
         ]);
       }
-    } finally {
-      setExportando(false);
     }
   }
 
@@ -236,16 +232,8 @@ export default function VentasPanel({ periodo, resumen, previo, recientes, detal
           <button className={`btn btn-xs ${periodo.clave === "custom" ? "btn-primary" : "btn-ghost"}`}>{tx("v.apply")}</button>
         </form>
         <span className="text-xs text-slate-500">{rango}</span>
-        <div className="relative ml-auto">
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => setMenu((v) => !v)} disabled={exportando} aria-haspopup="menu" aria-expanded={menu}>
-            <Icon name={exportando ? "spinner" : "download"} size={14} className={exportando ? "animate-spin" : ""} /> {exportando ? tx("dt.exporting") : tx("v.exportAll")}
-          </button>
-          {menu && (
-            <div role="menu" className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
-              <button role="menuitem" type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-slate-50" onClick={() => exportar("xlsx")}><Icon name="grid" size={14} /> {tx("dt.excel")}</button>
-              <button role="menuitem" type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-slate-50" onClick={() => exportar("pdf")}><Icon name="download" size={14} /> {tx("dt.pdf")}</button>
-            </div>
-          )}
+        <div className="ml-auto">
+          <ExportMenu primary onExport={exportar} label={tx("v.exportAll")} />
         </div>
       </div>
 

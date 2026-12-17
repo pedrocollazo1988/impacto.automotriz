@@ -77,3 +77,23 @@ export const DELETE = handle(async (req: Request) => {
   await audit(u, "producto.desactivar", `${p.sku} · ${p.name} · ${motivo}${detalle ? ` · ${detalle}` : ""}`);
   return Response.json({ ok: true });
 });
+
+/** Vuelve a mostrar en la tienda un producto retirado (deshace la baja lógica). */
+export const PATCH = handle(async (req: Request) => {
+  const u = await requireAdmin(req, "products");
+  const { id, active } = z.object({ id: z.number().int().positive(), active: z.literal(true) }).parse(await req.json());
+  const p = await prisma.product.findUnique({ where: { id }, select: { sku: true, name: true, stock: true, active: true } });
+  if (!p) throw await errorPanel(404, "Producto no encontrado", "Product not found");
+  if (!p.active) {
+    await prisma.product.update({ where: { id }, data: { active } });
+    await prisma.productMovement.create({
+      data: {
+        productId: id, productName: p.name, sku: p.sku, kind: "ALTA", delta: 0, stockBefore: p.stock, stockAfter: p.stock,
+        detail: await textoPanel("Vuelve a mostrarse en la tienda", "Shown in the store again"), actor: u.name, source: "admin",
+      },
+    });
+    revalidateTag("producto");
+    await audit(u, "producto.reactivar", `${p.sku} · ${p.name}`);
+  }
+  return Response.json({ ok: true });
+});

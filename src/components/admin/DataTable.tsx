@@ -1,12 +1,13 @@
 "use client";
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from "react";
 import Icon from "@/components/brand/Icon";
 import { useAdmT } from "./useAdmT";
+import ExportMenu, { type FormatoExport } from "./ExportMenu";
 import { normalizar } from "@/lib/admin-sort";
 import type { ColumnaExport, HojaExport } from "@/lib/admin/exportar";
 
 // Tabla dinámica del panel: buscador sin acentos, filtros, rango de fechas,
-// orden por columna, paginación y exportación a Excel o PDF de lo filtrado.
+// orden por columna, paginación y exportación a PDF, Excel o Word de lo filtrado.
 // Todo ocurre en el navegador sobre las filas que manda la página: para el
 // volumen de la tienda (cientos o pocos miles de filas) es lo más rápido.
 
@@ -42,6 +43,10 @@ type Props<T> = {
   dateOf?: (r: T) => Date | string | null;
   initialSort?: { key: string; dir: "asc" | "desc" };
   initialQuery?: string;
+  /** Filtros de partida que no cuentan como «filtrado» (p. ej. solo los visibles). */
+  baseFilters?: Record<string, string>;
+  /** Filtros con los que abre la tabla (p. ej. desde un enlace del inicio). */
+  initialFilters?: Record<string, string>;
   pageSize?: number;
   exportName: string;
   /** Acciones por fila (no se exportan). */
@@ -97,27 +102,17 @@ export function hojaDe<T>(nombre: string, columnas: Columna<T>[], filas: T[]): H
 }
 
 export default function DataTable<T>({
-  rows, columns, rowKey, filters = [], dateOf, initialSort, initialQuery = "", pageSize = 25, exportName, actions, toolbar, emptyTitle, rowClassName, caption,
+  rows, columns, rowKey, filters = [], dateOf, initialSort, initialQuery = "", baseFilters, initialFilters, pageSize = 25, exportName, actions, toolbar, emptyTitle, rowClassName, caption,
 }: Props<T>) {
   const { tx, lang } = useAdmT();
   const [q, setQ] = useState(initialQuery);
   const qDiferida = useDeferredValue(q);
-  const [valores, setValores] = useState<Record<string, string>>({});
+  const [valores, setValores] = useState<Record<string, string>>({ ...baseFilters, ...initialFilters });
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
   const [orden, setOrden] = useState(initialSort ?? null);
   const [tam, setTam] = useState(pageSize);
   const [pagina, setPagina] = useState(1);
-  const [menu, setMenu] = useState(false);
-  const [exportando, setExportando] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!menu) return;
-    const cerrar = (e: MouseEvent) => { if (!menuRef.current?.contains(e.target as Node)) setMenu(false); };
-    document.addEventListener("mousedown", cerrar);
-    return () => document.removeEventListener("mousedown", cerrar);
-  }, [menu]);
 
   // Índice de búsqueda: se normaliza una vez por fila, no en cada tecla.
   const indice = useMemo(
@@ -167,26 +162,19 @@ export default function DataTable<T>({
   useEffect(() => { setPagina(1); }, [qDiferida, valores, desde, hasta, tam]);
   const actual = Math.min(pagina, paginas);
   const visibles = filtradas.slice((actual - 1) * tam, actual * tam);
-  const hayFiltros = !!(q || desde || hasta || Object.values(valores).some(Boolean));
+  const hayFiltros = !!(q || desde || hasta || Object.entries(valores).some(([k, v]) => (v || "") !== (baseFilters?.[k] ?? "")));
 
   const alOrdenar = (key: string) =>
     setOrden((o) => (o?.key === key ? { key, dir: o.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" }));
 
-  async function exportar(tipo: "xlsx" | "pdf") {
-    setMenu(false);
-    setExportando(true);
-    try {
-      const m = await import("@/lib/admin/exportar");
-      const hoja = hojaDe(exportName, columns, filtradas);
-      if (tipo === "xlsx") await m.exportarExcel(exportName, [hoja]);
-      else {
-        const fecha = new Date().toLocaleString(lang === "en" ? "en-US" : "es-ES", { dateStyle: "medium", timeStyle: "short" });
-        const resumen = [hayFiltros ? `${filtradas.length} / ${rows.length}` : `${rows.length}`, tx("dt.generated", { date: fecha })].join(" · ");
-        await m.exportarPdf(exportName, resumen, [{ tipo: "tabla", hoja }]);
-      }
-    } finally {
-      setExportando(false);
-    }
+  async function exportar(tipo: FormatoExport) {
+    const m = await import("@/lib/admin/exportar");
+    const hoja = hojaDe(exportName, columns, filtradas);
+    if (tipo === "xlsx") return m.exportarExcel(exportName, [hoja]);
+    const fecha = new Date().toLocaleString(lang === "en" ? "en-US" : "es-ES", { dateStyle: "medium", timeStyle: "short" });
+    const resumen = [hayFiltros ? `${filtradas.length} / ${rows.length}` : `${rows.length}`, tx("dt.generated", { date: fecha })].join(" · ");
+    if (tipo === "docx") return m.exportarWord(exportName, resumen, [{ tipo: "tabla", hoja }]);
+    return m.exportarPdf(exportName, resumen, [{ tipo: "tabla", hoja }]);
   }
 
   const enVista = useMemo(() => columns.filter((c) => !c.hidden), [columns]);
@@ -221,27 +209,13 @@ export default function DataTable<T>({
           </>
         )}
         {hayFiltros && (
-          <button type="button" className="btn btn-quiet btn-sm" onClick={() => { setQ(""); setValores({}); setDesde(""); setHasta(""); }}>
+          <button type="button" className="btn btn-quiet btn-sm" onClick={() => { setQ(""); setValores(baseFilters ?? {}); setDesde(""); setHasta(""); }}>
             <Icon name="close" size={13} /> {tx("dt.clear")}
           </button>
         )}
         <div className="ml-auto flex items-center gap-2">
           {toolbar}
-          <div className="relative" ref={menuRef}>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMenu((v) => !v)} disabled={exportando || !filtradas.length} aria-haspopup="menu" aria-expanded={menu}>
-              <Icon name={exportando ? "spinner" : "download"} size={14} className={exportando ? "animate-spin" : ""} /> {exportando ? tx("dt.exporting") : tx("dt.export")}
-            </button>
-            {menu && (
-              <div role="menu" className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
-                <button role="menuitem" type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-slate-50" onClick={() => exportar("xlsx")}>
-                  <Icon name="grid" size={14} /> {tx("dt.excel")}
-                </button>
-                <button role="menuitem" type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-slate-50" onClick={() => exportar("pdf")}>
-                  <Icon name="download" size={14} /> {tx("dt.pdf")}
-                </button>
-              </div>
-            )}
-          </div>
+          <ExportMenu onExport={exportar} disabled={!filtradas.length} />
         </div>
       </div>
 
@@ -253,7 +227,7 @@ export default function DataTable<T>({
         </div>
       ) : (
         <div className="adm-scroll">
-          <table className="adm-table">
+          <table className="adm-table adm-table-cards">
             {caption && <caption className="sr-only">{caption}</caption>}
             <thead>
               <tr>
@@ -280,12 +254,12 @@ export default function DataTable<T>({
                   {enVista.map((c) => {
                     const al = alinear(c);
                     return (
-                      <td key={c.key} className={`${al === "right" ? "text-right tabular-nums" : al === "center" ? "text-center" : ""} ${c.className ?? ""}`}>
+                      <td key={c.key} data-label={c.label} className={`${al === "right" ? "text-right tabular-nums" : al === "center" ? "text-center" : ""} ${c.className ?? ""}`}>
                         {c.render ? c.render(r) : comoCelda(c.value(r))}
                       </td>
                     );
                   })}
-                  {actions && <td className="whitespace-nowrap text-right">{actions(r)}</td>}
+                  {actions && <td className="adm-td-actions whitespace-nowrap text-right">{actions(r)}</td>}
                 </tr>
               ))}
             </tbody>
