@@ -47,10 +47,15 @@ export default async function Home() {
     prisma.product.findMany({ where: { active: true }, orderBy: { id: "desc" }, include: { brand: true, category: { select: { slug: true, name: true, nameEn: true } } } }),
     prisma.product.findMany({ where: { active: true, compareAtUsd: { not: null } }, take: 12, orderBy: { id: "desc" }, include: { brand: true, category: { select: { slug: true, name: true, nameEn: true } } } }),
     getCategoriesCached(),
-    getBrandsCached(12),
+    getBrandsCached(),
     prisma.product.count({ where: { active: true } }),
     prisma.product.count({ where: { active: true, compareAtUsd: { not: null } } }),
   ]);
+
+  // «Compra por marca» enseña solo marcas con algún producto a la venta: las que
+  // quedaron vacías (de pruebas o duplicadas) llevaban a un catálogo en blanco.
+  const marcasConProductos = new Set(todos.map((p) => p.brand?.id).filter(Boolean));
+  const marcasVisibles = brands.filter((b) => marcasConProductos.has(b.id)).slice(0, 12);
 
   const latest = [...todos].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).slice(0, 8);
 
@@ -320,7 +325,7 @@ export default async function Home() {
 
 
       {/* ── Compra por marca ── */}
-      {marcasHead.visible && <BrandBand title={t("home.brandsShop")} brands={brands.map((b) => ({ slug: b.slug, nombre: nombreMarca(b, lang) }))} />}
+      {marcasHead.visible && <BrandBand title={t("home.brandsShop")} brands={marcasVisibles.map((b) => ({ slug: b.slug, nombre: nombreMarca(b, lang) }))} />}
 
       {pasos.visible && <PasosCompra eyebrow={pasos.eyebrow} title={pasos.title} pasos={pasos.items.map((i) => [i.icono || "check", i.titulo || "", i.texto || ""])} />}
 
