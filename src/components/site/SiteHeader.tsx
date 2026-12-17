@@ -8,12 +8,13 @@ import { useCart } from "@/components/CartProvider";
 import { NAV_PRINCIPAL, NAV_EMPRESA, SITE, telefono, waHref, type Enlace, type Red } from "@/lib/site";
 import { LanguageToggle, ThemeToggle, usePreferences } from "@/components/site/Preferences";
 import UserMenu from "@/components/site/UserMenu";
+import ZonaChip from "@/components/zona/ZonaChip";
 
 const CLAVE_NAV: Record<string, string> = {
   "/catalogo": "nav.catalogo", "/ofertas": "nav.ofertas", "/marcas-y-modelos": "nav.marcas",
   "/despiece": "nav.despiece", "/blog": "nav.blog", "/blog#suscribirme": "nav.subscribe", "/novedades": "nav.novedades", "/contacto": "nav.contacto",
   "/nosotros": "nav.nosotros", "/testimonios": "nav.testimonios", "/preguntas-frecuentes": "nav.faq",
-  "/renta": "nav.renta", "/cuenta": "header.account",
+  "/renta": "nav.renta", "/cuenta": "header.account", "/tiendas": "nav.tiendas",
 };
 
 export default function SiteHeader({
@@ -74,7 +75,10 @@ export default function SiteHeader({
       <div className="hidden bg-[color:var(--color-navy-deep)] text-white/75 lg:block">
           <div className="topbar container-x flex h-10 items-center justify-between gap-4 text-xs">
             <p className="flex items-center gap-4">
-              <span className="flex items-center gap-1.5"><Icon name="clock" size={13} /> {lang === "en" ? SITE.horarioEn : SITE.horario}</span>
+              <ZonaChip />
+              {/* Con el selector de zona la barra no cabe en portátiles: el horario
+                  (también en el pie y en Contacto) solo se ve en pantallas anchas. */}
+              <span className="hidden items-center gap-1.5 2xl:flex"><Icon name="clock" size={13} /> {lang === "en" ? SITE.horarioEn : SITE.horario}</span>
               {/* El teléfono no se repite aquí: va destacado en la barra blanca («Llámanos»). */}
               <a href={`mailto:${SITE.email}`} className="flex items-center gap-1.5 transition hover:text-white">
                 <Icon name="mail" size={13} /> {SITE.email}
@@ -125,6 +129,7 @@ export default function SiteHeader({
                 </span>
               </a>
             )}
+            <span className="hidden md:block lg:hidden"><ZonaChip variante="icono" /></span>
             <Link href="/comparar" aria-label={t("header.compare")} title={t("header.compare")} className="hdr-btn !hidden sm:!grid">
               <Icon name="compare" size={18} />
             </Link>
@@ -144,8 +149,9 @@ export default function SiteHeader({
         </div>
 
         {/* Buscador móvil */}
-        <form action="/catalogo" className="container-x pb-3 md:hidden">
-          <div className="relative">
+        <form action="/catalogo" className="container-x flex items-center gap-2 pb-3 md:hidden">
+          <ZonaChip variante="movil" />
+          <div className="relative min-w-0 flex-1">
             <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
             <input name="q" placeholder={t("header.searchShort")} aria-label={t("header.searchShort")} className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm outline-none transition focus:border-[color:var(--color-action)] focus:bg-white focus:ring-4 focus:ring-[color:var(--color-action)]/15" />
           </div>
@@ -207,6 +213,7 @@ export default function SiteHeader({
               {tr(l.href, l.label)}<Icon name="chevronRight" size={16} className="text-slate-400" />
             </Link>
           ))}
+          <ZonaChip variante="lista" />
           <div className="mt-2 border-t border-slate-100 pt-2"><UserMenu variante="lista" /></div>
           <a href={waHref(t("chrome.waMessage"))} target="_blank" rel="noopener" className="mt-1 flex min-h-12 items-center gap-2 rounded-lg px-2 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
             <Icon name="whatsapp" size={18} /> {t("chrome.waConsult")}

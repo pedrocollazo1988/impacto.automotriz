@@ -1,5 +1,6 @@
 import { revalidateTag, unstable_cache } from "next/cache";
 import { prisma } from "./prisma";
+import { cuadrarTiendas, fijarExistenciasTiendas, hayTiendas } from "./tiendas-server";
 import { esVista } from "./viewer";
 import { MAX_FOTOGRAMAS_360, MAX_FOTOS, MAX_VIDEOS, recortarMedios } from "./medios";
 
@@ -86,6 +87,8 @@ export type ProductInput = {
   spin360Frames?: string[]; spin360Video?: string | null;
   viewerMode?: string; specs?: Record<string, string> | null; featured?: boolean; weekProduct?: boolean; active?: boolean;
   variants?: { sku: string; name: string; priceUsd?: number | null; stock: number; active?: boolean }[];
+  /** Existencias por tienda (panel). Sin esto, el total se cuadra en la tienda principal. */
+  storeStock?: { storeId: number; qty: number }[];
   categoryName: string; brandName?: string | null; fits?: { make: string; model: string; yearFrom: number; yearTo: number }[];
 };
 
@@ -148,6 +151,15 @@ export async function saveProduct(i: ProductInput, id?: number, ctx: ProductMove
       await prisma.product.update({ where: { id: row.id }, data: { stock: sum } });
     }
   }
+
+  // Existencias por tienda: con reparto, el total es su suma (salvo que manden
+  // las variantes); sin reparto, lo nuevo o lo que falta se ajusta en la principal.
+  const conVariantes = !!i.variants?.some((v) => v.active ?? true);
+  if (i.storeStock?.length && await hayTiendas()) {
+    const total = await fijarExistenciasTiendas(prisma, row.id, i.storeStock);
+    if (!conVariantes) await prisma.product.update({ where: { id: row.id }, data: { stock: total } });
+  }
+  await cuadrarTiendas(prisma, row.id);
 
   // Historial: una fila por alta, cambio de existencias o edición relevante.
   const after = await prisma.product.findUnique({ where: { id: row.id }, select: seleccion });

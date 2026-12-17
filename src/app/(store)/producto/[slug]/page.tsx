@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { getProductPageCached, getProductReviewsCached, getRelatedProductsCached } from "@/lib/product-page";
 import AddToCart from "@/components/AddToCart";
 import EntregaEstimada from "@/components/EntregaEstimada";
+import ExistenciasTiendas from "@/components/tiendas/ExistenciasTiendas";
 import ProductViewer from "@/components/ProductViewer";
 import ProductViews from "@/components/ProductViews";
 import ProductCard from "@/components/ProductCard";
@@ -156,6 +157,8 @@ export default async function Producto({ params }: Props) {
           <p className="leading-relaxed text-slate-600">{descripcion}</p>
 
           {p.stock > 0 && <EntregaEstimada precioUsd={Number(p.priceUsd)} />}
+
+          <ExistenciasTiendas productId={p.id} umbral={p.lowStockAt} />
 
           <div className="grid gap-3 sm:grid-cols-3">
             {[["truck", t("pdp.trustDelivery")], ["shield", t("pdp.trustWarranty")], ["card", t("pdp.trustPayment")]].map(([ic, texto]) => (

@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { devolverATiendas } from "@/lib/tiendas-server";
+import { leerReparto } from "@/lib/tiendas";
 import { notifyBackInStock, sendTransactional } from "@/lib/mailer";
 import { orderStatusEmail } from "@/lib/email-templates";
 import { emailLang, emailT, orderStatusEmailLabel } from "@/lib/email-i18n";
@@ -49,6 +51,7 @@ export async function anularPedidosVencidos(horas?: number): Promise<{ anulados:
         const prod = await tx.product.update({ where: { id: i.productId }, data: { stock: { increment: i.qty } }, select: { stock: true, sku: true, name: true, slug: true } });
         if (prod.stock - i.qty <= 0 && prod.stock > 0) reposiciones.set(i.productId, { name: prod.name, slug: prod.slug });
         if (i.variantId) await tx.productVariant.updateMany({ where: { id: i.variantId }, data: { stock: { increment: i.qty } } });
+          await devolverATiendas(tx, i.productId, leerReparto(i.storeAlloc));
         await tx.productMovement.create({
           data: {
             productId: i.productId, variantId: i.variantId, productName: prod.name, sku: prod.sku,

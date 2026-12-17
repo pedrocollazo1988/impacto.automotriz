@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { leerReparto } from "@/lib/tiendas";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -86,6 +87,11 @@ export default async function PrefacturaAdmin({ params }: { params: Promise<{ id
       ])
     : [null, null, null, null];
 
+  // Tiendas: la de recogida y de dónde sale cada línea (para preparar el pedido).
+  const idsTienda = [...new Set([d?.storeId, ...o.items.flatMap((i) => (leerReparto(i.storeAlloc) ?? []).map((r) => r.storeId))].filter((x): x is number => !!x))];
+  const tiendas = idsTienda.length ? await prisma.store.findMany({ where: { id: { in: idsTienda } }, select: { id: true, name: true, address: true, phone: true, hours: true } }) : [];
+  const tiendaDe = new Map(tiendas.map((x) => [x.id, x]));
+  const tiendaRecogida = d?.storeId ? tiendaDe.get(d.storeId) : undefined;
   const filas = (datos?.items ?? []).filter((i) => i.titulo);
   const valor = (nombre: string) => {
     const buscado = nombre.trim().toLowerCase();
@@ -188,6 +194,11 @@ export default async function PrefacturaAdmin({ params }: { params: Promise<{ id
                 <td className="py-1 pl-1 pr-2">
                   {i.name}
                   {i.product?.sku && <span className="block text-[9px] text-slate-400">SKU {i.product.sku}</span>}
+                  {(leerReparto(i.storeAlloc) ?? []).length > 0 && (
+                    <span className="block text-[9px] text-slate-500">
+                      {t("adm.pedidos.fromStore")}: {(leerReparto(i.storeAlloc) ?? []).map((r) => `${tiendaDe.get(r.storeId)?.name ?? `#${r.storeId}`} × ${r.qty}`).join(", ")}
+                    </span>
+                  )}
                 </td>
                 <td className="py-1 pr-2 font-mono text-[9px] text-slate-500">
                   #{i.productId}
@@ -227,9 +238,9 @@ export default async function PrefacturaAdmin({ params }: { params: Promise<{ id
                 <Dato label={t("adm.pedidos.gift")} value={d.isGift ? t("adm.pedidos.yes") : "No"} />
                 <Dato label={t("adm.pedidos.scheduledDate")} value={d.scheduledDate ? fecha(d.scheduledDate) : null} />
                 <Dato label={t("adm.pedidos.slot")} value={franja?.label} />
-                <Dato label={t("adm.pedidos.pickupPoint")} value={punto ? `${punto.name}${punto.address ? ` · ${punto.address}` : ""}` : null} />
-                <Dato label={t("adm.pedidos.pickupHours")} value={punto?.hours} />
-                <Dato label={t("adm.pedidos.pickupPhone")} value={punto?.phone} />
+                <Dato label={t("adm.pedidos.pickupPoint")} value={tiendaRecogida ? `${tiendaRecogida.name} · ${tiendaRecogida.address}` : punto ? `${punto.name}${punto.address ? ` · ${punto.address}` : ""}` : null} />
+                <Dato label={t("adm.pedidos.pickupHours")} value={tiendaRecogida?.hours ?? punto?.hours} />
+                <Dato label={t("adm.pedidos.pickupPhone")} value={tiendaRecogida?.phone ?? punto?.phone} />
                 <Dato label={t("adm.pedidos.deliveryFee")} value={envioEntrega === null ? null : money(envioEntrega)} />
                 <Dato label={t("order.deliveryPin")} value={<span className="font-mono text-sm font-bold tracking-widest text-navy">{d.confirmationCode}</span>} />
                 <Dato label={t("adm.pedidos.status")} value={tr(ESTADO_ENTREGA[d.status], d.status)} />

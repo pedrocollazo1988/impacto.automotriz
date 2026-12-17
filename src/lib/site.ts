@@ -59,6 +59,7 @@ export const SERVICIOS: (Enlace & { clave: string })[] = [
 /** Enlaces de la franja superior y del pie. */
 export const NAV_EMPRESA: Enlace[] = [
   { href: "/nosotros", label: "Nosotros" },
+  { href: "/tiendas", label: "Tiendas" },
   { href: "/blog", label: "Blog" },
   { href: "/blog#suscribirme", label: "Suscríbete" },
   { href: "/novedades", label: "Novedades" },

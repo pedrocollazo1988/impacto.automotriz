@@ -27,6 +27,11 @@ const tx = {
   coupon: { updateMany: vi.fn(async () => ({ count: 1 })) },
 };
 
+// Las tiendas tienen sus propias pruebas (tests/tiendas.test.ts); aquí no hay tabla Store.
+vi.mock("@/lib/tiendas-server", () => ({
+  cuadrarTiendas: vi.fn(async () => {}), fijarExistenciasTiendas: vi.fn(async () => 0),
+  hayTiendas: vi.fn(async () => false), devolverATiendas: vi.fn(async () => {}),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     order: { findMany: vi.fn(async (q: { where: unknown }) => { db.where = q.where; return db.pedidos; }) },

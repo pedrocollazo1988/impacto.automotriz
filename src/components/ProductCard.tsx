@@ -7,9 +7,10 @@ import { tieneVista360 } from "@/lib/vista360";
 import { fotos360 } from "@/lib/photo360";
 import { getT } from "@/lib/i18n";
 import { nombreCategoria, nombreMarca, nombreProducto } from "@/lib/datos-i18n";
+import { getExistenciasZona } from "@/lib/tiendas-server";
 
 export type CardProduct = {
-  slug: string; name: string; nameEn?: string | null; priceUsd: unknown; compareAtUsd?: unknown; stock: number; images: string[]; videos?: string[];
+  id?: number; slug: string; name: string; nameEn?: string | null; priceUsd: unknown; compareAtUsd?: unknown; stock: number; images: string[]; videos?: string[];
   brand?: { name: string; nameEn?: string | null } | null; sku?: string; createdAt?: Date | string;
   category?: { slug: string; name?: string; nameEn?: string | null } | null;
 };
@@ -43,6 +44,13 @@ export default async function ProductCard({ p, priority = false }: { p: CardProd
   // versalitas, nombre y el precio grande. La tarjeta no tiene marco en reposo;
   // al pasar el ratón aparece el borde y una sombra suave, sin saltos.
   const linea = p.brand ? nombreMarca(p.brand, lang) : eyebrow;
+  // Con zona elegida, la existencia que importa es la de sus tiendas.
+  const enZona = p.id != null ? await getExistenciasZona().catch(() => null) : null;
+  const qZona = enZona && p.id != null ? enZona.get(p.id) ?? 0 : null;
+  const estado = p.stock <= 0 ? "agotado" : qZona == null ? "disponible" : qZona > 0 ? "zona" : "otra";
+  const textoEstado = { agotado: t("card.outOfStock"), disponible: t("card.inStock"), zona: t("card.inZone"), otra: t("card.otherStore") }[estado];
+  const colorEstado = { agotado: "text-red-600", disponible: "text-emerald-700", zona: "text-emerald-700", otra: "text-amber-700" }[estado];
+  const puntoEstado = { agotado: "bg-red-500", disponible: "bg-[color:var(--color-ok)]", zona: "bg-[color:var(--color-ok)]", otra: "bg-amber-500" }[estado];
   return (
     <Link href={`/producto/${p.slug}`} className="pc group bg-white">
       <div className="pc-media">
@@ -73,9 +81,9 @@ export default async function ProductCard({ p, priority = false }: { p: CardProd
           <span className={`pc-price ${off > 0 ? "text-[color:var(--color-emphasis-ink)]" : "text-navy"}`}>
             {usd(precio)} <span className="text-xs font-bold text-slate-500">USD</span>
           </span>
-          <p className={`pc-stock ${p.stock > 0 ? "text-emerald-700" : "text-red-600"}`}>
-            <span className={`pc-dot ${p.stock > 0 ? "bg-[color:var(--color-ok)]" : "bg-red-500"}`} />
-            {p.stock > 0 ? t("card.inStock") : t("card.outOfStock")}
+          <p className={`pc-stock ${colorEstado}`}>
+            <span className={`pc-dot ${puntoEstado}`} />
+            {textoEstado}
           </p>
         </div>
       </div>

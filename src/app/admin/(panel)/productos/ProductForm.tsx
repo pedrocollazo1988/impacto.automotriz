@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
+import { useAdmT } from "@/components/admin/useAdmT";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Icon from "@/components/brand/Icon";
-import { inputCls } from "@/components/admin/ui";
+import { inputCls, inputSmCls } from "@/components/admin/ui";
 import { ETIQUETA_VISTA, VISTAS } from "@/lib/viewer";
 import { MAX_FOTOGRAMAS_360, MAX_FOTOS, MAX_VIDEOS } from "@/lib/medios";
 import { duracionLegible, pesoLegible, superaPesoMaximo, tipoVideoValido } from "@/lib/videos";
@@ -100,8 +101,18 @@ const Tarjeta = ({ url, i: k, total, alQuitar, alMover, etiqueta }: { url: strin
   );
 };
 
-export default function ProductForm({ initial = EMPTY, categories, brands, blob = false }: { initial?: PInit; categories: string[]; brands: string[]; blob?: boolean }) {
+export type TiendaForm = { id: number; name: string; municipalityName: string; active: boolean; isMain: boolean };
+
+export default function ProductForm({ initial = EMPTY, categories, brands, blob = false, tiendas = [], stockTiendas = [] }: { initial?: PInit; categories: string[]; brands: string[]; blob?: boolean; tiendas?: TiendaForm[]; stockTiendas?: { storeId: number; qty: number }[] }) {
   const { t, lang } = usePreferences();
+  const { tx } = useAdmT();
+  // Existencias por tienda: si hay tiendas, el total es su suma. Un producto
+  // nuevo empieza con todo en la principal.
+  const [porTienda, setPorTienda] = useState<Record<number, number>>(() => Object.fromEntries(tiendas.map((x) => {
+    const fila = stockTiendas.find((f) => f.storeId === x.id);
+    return [x.id, fila ? fila.qty : !stockTiendas.length && x.isMain ? initial.stock : 0];
+  })));
+  const sumaTiendas = Object.values(porTienda).reduce((a, b) => a + (Number(b) || 0), 0);
   const router = useRouter(); const [f, setF] = useState(initial); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const [fotos, setFotos] = useState<string[]>(initial.images);
   const [videos, setVideos] = useState<string[]>(initial.videos ?? []);
@@ -178,8 +189,12 @@ export default function ProductForm({ initial = EMPTY, categories, brands, blob 
   const save = async () => {
     setBusy(true); setErr("");
     try {
+      const listaVariantes = variants.split("\n").map((l) => l.split(";").map((s) => s.trim())).filter((a) => a.length >= 4 && a[0] && a[1]);
+      const sumaVariantes = listaVariantes.reduce((a, v) => a + (Number(v[3]) || 0), 0);
+      if (tiendas.length && listaVariantes.length && sumaVariantes !== sumaTiendas) throw new Error(tx("ps.mismatch", { a: sumaTiendas, b: sumaVariantes }));
       const body = {
-        ...f, images: fotos, videos, spin360Frames: frames360, brandName: f.brandName || null,
+        ...f, images: fotos,
+        ...(tiendas.length ? { stock: listaVariantes.length ? sumaVariantes : sumaTiendas, storeStock: tiendas.map((x) => ({ storeId: x.id, qty: Math.max(0, Math.floor(Number(porTienda[x.id]) || 0)) })) } : {}), videos, spin360Frames: frames360, brandName: f.brandName || null,
         model3dUrl: f.model3dUrl || null, model3dVideo: f.model3dVideo || null, spin360Video: f.spin360Video || null,
         // Vacío = null: la web muestra el español. Nunca se traduce solo.
         nameEn: f.nameEn?.trim() || null, descriptionEn: f.descriptionEn?.trim() || null,
@@ -205,8 +220,31 @@ export default function ProductForm({ initial = EMPTY, categories, brands, blob 
       <datalist id="cats">{categories.map((c) => <option key={c} value={c} />)}</datalist><datalist id="brands">{brands.map((c) => <option key={c} value={c} />)}</datalist>
       <L t={t("adm.prod.fieldPrice")}><input type="number" step="0.01" className={i} value={f.priceUsd} onChange={(e) => set("priceUsd", Number(e.target.value))} /></L>
       <L t={t("adm.prod.fieldCompareAt")}><input type="number" step="0.01" className={i} value={f.compareAtUsd ?? ""} onChange={(e) => set("compareAtUsd", e.target.value ? Number(e.target.value) : null)} /></L>
-      <L t={t("adm.prod.stock")}><input type="number" className={i} value={f.stock} onChange={(e) => set("stock", Number(e.target.value))} /></L>
+      <L t={t("adm.prod.stock")}>{tiendas.length
+        ? <input type="number" className={`${i} bg-slate-50`} value={sumaTiendas} readOnly aria-describedby="stock-tiendas" />
+        : <input type="number" className={i} value={f.stock} onChange={(e) => set("stock", Number(e.target.value))} />}</L>
       <L t={t("adm.prod.fieldLowStock")}><input type="number" className={i} value={f.lowStockAt} onChange={(e) => set("lowStockAt", Number(e.target.value))} /></L>
+      {tiendas.length > 0 && (
+        <section id="stock-tiendas" className="md:col-span-2 rounded-xl border border-slate-200 bg-white p-4">
+          <header className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-navy"><Icon name="pin" size={15} /> {tx("ps.title")}</h3>
+            <p className="text-xs text-slate-500">{tx("ps.hint")}</p>
+          </header>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {tiendas.map((x) => (
+              <label key={x.id} className="flex items-center gap-2 rounded-lg border border-slate-100 px-3 py-2">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold text-navy">{x.name}</span>
+                  <span className="block truncate text-[11px] text-slate-500">{x.municipalityName}{x.active ? "" : ` · ${tx("ps.inactive")}`}</span>
+                </span>
+                <input type="number" min={0} step={1} inputMode="numeric" className={`${inputSmCls} w-24 text-right`} value={porTienda[x.id] ?? 0}
+                  onChange={(e) => setPorTienda((p) => ({ ...p, [x.id]: Math.max(0, Math.floor(Number(e.target.value) || 0)) }))} aria-label={`${tx("ps.title")}: ${x.name}`} />
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-right text-sm font-semibold text-navy">{tx("ps.total")}: {sumaTiendas}</p>
+        </section>
+      )}
       <div className="md:col-span-2"><L t={t("adm.prod.fieldDescription")}><textarea rows={3} className={i} value={f.description} onChange={(e) => set("description", e.target.value)} /></L></div>
 
       <section className="md:col-span-2 rounded-xl border border-slate-200 bg-white p-4">
