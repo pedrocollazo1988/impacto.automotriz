@@ -4,6 +4,7 @@ import Icon from "@/components/brand/Icon";
 import { usePreferences } from "@/components/site/Preferences";
 import ZonaForm from "./ZonaForm";
 import { useZona } from "./ZonaProvider";
+import { useConsentimiento } from "@/lib/consentimiento";
 
 const CLAVE = "ia_zona_omitida";
 const DIAS = 7;
@@ -15,21 +16,20 @@ export default function ZonaSugerencia() {
   const { t } = usePreferences();
   const { zona, tiendas, abierto } = useZona();
   const [visible, setVisible] = useState(false);
-  const [sobreCookies, setSobreCookies] = useState(false);
+  // No sale a la vez que el aviso de cookies: espera a que la persona decida.
+  const { listo, c } = useConsentimiento();
+  const decidido = listo && !!c;
 
   useEffect(() => {
-    if (zona || !tiendas.length) return;
+    if (zona || !tiendas.length || !decidido) return;
     let omitida = 0;
     try { omitida = Number(localStorage.getItem(CLAVE)) || 0; } catch { /* modo privado */ }
     if (Date.now() - omitida < DIAS * 86400_000) return;
     // Espera a que termine la intro del logo y a que la portada se asiente.
     const espera = document.documentElement.hasAttribute("data-sin-intro") ? 1800 : 3200;
-    const id = window.setTimeout(() => {
-      try { setSobreCookies(localStorage.getItem("cookie-consent") === null); } catch { /* sin almacenamiento */ }
-      setVisible(true);
-    }, espera);
+    const id = window.setTimeout(() => setVisible(true), espera);
     return () => window.clearTimeout(id);
-  }, [zona, tiendas.length]);
+  }, [zona, tiendas.length, decidido]);
 
   if (!visible || zona || abierto) return null;
   const omitir = () => {
@@ -37,7 +37,7 @@ export default function ZonaSugerencia() {
     setVisible(false);
   };
   return (
-    <aside className={`zona-sugerencia ${sobreCookies ? "zona-sugerencia-alta" : ""}`} role="dialog" aria-modal="false" aria-labelledby="zona-sug-titulo">
+    <aside className="zona-sugerencia" role="dialog" aria-modal="false" aria-labelledby="zona-sug-titulo">
       <div className="zona-cabeza">
         <span className="zona-icono" aria-hidden><Icon name="pin" size={18} /></span>
         <div className="min-w-0">
