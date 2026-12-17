@@ -38,7 +38,7 @@ export default async function LaminaDespiece({ params, searchParams }: Props) {
   // dibujadas: los enlaces antiguos llevan a la página del vehículo.
   if (FOTOS_DESPIECE[vehiculo]) {
     const pieza = (await searchParams).pieza;
-    redirect(`/despiece/${vehiculo}${pieza ? `?pieza=${encodeURIComponent(pieza)}` : ""}`);
+    redirect(`/despiece/${vehiculo}?${pieza ? `pieza=${encodeURIComponent(pieza)}` : `sistema=${encodeURIComponent(sistema)}`}`);
   }
   const { t, lang } = await getT();
   const d = await getDiagram(vehiculo, sistema);

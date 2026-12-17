@@ -11,7 +11,7 @@ import { nombreProducto, resumenVehiculo, versionVehiculo } from "@/lib/datos-i1
 import { enContenido } from "@/lib/contenido-en";
 import DespieceGeneral, { type PiezaGeneral, type RecorteFotoDatos } from "@/components/despiece/DespieceGeneral";
 import { VISTA_GENERAL } from "@/lib/despiece-general";
-import DespieceFotos, { type PiezaCatalogo } from "@/components/despiece/DespieceFotos";
+import DespiecePro, { type PiezaCatalogo } from "@/components/despiece/DespiecePro";
 import { FOTOS_DESPIECE, MODULOS_LATERAL } from "@/lib/kvitova-media";
 export const dynamic = "force-dynamic";
 
@@ -48,7 +48,7 @@ export default async function VehiculoDespiece({ params }: Props) {
   const piezas: PiezaGeneral[] = vista
     ? v.diagrams.flatMap((d) => d.pins.flatMap((p) => {
         const g = vista.pins[p.product.sku];
-        if (!g) return [];
+        if (!g || !p.product.active) return [];
         const specs = p.product.specs && typeof p.product.specs === "object" && !Array.isArray(p.product.specs)
           ? Object.fromEntries(Object.entries(p.product.specs as Record<string, unknown>).map(([k, x]) => [k, String(x)]))
           : {};
@@ -68,9 +68,15 @@ export default async function VehiculoDespiece({ params }: Props) {
   // Despiece sobre las fotos reales del vehículo, cuando las hay. Cada punto
   // enlaza con su repuesto del catálogo por la referencia.
   const fotos = FOTOS_DESPIECE[v.slug];
+  // Los repuestos ocultos en el panel (active=false) siguen en el despiece,
+  // pero sin enlace a su ficha: esa página da 404. Se piden por WhatsApp.
   const catalogo: Record<string, PiezaCatalogo> = Object.fromEntries(
     v.diagrams.flatMap((d) => d.pins.map((p) => [p.product.sku, {
-      slug: p.product.slug, name: nombreProducto(p.product, lang), priceUsd: Number(p.product.priceUsd), stock: p.product.stock,
+      id: p.product.id, slug: p.product.slug, sku: p.product.sku, name: nombreProducto(p.product, lang),
+      priceUsd: Number(p.product.priceUsd), stock: p.product.stock, active: p.product.active,
+      image: p.product.images[0] ?? null, packQty: p.product.packQty,
+      system: { slug: d.system.slug, name: d.system.name },
+      variants: p.product.variants.map((x) => ({ id: x.id, name: x.name, priceUsd: x.priceUsd ? Number(x.priceUsd) : null, stock: x.stock })),
     }])),
   );
   // Con fotos reales, el dibujo y las láminas antiguas se retiran: cada pieza
@@ -95,7 +101,9 @@ export default async function VehiculoDespiece({ params }: Props) {
           <p className="mt-1 text-xs font-bold uppercase tracking-[0.06em] text-slate-500">
             {versionVehiculo(v, lang)}{v.voltage ? ` · ${v.voltage}` : ""}{v.power ? ` · ${v.power}` : ""}{v.payload ? ` · ${v.payload}` : ""}
           </p>
-          {v.summary && <p className="mt-3 text-sm leading-relaxed text-slate-600">{resumenVehiculo(v, lang)}</p>}
+          {fotos
+            ? <p className="mt-3 text-sm leading-relaxed text-slate-600">{t("parts.photosText")}</p>
+            : v.summary && <p className="mt-3 text-sm leading-relaxed text-slate-600">{resumenVehiculo(v, lang)}</p>}
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end">
           <VehiclePicker vehicle={{ slug: v.slug, brand: v.brand, model: v.model, version: versionVehiculo(v, lang) }} />
@@ -104,10 +112,9 @@ export default async function VehiculoDespiece({ params }: Props) {
       </header>
 
       {fotos && (
-        <section className="mb-12" aria-labelledby="despiece-fotos">
-          <h2 id="despiece-fotos" className="font-display text-xl font-extrabold text-navy">{t("parts.photosTitle")}</h2>
-          <p className="mb-4 mt-1 max-w-2xl text-sm text-slate-500">{t("parts.photosText")}</p>
-          <DespieceFotos fotos={fotos} piezas={catalogo} modulos={MODULOS_LATERAL} />
+        <section className="mb-14" aria-labelledby="despiece-fotos">
+          <h2 id="despiece-fotos" className="sr-only">{t("parts.photosTitle")}</h2>
+          <DespiecePro fotos={fotos} piezas={catalogo} modulos={MODULOS_LATERAL} vehiculo={`${v.brand} ${v.model}`} />
         </section>
       )}
 

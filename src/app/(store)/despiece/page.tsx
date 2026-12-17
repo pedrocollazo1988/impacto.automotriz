@@ -61,7 +61,7 @@ export default async function DespieceIndex() {
               <ul className="grid grid-cols-2 gap-px bg-slate-100 sm:grid-cols-3">
                 {v.diagrams.map((dg) => (
                   <li key={dg.id}>
-                    <Link href={FOTOS_DESPIECE[v.slug] ? `/despiece/${v.slug}` : `/despiece/${v.slug}/${dg.system.slug}`} className="flex h-full flex-col gap-1 bg-white p-3 transition hover:bg-slate-50">
+                    <Link href={FOTOS_DESPIECE[v.slug] ? `/despiece/${v.slug}?sistema=${dg.system.slug}` : `/despiece/${v.slug}/${dg.system.slug}`} className="flex h-full flex-col gap-1 bg-white p-3 transition hover:bg-slate-50">
                       <Icon name={dg.system.icon} size={16} className="text-[color:var(--color-action)]" />
                       <span className="text-xs font-bold leading-tight text-navy">{enContenido(dg.system.name, lang)}</span>
                       <span className="font-mono text-[10px] text-slate-500">
