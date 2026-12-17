@@ -3,6 +3,7 @@ import { VehicleProvider } from "@/components/VehicleProvider";
 import { leerSeccion } from "@/lib/contenido-server";
 import PwaRegister from "@/components/PwaRegister";
 import Analytics from "@/components/Analytics";
+import AvisoCookies from "@/components/site/AvisoCookies";
 import SiteHeader from "@/components/site/SiteHeader";
 import StoreBars from "@/components/site/StoreBars";
 import StoreChrome from "@/components/site/StoreChrome";
@@ -71,6 +72,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <ActionRail />
       <CartDrawer envioGratisDesde={envioGratisDesde} />
       <AccesoGlobal />
+      <AvisoCookies />
       {boletin?.visible && (
         <VentanaBoletin
           eyebrow={editable(boletin.eyebrow, fab?.eyebrow, t("nlpop.eyebrow"))}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import Icon from "@/components/brand/Icon";
+import MapaConsentido from "@/components/site/MapaConsentido";
 import ZonaCambiar from "@/components/zona/ZonaCambiar";
 import { getT } from "@/lib/i18n";
 import { jsonLd, metaPagina, urlAbsoluta } from "@/lib/seo";
@@ -79,7 +80,7 @@ export default async function Tiendas({ searchParams }: { searchParams: SP }) {
             return (
               <article key={x.id} id={x.slug} className="tienda-card scroll-mt-28" data-cercana={cercana}>
                 <div className="tienda-mapa">
-                  <iframe title={t("stores.mapOf").replace("{tienda}", x.name)} src={mapa.mapaSrc} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+                  <MapaConsentido titulo={t("stores.mapOf").replace("{tienda}", x.name)} src={mapa.mapaSrc} enlace={mapa.verMapa} />
                 </div>
                 <div className="flex flex-1 flex-col gap-3 p-5">
                   <div>

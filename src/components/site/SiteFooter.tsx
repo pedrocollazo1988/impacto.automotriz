@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Logo from "@/components/brand/Logo";
 import Icon from "@/components/brand/Icon";
+import BotonCookies from "@/components/site/BotonCookies";
 import { SITE, SERVICIOS, telefono, waHref } from "@/lib/site";
 import { getMenuEmpresa, getRedes } from "@/lib/menu-server";
 import { getT } from "@/lib/i18n";
@@ -123,6 +124,7 @@ export default async function SiteFooter() {
           <nav className="flex flex-wrap items-center gap-4">
             {menuEmpresaUnico.map((l) => <Link key={l.href} href={l.href} className="transition hover:text-white">{CLAVE_MENU[l.href] ? t(CLAVE_MENU[l.href]) : l.label}</Link>)}
             {legales.map(([h, c]) => <Link key={h} href={h} className="transition hover:text-white">{t(c)}</Link>)}
+            <BotonCookies className="transition hover:text-white" />
             <span className="flex items-center gap-2"><Icon name="shield" size={14} /> {t("footer.secure")}</span>
           </nav>
         </div>
