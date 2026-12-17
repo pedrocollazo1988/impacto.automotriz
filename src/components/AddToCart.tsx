@@ -1,4 +1,5 @@
 "use client";
+import { TURNSTILE_SITE_KEY } from "@/lib/turnstile-clave";
 import { usd } from "@/lib/dinero";
 import { useState } from "react";
 import Link from "next/link";
@@ -33,7 +34,7 @@ export default function AddToCart({ productId, stock, basePriceUsd, variants = [
   const avisar = async () => {
     setErr(""); setMsg("");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return setErr(t("pdp.errEmail"));
-    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captcha) return setErr(t("pdp.errCaptcha"));
+    if (TURNSTILE_SITE_KEY && !captcha) return setErr(t("pdp.errCaptcha"));
     setBusy(true);
     const r = await fetch("/api/stock-alert", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, email: email.trim(), turnstileToken: captcha }) });
     setBusy(false);

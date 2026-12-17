@@ -1,4 +1,5 @@
 "use client";
+import { TURNSTILE_SITE_KEY } from "@/lib/turnstile-clave";
 import { useState } from "react";
 import Link from "next/link";
 import Icon from "@/components/brand/Icon";
@@ -23,7 +24,7 @@ export default function RastrearPedido() {
     const n = numero.replace(/\D/g, "");
     if (!n) return setError(t("track.errNumero"));
     if (contacto.trim().length < 5) return setError(t("track.errContacto"));
-    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captcha) return setError(t("track.errCaptcha"));
+    if (TURNSTILE_SITE_KEY && !captcha) return setError(t("track.errCaptcha"));
 
     setCargando(true);
     try {

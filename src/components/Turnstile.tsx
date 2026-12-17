@@ -1,4 +1,5 @@
 "use client";
+import { TURNSTILE_SITE_KEY } from "@/lib/turnstile-clave";
 import { useEffect, useRef } from "react";
 import { usePreferences } from "@/components/site/Preferences";
 
@@ -33,7 +34,7 @@ export default function Turnstile({ onToken, className = "" }: { onToken: (token
   const contenedor = useRef<HTMLDivElement>(null);
   const callback = useRef(onToken);
   callback.current = onToken;
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const siteKey = TURNSTILE_SITE_KEY;
 
   useEffect(() => {
     if (!siteKey) return;

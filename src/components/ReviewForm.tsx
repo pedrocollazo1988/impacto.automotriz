@@ -1,4 +1,5 @@
 "use client";
+import { TURNSTILE_SITE_KEY } from "@/lib/turnstile-clave";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Turnstile from "@/components/Turnstile";
@@ -11,7 +12,7 @@ export default function ReviewForm({ productId }: { productId: number }) {
   const publicar = async () => {
     setErr(""); setMsg("");
     if (comment.trim().length < 3) return setErr(t("review.errShort"));
-    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captcha) return setErr(t("review.errCaptcha"));
+    if (TURNSTILE_SITE_KEY && !captcha) return setErr(t("review.errCaptcha"));
     setBusy(true);
     const r = await fetch("/api/reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, rating, comment, turnstileToken: captcha }) });
     setBusy(false);

@@ -1,4 +1,5 @@
 "use client";
+import { TURNSTILE_SITE_KEY } from "@/lib/turnstile-clave";
 import { useState } from "react";
 import PasswordField from "@/components/PasswordField";
 import Turnstile from "@/components/Turnstile";
@@ -15,7 +16,7 @@ export default function ResetModal({ token, onClose, onHecho }: { token: string 
     e.preventDefault();
     setErr("");
     if (!esContrasenaValida(p)) return setErr(t("reset.errWeak"));
-    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captcha) return setErr(t("reset.errCaptcha"));
+    if (TURNSTILE_SITE_KEY && !captcha) return setErr(t("reset.errCaptcha"));
     setBusy(true);
     const r = await fetch("/api/account/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, password: p, turnstileToken: captcha }) }).catch(() => null);
     setBusy(false);
