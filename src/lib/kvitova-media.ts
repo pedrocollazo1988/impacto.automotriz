@@ -13,13 +13,15 @@ export const VIDEO_KVITOVA = {
 
 /**
  * Giro 360° de estudio para el banner de la portada: el triciclo da una vuelta
- * completa sobre una plataforma, en bucle y sin sonido. Hecho con IA (MiniMax H3)
- * a partir de las fotos reales del triciclo. Va en WebM (VP9) y MP4 (H.264).
+ * completa sobre una plataforma, en bucle y sin sonido. La media vuelta del
+ * frente a la trasera es un clip de IA (MiniMax H3) hecho con las fotos reales;
+ * el otro costado es ese mismo clip espejado (el triciclo es simétrico), con los
+ * rótulos KVITOVA vueltos a poner al derecho. Va en WebM (VP9) y MP4 (H.264).
  */
 export const GIRO_KVITOVA = {
-  webm: "/kvitova/giro-360.webm?v=2",
-  mp4: "/kvitova/giro-360.mp4?v=2",
-  poster: "/kvitova/giro-360-poster.webp?v=2",
+  webm: "/kvitova/giro-360.webm?v=3",
+  mp4: "/kvitova/giro-360.mp4?v=3",
+  poster: "/kvitova/giro-360-poster.webp?v=3",
 };
 
 /** Slug del vehículo del despiece al que pertenecen las fotos. */
