@@ -111,7 +111,8 @@ const getDiagramUncached = async (vehicleSlug: string, systemSlug: string): Prom
   if (!target) return null;
 
   const pins = await prisma.diagramPin.findMany({
-    where: { diagramId: target.id },
+    // Los repuestos ocultos en el panel no se enlazan: su ficha daría 404.
+    where: { diagramId: target.id, product: { active: true } },
     orderBy: { number: "asc" },
     include: {
       product: { include: { variants: { where: { active: true }, orderBy: { id: "asc" } } } },
