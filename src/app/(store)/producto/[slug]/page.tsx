@@ -23,6 +23,11 @@ import { waHref } from "@/lib/site";
 import { jsonLd, metaPagina, migas, urlAbsoluta } from "@/lib/seo";
 import { getT } from "@/lib/i18n";
 import VideoPresentacion from "@/components/site/VideoPresentacion";
+import Compartir from "@/components/producto/Compartir";
+import BarraCompraFija from "@/components/producto/BarraCompraFija";
+import VistosRecientes from "@/components/producto/VistosRecientes";
+import PreguntasFicha from "@/components/producto/PreguntasFicha";
+import { leerSeccion } from "@/lib/contenido-server";
 import { FOTOS_DESPIECE, VEHICULO_KVITOVA, VIDEO_KVITOVA, esTricicloKvitova } from "@/lib/kvitova-media";
 import { descripcionProducto, nombreCategoria, nombreMarca, nombreProducto, specsProducto } from "@/lib/datos-i18n";
 export const dynamic = "force-dynamic";
@@ -51,11 +56,12 @@ export default async function Producto({ params }: Props) {
 
   // Reseñas y relacionados se cachean aparte; la sesión solo decide si el
   // cliente puede valorar o si ya tiene la pieza en deseos.
-  const [reviews, inWish, bought, related] = await Promise.all([
+  const [reviews, inWish, bought, related, faq] = await Promise.all([
     getProductReviewsCached(p.id),
     me ? prisma.wishlistItem.count({ where: { customerId: me.id, productId: p.id } }) : 0,
     me ? prisma.orderItem.count({ where: { productId: p.id, order: { customerId: me.id, status: { in: ["PAID", "PREPARING", "SHIPPED", "DELIVERED"] } } } }) : 0,
     getRelatedProductsCached(p.categoryId, p.id),
+    leerSeccion("faq").catch(() => null),
   ]);
   const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
   // Los fotogramas pueden venir del panel (subidos) o de la secuencia estática de
@@ -117,6 +123,7 @@ export default async function Producto({ params }: Props) {
             spin360Video={p.spin360Video}
             initial={vista}
           />
+          <Compartir url={url} nombre={nombre} />
           {p.sku === "TE-4001" && (
             <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
               {t("pdp.te4001Note")}
@@ -145,7 +152,7 @@ export default async function Producto({ params }: Props) {
             <p className="flex items-baseline gap-2"><s className="text-lg text-slate-400">{usd(Number(p.compareAtUsd))} USD</s></p>
           )}
 
-          <div className="card p-5">
+          <div id="zona-compra" className="card p-5">
             <AddToCart productId={p.id} stock={p.stock} basePriceUsd={Number(p.priceUsd)} authenticated={!!me} variants={p.variants.map((v) => ({ id: v.id, name: v.name, priceUsd: v.priceUsd != null ? Number(v.priceUsd) : null, stock: v.stock }))} />
             <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
               <WishlistButton productId={p.id} initial={inWish > 0} />
@@ -259,12 +266,17 @@ export default async function Producto({ params }: Props) {
         {bought > 0 && <div className="mt-4"><ReviewForm productId={p.id} /></div>}
       </section>
 
+      {faq?.visible && <PreguntasFicha titulo={t("pdp.faqTitle")} verTodas={t("pdp.faqAll")} items={faq.items.slice(0, 5)} />}
+
       {related.length > 0 && (
         <section className="mt-12">
           <h2 className="font-display text-xl font-extrabold text-navy">{t("pdp.relatedTitle")}</h2>
           <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">{related.map((r) => <ProductCard key={r.id} p={r} />)}</div>
         </section>
       )}
+
+      <VistosRecientes slug={p.slug} />
+      <BarraCompraFija productId={p.id} nombre={nombre} foto={p.images[0] ?? null} precio={Number(p.priceUsd)} stock={p.stock} conVariantes={p.variants.length > 0} objetivo="zona-compra" />
     </div>
   );
 }

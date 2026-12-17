@@ -17,7 +17,7 @@ import { useCartPrices } from "@/components/cart/useCartPrices";
  * portal al <body> porque la cabecera usa transform. La página /carrito sigue
  * existiendo para la vista completa y los enlaces directos.
  */
-export default function CartDrawer() {
+export default function CartDrawer({ envioGratisDesde = null }: { envioGratisDesde?: number | null }) {
   const { items, count, setQty, remove, clear, panel, abrirPanel, cerrarPanel, ready, ultimo } = useCart();
   const { t, lang } = usePreferences();
   const tt = (key: string, vars: Record<string, string | number>) => Object.entries(vars).reduce((txt, [k, v]) => txt.replace(`{${k}}`, String(v)), t(key));
@@ -182,6 +182,23 @@ export default function CartDrawer() {
                 <span className="font-display text-xl font-extrabold text-navy">{data ? usd(data.subtotalUsd) : "…"} <span className="text-xs font-bold text-slate-400">USD</span></span>
               </div>
               <p className="mt-0.5 text-xs text-slate-400">{t("cart.shipping")}: {t("cart.calcAtCheckout")}</p>
+              {envioGratisDesde && data && (() => {
+                // Barra de envío gratis: cuánto falta para el umbral más bajo.
+                const falta = Math.max(0, envioGratisDesde - data.subtotalUsd);
+                const pct = Math.min(100, Math.round((data.subtotalUsd / envioGratisDesde) * 100));
+                return (
+                  <div className="envio-gratis mt-3 rounded-xl bg-slate-50 p-3">
+                    <p className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                      <Icon name="truck" size={15} className="shrink-0 text-[color:var(--color-action-deep)]" />
+                      {falta > 0 ? tt("cart.freeShipLeft", { n: usd(falta) }) : t("cart.freeShipDone")}
+                    </p>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+                      <div className="envio-gratis-barra h-full rounded-full" style={{ width: `${pct}%` }} />
+                    </div>
+                    <p className="mt-1.5 text-[11px] text-slate-400">{tt("cart.freeShipNote", { n: usd(envioGratisDesde) })}</p>
+                  </div>
+                );
+              })()}
               {data && !data.allOk ? (
                 <p className="mt-3 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-700">{t("cart.adjust")}</p>
               ) : (

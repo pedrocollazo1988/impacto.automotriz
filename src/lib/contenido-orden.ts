@@ -43,6 +43,7 @@ export const ORDEN_WEB = [
   "blog-guias",
   "blog-articulos",
   "blog-boletin",
+  "blog-ventana",
   "carga-hero",
   "carga-servicios",
   "carga-cta",
