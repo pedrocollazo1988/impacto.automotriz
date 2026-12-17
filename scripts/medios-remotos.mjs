@@ -11,7 +11,7 @@ const BASE = "https://raw.githubusercontent.com/pedrocollazo1988/impacto.automot
 
 const FONDO_BLANCO = "be6381c1b29831d9471c23e608b40387aeea47bb";
 const VIDEO = "a6e8f503c572e11919874a5bb0e41211fc2b2e71";
-const GIRO_360 = "34a0b47cd158b1089a2b89667d7eeb1b2e5afc2e";
+const GIRO_360 = "a6577a9d21c7381f3882f429785a51080a87a891";
 const FUENTE_ANCHA = "b029b54ad2e0c7479d674e64ff25a8b3b5b707de";
 
 // Ruta, SHA-256 y commit de GitHub del que se trae cada fichero.
@@ -26,9 +26,9 @@ const MEDIOS = [
   ["public/kvitova/presentacion-poster.webp", "96321ba1cbebbbe31dce771704bc6580c35300a4e814464667083c8d21ba96d7", VIDEO],
   ["public/kvitova/presentacion.mp4", "97245d44b848cc0e2e0e8056c665bbcdc110a9fe12aad4e280a6ec37685e1adb", VIDEO],
   // Giro 360° de estudio del Kvitova para el banner de la portada.
-  ["public/kvitova/giro-360-poster.webp", "10d634c4e32be42caa789cc526caeb2733029b48879fd039affe9930e569004d", GIRO_360],
-  ["public/kvitova/giro-360.mp4", "cfe9e0d762b570dc00f5da28ae6e1121f1eccbd622f2fe12c9817c8e4e1ae513", GIRO_360],
-  ["public/kvitova/giro-360.webm", "febfb872b824252d11e35fbcc654ac054d7416728999d9009777dad7386556f1", GIRO_360],
+  ["public/kvitova/giro-360-poster.webp", "3665bdca4f10b0e61f2122a47563d3dccbc7180313a4a87e241b7ab135c50d46", GIRO_360],
+  ["public/kvitova/giro-360.mp4", "bcd6d85d26e3dcacfd9eaca4568070bbfa20a0a0495469ef88536f8025b61f6b", GIRO_360],
+  ["public/kvitova/giro-360.webm", "f32c448832bcff8a431fb9ce761511de184394280d15f23239e6ad828f35de39", GIRO_360],
   // Archivo con eje de anchura (titulares expandidos). Si no llega, se queda
   // la fuente anterior en el mismo sitio y la compilación sigue igual.
   ["src/app/fonts/archivo-latin.woff2", "401574ad4b90a1c960dfa95e83887288e639cffa35e8c3000457c6b102a55ed4", FUENTE_ANCHA],
