@@ -209,3 +209,53 @@ export async function BrandBand({ title, brands }: { title: string; brands: { sl
     </section>
   );
 }
+
+export type PromoOferta = { total: number; maxDescuento: number; img: string | null; nombre: string };
+export type PromoDespiece = { href: string; img: string; puntos: { x: number; y: number }[] };
+
+/** Dos banners de promoción bajo las categorías: las ofertas (con el descuento
+ *  real más alto del catálogo) y el despiece del Kvitova, con sus puntos
+ *  latiendo sobre la foto para que se entienda que se puede tocar. */
+export async function PromoBanners({ oferta, despiece }: { oferta: PromoOferta | null; despiece: PromoDespiece | null }) {
+  const { t } = await getT();
+  if (!oferta && !despiece) return null;
+  return (
+    <section aria-label={t("promo.label")} className="container-x mt-12 sm:mt-16">
+      <div className={`grid gap-5 ${oferta && despiece ? "lg:grid-cols-2" : ""}`}>
+        {oferta && (
+          <Link href="/ofertas" className="promo promo-oferta group">
+            <div className="promo-texto">
+              <span className="promo-chip"><Icon name="tag" size={13} /> {t("promo.offersChip")}</span>
+              <p className="promo-titulo">
+                {oferta.maxDescuento >= 5 ? t("promo.offersUpTo").replace("{n}", String(oferta.maxDescuento)) : t("promo.offersTitle")}
+              </p>
+              <p className="promo-sub">{t("promo.offersText").replace("{n}", String(oferta.total))}</p>
+              <span className="btn promo-btn">{t("promo.offersCta")} <Icon name="chevronRight" size={15} /></span>
+            </div>
+            {oferta.img && (
+              <div className="promo-foto promo-foto-circulo" aria-hidden>
+                <Image src={oferta.img} alt="" fill sizes="(max-width:1024px) 40vw, 220px" className="object-cover" unoptimized={svg(oferta.img)} />
+              </div>
+            )}
+          </Link>
+        )}
+        {despiece && (
+          <Link href={despiece.href} className="promo promo-despiece group">
+            <div className="promo-texto">
+              <span className="promo-chip"><Icon name="wrench" size={13} /> {t("promo.partsChip")}</span>
+              <p className="promo-titulo">{t("promo.partsTitle")}</p>
+              <p className="promo-sub">{t("promo.partsText")}</p>
+              <span className="btn btn-emphasis promo-btn">{t("promo.partsCta")} <Icon name="chevronRight" size={15} /></span>
+            </div>
+            <div className="promo-foto promo-foto-lamina" aria-hidden>
+              <Image src={despiece.img} alt="" fill sizes="(max-width:1024px) 50vw, 300px" className="object-contain" />
+              {despiece.puntos.map((p, i) => (
+                <span key={i} className="promo-punto" style={{ left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${i * 0.45}s` }} />
+              ))}
+            </div>
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}

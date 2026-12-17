@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/brand/Icon";
 import { usePreferences } from "@/components/site/Preferences";
@@ -7,51 +7,96 @@ import { usePreferences } from "@/components/site/Preferences";
 const MAKES = ["Toyota", "Hyundai", "Kia", "Nissan", "Chevrolet", "Peugeot", "Renault", "Fiat", "Suzuki", "Mitsubishi", "Volkswagen", "Ford"];
 const YEARS = Array.from({ length: 30 }, (_, i) => new Date().getFullYear() - i);
 
-// Buscador por vehículo del hero: marca, modelo y año → /catalogo con filtros de compatibilidad.
-export default function VehicleFinder() {
+export type CategoriaFinder = { slug: string; nombre: string };
+
+// Buscador del banner con dos pestañas, como las tiendas de recambios de
+// referencia: «Por vehículo» (marca, modelo y año → filtros de compatibilidad)
+// y «Por pieza» (nombre o referencia y categoría → búsqueda del catálogo).
+export default function VehicleFinder({ categorias = [] }: { categorias?: CategoriaFinder[] }) {
   const { t } = usePreferences();
   const router = useRouter();
+  const id = useId();
+  const [modo, setModo] = useState<"vehiculo" | "pieza">("vehiculo");
   const [make, setMake] = useState(""); const [model, setModel] = useState(""); const [year, setYear] = useState("");
-  const go = () => {
+  const [q, setQ] = useState(""); const [cat, setCat] = useState("");
+
+  const buscar = (e: React.FormEvent) => {
+    e.preventDefault();
     const p = new URLSearchParams();
-    if (make) p.set("make", make); if (model) p.set("model", model); if (year) p.set("year", year);
-    router.push(`/catalogo?${p.toString()}`);
+    if (modo === "vehiculo") {
+      if (make) p.set("make", make); if (model.trim()) p.set("model", model.trim()); if (year) p.set("year", year);
+    } else {
+      if (q.trim()) p.set("q", q.trim()); if (cat) p.set("categoria", cat);
+    }
+    const qs = p.toString();
+    router.push(qs ? `/catalogo?${qs}` : "/catalogo");
   };
+
+  const pestañas = [
+    { k: "vehiculo" as const, icono: "car", texto: t("finder.byVehicle") },
+    { k: "pieza" as const, icono: "wrench", texto: t("finder.byPart") },
+  ];
+  // Flechas izquierda/derecha entre pestañas, como pide el patrón de pestañas.
+  const teclas = (e: React.KeyboardEvent) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const otro = modo === "vehiculo" ? "pieza" : "vehiculo";
+    setModo(otro);
+    document.getElementById(`${id}-tab-${otro}`)?.focus();
+  };
+
   return (
-    <div className="card relative overflow-hidden p-5 sm:p-6">
-      <div aria-hidden className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[color:var(--color-action)]/10 blur-2xl" />
-      <div className="relative">
-        <div className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-[color:var(--color-navy)]/8 text-[color:var(--color-action-deep)]"><Icon name="car" size={18} /></span>
-          <div>
-            <p className="font-display text-sm font-bold text-navy">{t("finder.title")}</p>
-            <p className="text-xs text-slate-500">{t("finder.subtitle")}</p>
-          </div>
-        </div>
-        <div className="mt-4 space-y-3">
-          <div>
-            <label htmlFor="vf-marca" className="eyebrow !text-[10px] text-slate-500">{t("finder.make")}</label>
-            <select id="vf-marca" className="input-select mt-1" value={make} onChange={(e) => setMake(e.target.value)}>
-              <option value="">{t("finder.anyMake")}</option>
-              {MAKES.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
+    <div className="buscador card relative overflow-hidden">
+      <div role="tablist" aria-label={t("finder.title")} className="buscador-tabs" onKeyDown={teclas}>
+        {pestañas.map((p) => (
+          <button key={p.k} type="button" role="tab" id={`${id}-tab-${p.k}`} aria-controls={`${id}-panel`}
+            aria-selected={modo === p.k} tabIndex={modo === p.k ? 0 : -1} onClick={() => setModo(p.k)} className="buscador-tab">
+            <Icon name={p.icono} size={17} /> {p.texto}
+          </button>
+        ))}
+      </div>
+      <form id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${modo}`} onSubmit={buscar} className="p-5 sm:p-6">
+        <p className="text-xs text-slate-500">{modo === "vehiculo" ? t("finder.subtitle") : t("finder.partSubtitle")}</p>
+        {modo === "vehiculo" ? (
+          <div className="buscador-campos mt-3">
             <div>
-              <label htmlFor="vf-modelo" className="eyebrow !text-[10px] text-slate-500">{t("finder.model")}</label>
-              <input id="vf-modelo" className="input mt-1" placeholder="Corolla…" value={model} onChange={(e) => setModel(e.target.value)} />
+              <label htmlFor={`${id}-marca`} className="eyebrow !text-[10px] text-slate-500">{t("finder.make")}</label>
+              <select id={`${id}-marca`} className="input-select mt-1" value={make} onChange={(e) => setMake(e.target.value)}>
+                <option value="">{t("finder.anyMake")}</option>
+                {MAKES.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
             </div>
             <div>
-              <label htmlFor="vf-anio" className="eyebrow !text-[10px] text-slate-500">{t("finder.year")}</label>
-              <select id="vf-anio" className="input-select mt-1" value={year} onChange={(e) => setYear(e.target.value)}>
+              <label htmlFor={`${id}-modelo`} className="eyebrow !text-[10px] text-slate-500">{t("finder.model")}</label>
+              <input id={`${id}-modelo`} className="input mt-1" placeholder="Corolla…" value={model} onChange={(e) => setModel(e.target.value)} />
+            </div>
+            <div>
+              <label htmlFor={`${id}-anio`} className="eyebrow !text-[10px] text-slate-500">{t("finder.year")}</label>
+              <select id={`${id}-anio`} className="input-select mt-1" value={year} onChange={(e) => setYear(e.target.value)}>
                 <option value="">—</option>
                 {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
               </select>
             </div>
           </div>
-          <button onClick={go} className="btn btn-primary w-full"><Icon name="search" size={18} /> {t("finder.search")}</button>
-        </div>
-      </div>
+        ) : (
+          <div className="buscador-campos buscador-campos-pieza mt-3">
+            <div>
+              <label htmlFor={`${id}-q`} className="eyebrow !text-[10px] text-slate-500">{t("finder.part")}</label>
+              <input id={`${id}-q`} className="input mt-1" type="search" placeholder={t("finder.partPlaceholder")} value={q} onChange={(e) => setQ(e.target.value)} />
+            </div>
+            <div>
+              <label htmlFor={`${id}-cat`} className="eyebrow !text-[10px] text-slate-500">{t("finder.category")}</label>
+              <select id={`${id}-cat`} className="input-select mt-1" value={cat} onChange={(e) => setCat(e.target.value)}>
+                <option value="">{t("finder.anyCategory")}</option>
+                {categorias.map((c) => <option key={c.slug} value={c.slug}>{c.nombre}</option>)}
+              </select>
+            </div>
+          </div>
+        )}
+        <button type="submit" className="btn btn-emphasis mt-4 w-full">
+          <Icon name="search" size={18} /> {modo === "vehiculo" ? t("finder.search") : t("finder.searchPart")}
+        </button>
+      </form>
     </div>
   );
 }

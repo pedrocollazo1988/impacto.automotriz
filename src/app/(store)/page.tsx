@@ -10,12 +10,12 @@ import PasosCompra from "@/components/site/PasosCompra";
 import WeekVideo from "@/components/site/WeekVideo";
 import FeaturedSlider, { type Slide } from "@/components/site/FeaturedSlider";
 import Countdown from "@/components/site/Countdown";
-import { BrandBand, CategoryRow, CategoryTiles, CompactList, ProductRail, ServiceBento, type Tile } from "@/components/site/HomeBlocks";
+import { BrandBand, CategoryRow, CategoryTiles, CompactList, ProductRail, PromoBanners, ServiceBento, type PromoDespiece, type PromoOferta, type Tile } from "@/components/site/HomeBlocks";
 import HeroBackdrop from "@/components/site/HeroBackdrop";
 import HeroGiro, { type HeroGiroDatos } from "@/components/site/HeroGiro";
 import { skusConGiro } from "@/lib/photo360";
 import VideoPresentacion from "@/components/site/VideoPresentacion";
-import { VEHICULO_KVITOVA, VIDEO_KVITOVA, esTricicloKvitova } from "@/lib/kvitova-media";
+import { FOTOS_DESPIECE, VEHICULO_KVITOVA, VIDEO_KVITOVA, esTricicloKvitova } from "@/lib/kvitova-media";
 import { leerSeccion } from "@/lib/contenido-server";
 import { getT } from "@/lib/i18n";
 import { jsonLd, urlAbsoluta } from "@/lib/seo";
@@ -43,12 +43,13 @@ export default async function Home() {
     leerSeccion("portada-pasos"),
     leerSeccion("portada-cta"),
   ]);
-  const [todos, offers, categories, brands, total] = await Promise.all([
+  const [todos, offers, categories, brands, total, totalOfertas] = await Promise.all([
     prisma.product.findMany({ where: { active: true }, orderBy: { id: "desc" }, include: { brand: true, category: { select: { slug: true, name: true, nameEn: true } } } }),
     prisma.product.findMany({ where: { active: true, compareAtUsd: { not: null } }, take: 12, orderBy: { id: "desc" }, include: { brand: true, category: { select: { slug: true, name: true, nameEn: true } } } }),
     getCategoriesCached(),
     getBrandsCached(12),
     prisma.product.count({ where: { active: true } }),
+    prisma.product.count({ where: { active: true, compareAtUsd: { not: null } } }),
   ]);
 
   const latest = [...todos].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).slice(0, 8);
@@ -141,6 +142,21 @@ export default async function Home() {
     }));
   const tilePorSlug = new Map(tiles.map((x) => [x.slug, x]));
 
+  // Banners de promoción: el descuento más alto real de las ofertas (nada de
+  // porcentajes inventados) y el despiece del Kvitova con sus primeros puntos.
+  const rebajas = offers.filter((p) => p.compareAtUsd && Number(p.compareAtUsd) > Number(p.priceUsd));
+  const dto = (p: (typeof offers)[number]) => 1 - Number(p.priceUsd) / Number(p.compareAtUsd);
+  const mejorOferta = [...rebajas].sort((a, b) => dto(b) - dto(a))[0];
+  const fotoOferta = [...rebajas].sort((a, b) => dto(b) - dto(a)).find((p) => p.images[0] && !p.images[0].endsWith(".svg"));
+  const promoOferta: PromoOferta | null = mejorOferta ? {
+    total: totalOfertas, maxDescuento: Math.floor(dto(mejorOferta) * 100),
+    img: fotoOferta?.images[0] ?? null, nombre: nombreProducto(mejorOferta, lang),
+  } : null;
+  const lamina = FOTOS_DESPIECE[VEHICULO_KVITOVA]?.[0];
+  const promoDespiece: PromoDespiece | null = lamina ? {
+    href: `/despiece/${VEHICULO_KVITOVA}`, img: lamina.src, puntos: lamina.puntos.slice(0, 3).map(({ x, y }) => ({ x, y })),
+  } : null;
+
   // Mosaico de servicios: los accesos del panel, cada uno con una foto real
   // distinta de la tienda.
   const fotosLibres = Array.from(new Set(conFoto.map((p) => p.images[0]).filter((src) => !src.endsWith(".svg"))));
@@ -202,7 +218,7 @@ export default async function Home() {
           )}
           {giro && <div className="lg:col-start-1">{heroTexto}</div>}
           <div className={giro ? "lg:col-start-1" : ""}>
-            <VehicleFinder />
+            <VehicleFinder categorias={categories.filter((c) => c._count.products > 0).map((c) => ({ slug: c.slug, nombre: nombreCategoria(c, lang) }))} />
           </div>
         </div>
         <svg className="hero-corte" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
@@ -213,6 +229,9 @@ export default async function Home() {
 
       {/* ── Categorías: banda oscura con una tarjeta alta por categoría ── */}
       {catHead.visible && <CategoryTiles title={catHead.title} subtitle={catHead.subtitle} items={tiles} />}
+
+      {/* ── Banners de promoción: ofertas y despiece ── */}
+      <PromoBanners oferta={promoOferta} despiece={promoDespiece} />
 
       {/* ── Filas por categoría: tarjeta con foto + tira de productos ── */}
       {departamentos.map((d) => {
