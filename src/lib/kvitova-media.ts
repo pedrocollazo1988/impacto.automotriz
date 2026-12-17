@@ -17,9 +17,9 @@ export const VIDEO_KVITOVA = {
  * a partir de las fotos reales del triciclo. Va en WebM (VP9) y MP4 (H.264).
  */
 export const GIRO_KVITOVA = {
-  webm: "/kvitova/giro-360.webm?v=1",
-  mp4: "/kvitova/giro-360.mp4?v=1",
-  poster: "/kvitova/giro-360-poster.webp?v=1",
+  webm: "/kvitova/giro-360.webm?v=2",
+  mp4: "/kvitova/giro-360.mp4?v=2",
+  poster: "/kvitova/giro-360-poster.webp?v=2",
 };
 
 /** Slug del vehículo del despiece al que pertenecen las fotos. */
