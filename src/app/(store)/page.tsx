@@ -17,7 +17,7 @@ import HeroBackdrop from "@/components/site/HeroBackdrop";
 import HeroGiro, { type HeroGiroDatos } from "@/components/site/HeroGiro";
 import { skusConGiro } from "@/lib/photo360";
 import VideoPresentacion from "@/components/site/VideoPresentacion";
-import { FOTOS_DESPIECE, VEHICULO_KVITOVA, VIDEO_KVITOVA, esTricicloKvitova } from "@/lib/kvitova-media";
+import { FOTOS_DESPIECE, GIRO_KVITOVA, VEHICULO_KVITOVA, VIDEO_KVITOVA, esTricicloKvitova } from "@/lib/kvitova-media";
 import { leerSeccion } from "@/lib/contenido-server";
 import { getT } from "@/lib/i18n";
 import { jsonLd, urlAbsoluta } from "@/lib/seo";
@@ -77,9 +77,14 @@ export default async function Home() {
   const videoGiro = (p: (typeof todos)[number]) => p.spin360Video || p.model3dVideo || p.videos[0] || null;
   const conGiro = todos.filter((p) => esKvitova(p) && (p.model3dUrl || videoGiro(p)));
   const kvitova = conGiro.find((p) => p.model3dUrl) ?? conGiro.find((p) => p.slug === "triciclo-electrico-cargo") ?? conGiro.find((p) => p.featured) ?? conGiro[0];
+  // Si el panel no tiene un modelo 3D, el banner usa el giro 360° de estudio
+  // (vídeo propio de la tienda, en public/kvitova) en vez del vídeo de la ficha.
   const giro: HeroGiroDatos | null = kvitova ? {
     slug: kvitova.slug, nombre: nombreProducto(kvitova, lang), precio: Number(kvitova.priceUsd),
-    modelo: kvitova.model3dUrl, video: videoGiro(kvitova),
+    modelo: kvitova.model3dUrl,
+    ...(kvitova.model3dUrl
+      ? { video: videoGiro(kvitova) }
+      : { video: GIRO_KVITOVA.mp4, videoWebm: GIRO_KVITOVA.webm, poster: GIRO_KVITOVA.poster }),
     foto: kvitova.images.find((src) => !src.endsWith(".svg")) ?? kvitova.images[0] ?? null,
   } : null;
   // Ficha a la que lleva el vídeo de presentación del triciclo.

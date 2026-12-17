@@ -14,6 +14,10 @@ export type HeroGiroDatos = {
   modelo?: string | null;
   /** Vídeo real del vehículo girando (giro 360 o vídeo del visor 3D). */
   video?: string | null;
+  /** Versión WebM del mismo vídeo (más ligera); el navegador elige la que sepa leer. */
+  videoWebm?: string | null;
+  /** Fotograma del vídeo: se ve al instante y es lo único que ve quien pide menos movimiento. */
+  poster?: string | null;
   /** Foto real del producto: se ve al instante mientras llega el 3D. */
   foto?: string | null;
 };
@@ -93,11 +97,11 @@ export default function HeroGiro({ datos }: { datos: HeroGiroDatos }) {
 
   return (
     <figure className="relative m-0 overflow-hidden rounded-2xl bg-[color:var(--color-canvas)] text-navy shadow-xl">
-      <div className="escenario relative aspect-[16/11] w-full">
-        {datos.foto && !verVideo && (
-          <Image src={datos.foto} alt={titulo} fill priority sizes="(max-width:1024px) 100vw, 45vw"
-            className={`object-contain transition-opacity duration-500 ${verModelo ? "opacity-0" : "opacity-100"}`}
-            unoptimized={datos.foto.endsWith(".svg")} />
+      <div className={`escenario relative w-full ${datos.poster ? "aspect-video bg-[#071226]" : "aspect-[16/11]"}`}>
+        {(datos.poster || datos.foto) && !verVideo && (
+          <Image src={(datos.poster || datos.foto)!} alt={titulo} fill priority sizes="(max-width:1024px) 100vw, 45vw"
+            className={`${datos.poster ? "object-cover" : "object-contain"} transition-opacity duration-500 ${verModelo ? "opacity-0" : "opacity-100"}`}
+            unoptimized={(datos.poster || datos.foto)!.endsWith(".svg")} />
         )}
         {verModelo && (
           <model-viewer
@@ -116,8 +120,12 @@ export default function HeroGiro({ datos }: { datos: HeroGiroDatos }) {
           />
         )}
         {verVideo && (
-          <video ref={videoRef} src={datos.video!} poster={datos.foto ?? undefined} aria-label={titulo}
-            className="absolute inset-0 h-full w-full object-contain" muted loop playsInline autoPlay={!quieto} preload="auto" />
+          <video ref={videoRef} poster={datos.poster ?? datos.foto ?? undefined} aria-label={titulo}
+            className={`absolute inset-0 h-full w-full ${datos.poster ? "object-cover" : "object-contain"}`}
+            muted loop playsInline autoPlay={!quieto} preload="auto" controls={quieto}>
+            {datos.videoWebm && <source src={datos.videoWebm} type="video/webm" />}
+            <source src={datos.video!} type="video/mp4" />
+          </video>
         )}
         {lenta && !cargar && (
           <button type="button" onClick={() => setCargar(true)}
@@ -127,9 +135,6 @@ export default function HeroGiro({ datos }: { datos: HeroGiroDatos }) {
         )}
         <span className="pointer-events-none absolute right-3 top-3 flex items-center gap-1.5 rounded-md bg-[color:var(--color-emphasis)] px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[color:var(--color-navy-deep)] shadow">
           <Icon name="star" size={12} /> {t("home.spinLeader")}
-        </span>
-        <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-[color:var(--color-navy)]/85 px-3 py-1.5 text-xs font-medium text-white">
-          <Icon name={usaModelo ? "cube" : "refresh"} size={12} /> {usaModelo ? t("home.spinDrag") : t("home.spinVideo")}
         </span>
       </div>
       <figcaption className="flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3">
