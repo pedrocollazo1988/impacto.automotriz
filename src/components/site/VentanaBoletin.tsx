@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Icon from "@/components/brand/Icon";
 import SubscribeForm from "@/components/site/SubscribeForm";
 import { usePreferences } from "@/components/site/Preferences";
+import { useConsentimiento } from "@/lib/consentimiento";
 
 const CLAVE = "ia_boletin_visto";
 const DIAS = 30;
@@ -22,8 +23,12 @@ export default function VentanaBoletin({ eyebrow, title, texto }: { eyebrow: str
   const { t } = usePreferences();
   const path = usePathname();
   const [abierta, setAbierta] = useState(false);
+  // No se junta con el aviso de cookies: espera a que la persona decida.
+  const { listo, c } = useConsentimiento();
+  const decidido = listo && !!c;
 
   useEffect(() => {
+    if (!decidido) return;
     if (RUTAS_SIN_VENTANA.some((r) => path.startsWith(r))) return;
     try {
       const visto = Number(localStorage.getItem(CLAVE) || 0);
@@ -35,7 +40,7 @@ export default function VentanaBoletin({ eyebrow, title, texto }: { eyebrow: str
     const salida = (e: MouseEvent) => { if (e.clientY <= 0 && !e.relatedTarget) mostrar(); };
     document.addEventListener("mouseout", salida);
     return () => { window.clearTimeout(h); document.removeEventListener("mouseout", salida); };
-  }, [path]);
+  }, [path, decidido]);
 
   const cerrar = () => {
     setAbierta(false);

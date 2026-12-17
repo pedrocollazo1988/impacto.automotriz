@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Icon from "@/components/brand/Icon";
 import { usePreferences } from "@/components/site/Preferences";
+import Turnstile from "@/components/Turnstile";
 
 type Estado = "idle" | "loading" | "ok" | "error";
 
@@ -13,6 +14,9 @@ export default function SubscribeForm() {
   const [email, setEmail] = useState("");
   const [estado, setEstado] = useState<Estado>("idle");
   const [mensaje, setMensaje] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  // El token de Turnstile sirve una sola vez: tras cada envío se pide otro.
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   const enviar = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -32,9 +36,11 @@ export default function SubscribeForm() {
       const r = await fetch("/api/email/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: valor }),
+        body: JSON.stringify({ email: valor, turnstileToken }),
       });
       const data = (await r.json().catch(() => null)) as { error?: string } | null;
+      setTurnstileToken("");
+      setCaptchaKey((k) => k + 1);
 
       if (!r.ok) {
         setEstado("error");
@@ -93,6 +99,8 @@ export default function SubscribeForm() {
           )}
         </button>
       </div>
+
+      <Turnstile key={captchaKey} onToken={setTurnstileToken} className="mt-2" />
 
       <p id="blog-subscribe-help" className="mt-2 text-xs leading-relaxed text-slate-500">
         {t("subs.help")}

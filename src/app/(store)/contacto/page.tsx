@@ -1,6 +1,7 @@
 import Migas from "@/components/site/Migas";
 import TituloEnfasis from "@/components/site/TituloEnfasis";
 import Icon from "@/components/brand/Icon";
+import MapaConsentido from "@/components/site/MapaConsentido";
 import { metaPagina } from "@/lib/seo";
 import { leerSeccion } from "@/lib/contenido-server";
 import { SITE, SUCURSAL, telefono, waHref } from "@/lib/site";
@@ -70,14 +71,7 @@ export default async function Contacto() {
       <section id="tienda" aria-labelledby="tienda-titulo" className="container-x pb-12">
         <div className="mapa-tienda grid overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <div className="relative min-h-[18rem] bg-slate-100 sm:min-h-[22rem] lg:min-h-[26rem]">
-            <iframe
-              title={t("contact.mapTitle")}
-              src={tienda.mapaSrc}
-              className="absolute inset-0 h-full w-full border-0"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-            />
+            <MapaConsentido titulo={t("contact.mapTitle")} src={tienda.mapaSrc} enlace={tienda.verMapa} />
           </div>
           <div className="flex flex-col gap-5 border-t border-slate-200 p-6 sm:p-8 lg:border-l lg:border-t-0">
             <div>
