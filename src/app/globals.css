@@ -817,3 +817,42 @@ html:not([data-sin-intro]) .hero-titulo .linea > span { animation-delay: 1.05s; 
 .dark .auth-tab { color: #94a3b8; }
 .dark .auth-tab:hover, .dark .auth-tab[aria-selected="true"], .dark .auth-titulo { color: #e2e8f0; }
 @media (prefers-reduced-motion: reduce) { .ventana { animation: none; } }
+
+/* ── Barra lateral (FAQ, WhatsApp, volver arriba) ─────────────────── */
+.rail-lateral {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: .35rem;
+  padding: .85rem .45rem .5rem; border-radius: 999px; background: var(--color-navy-deep);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 22px 50px -18px rgb(6 26 61 / .75);
+}
+.rail-lateral::before { content: ""; position: absolute; top: 0; left: 50%; width: 1.6rem; height: 3px; border-radius: 0 0 3px 3px; background: var(--color-emphasis); transform: translateX(-50%); }
+.rail-btn {
+  position: relative; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 999px;
+  color: rgb(255 255 255 / .85); transition: background-color .2s ease, color .2s ease, transform .2s ease;
+}
+.rail-btn:hover { background: var(--color-emphasis); color: #061a3d; transform: scale(1.06); }
+.rail-btn:focus-visible { outline: 2px solid var(--color-emphasis); outline-offset: 2px; }
+.rail-etiqueta {
+  pointer-events: none; position: absolute; right: calc(100% + .9rem); top: 50%; display: none; white-space: nowrap;
+  border-radius: .5rem; border-left: 3px solid var(--color-emphasis); background: var(--color-navy-deep); color: #fff;
+  padding: .35rem .7rem; font-size: .72rem; font-weight: 700; letter-spacing: .01em;
+  opacity: 0; transform: translate(6px, -50%); transition: opacity .2s ease, transform .2s ease;
+  box-shadow: 0 12px 30px -12px rgb(6 26 61 / .7);
+}
+@media (min-width: 1024px) { .rail-etiqueta { display: block; } }
+.rail-btn:hover .rail-etiqueta, .rail-btn:focus-visible .rail-etiqueta { opacity: 1; transform: translate(0, -50%); }
+/* Anillo de lectura: se llena de naranja a medida que se baja por la página. */
+.rail-anillo {
+  margin-top: .2rem; display: grid; place-items: center; padding: 3px; border-radius: 999px;
+  background: conic-gradient(var(--color-emphasis) calc(var(--avance, 0) * 1turn), rgb(255 255 255 / .16) 0);
+}
+.rail-anillo .rail-arriba {
+  width: 2.5rem !important; height: 2.5rem !important; border: 0 !important; background: var(--color-navy-deep) !important;
+  color: #fff !important; box-shadow: none !important; backdrop-filter: none !important;
+}
+.rail-anillo .rail-arriba:hover { background: var(--color-emphasis) !important; color: #061a3d !important; }
+.dark .rail-lateral { background: #16223a; box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 22px 50px -18px rgb(0 0 0 / .8); }
+.dark .rail-etiqueta { background: #16223a; }
+.dark .rail-anillo .rail-arriba { background: #16223a !important; }
+.dark .rail-btn { color: #e2e8f0; }
+.dark .rail-btn:hover, .dark .rail-anillo .rail-arriba:hover { color: #061a3d !important; }
+@media (prefers-reduced-motion: reduce) { .rail-btn, .rail-etiqueta { transition: none; } }

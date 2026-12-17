@@ -10,12 +10,16 @@ import BackToTop from "@/components/site/BackToTop";
 // contenido y ofrece acciones que el usuario todavía no necesita.
 const UMBRAL = 140;
 
-const base = "group relative grid h-10 w-10 place-items-center rounded-xl text-navy transition hover:bg-[color:var(--color-action)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-action)] focus-visible:ring-offset-2";
-const etiqueta = "pointer-events-none absolute right-full mr-2 hidden whitespace-nowrap rounded-lg bg-[color:var(--color-navy)] px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-lg transition group-hover:opacity-100 lg:block";
+// Barra lateral de la casa: cápsula azul marino con raya naranja arriba,
+// iconos blancos que se rellenan de naranja al pasar y, abajo, «volver arriba»
+// rodeado de un anillo naranja que marca cuánto se ha leído de la página.
+const base = "rail-btn group";
+const etiqueta = "rail-etiqueta";
 
 export default function ActionRail() {
   const { t } = usePreferences();
   const [visible, setVisible] = useState(false);
+  const [avance, setAvance] = useState(0);
 
   useEffect(() => {
     let frame = 0;
@@ -23,6 +27,8 @@ export default function ActionRail() {
     const update = () => {
       frame = 0;
       setVisible(window.scrollY > UMBRAL);
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      setAvance(total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0);
     };
 
     const onScroll = () => {
@@ -46,11 +52,12 @@ export default function ActionRail() {
       aria-label={t("chrome.quickActions")}
       aria-hidden={!visible}
       inert={!visible}
+      style={{ ["--avance" as string]: avance }}
       className={`fixed right-2 top-1/2 z-40 hidden -translate-y-1/2 transition-all duration-300 ease-out motion-reduce:transition-none sm:right-4 sm:block print:hidden ${
         visible ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-4 opacity-0"
       }`}
     >
-      <div className="flex flex-col items-center gap-0.5 rounded-2xl border border-slate-200/80 bg-white/90 p-1.5 shadow-[0_18px_50px_-18px_rgba(2,27,72,0.45)] backdrop-blur-md">
+      <div className="rail-lateral">
         <Link href="/preguntas-frecuentes" aria-label={t("rail.faq")} className={base}>
           <Icon name="info" size={19} />
           <span className={etiqueta}>{t("rail.faq")}</span>
@@ -59,7 +66,9 @@ export default function ActionRail() {
           <Icon name="whatsapp" size={19} />
           <span className={etiqueta}>{t("rail.whatsapp")}</span>
         </a>
-        <BackToTop floating={false} threshold={0} label={t("rail.up")} className="!h-10 !w-10" />
+        <span className="rail-anillo">
+          <BackToTop floating={false} threshold={0} label={t("rail.up")} className="rail-arriba" />
+        </span>
       </div>
     </nav>
   );
