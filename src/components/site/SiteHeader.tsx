@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Logo from "@/components/brand/Logo";
 import Icon from "@/components/brand/Icon";
 import { useCart } from "@/components/CartProvider";
-import { NAV_PRINCIPAL, NAV_EMPRESA, SITE, telefono, waHref, type Enlace } from "@/lib/site";
+import { NAV_PRINCIPAL, NAV_EMPRESA, SITE, telefono, waHref, type Enlace, type Red } from "@/lib/site";
 import { LanguageToggle, ThemeToggle, usePreferences } from "@/components/site/Preferences";
 import UserMenu from "@/components/site/UserMenu";
 
@@ -19,9 +19,11 @@ const CLAVE_NAV: Record<string, string> = {
 export default function SiteHeader({
   navPrincipal = NAV_PRINCIPAL,
   navEmpresa = NAV_EMPRESA,
+  redes = [],
 }: {
   navPrincipal?: Enlace[];
   navEmpresa?: Enlace[];
+  redes?: Red[];
 } = {}) {
   const [open, setOpen] = useState(false);
   const [oculto, setOculto] = useState(false);
@@ -77,6 +79,15 @@ export default function SiteHeader({
               <a href={`mailto:${SITE.email}`} className="flex items-center gap-1.5 transition hover:text-white">
                 <Icon name="mail" size={13} /> {SITE.email}
               </a>
+              {redes.length > 0 && (
+                <span className="topbar-redes">
+                  {redes.map((r) => (
+                    <a key={r.red} href={r.url} target="_blank" rel="noopener me" aria-label={r.nombre} title={r.nombre}>
+                      <Icon name={r.red} size={14} />
+                    </a>
+                  ))}
+                </span>
+              )}
             </p>
             <nav className="flex items-center gap-4">
               <Link href="/renta" className="flex items-center gap-1.5 font-semibold text-[color:var(--color-emphasis)] transition hover:text-white"><Icon name="truck" size={13} /> {t("nav.renta")}</Link>

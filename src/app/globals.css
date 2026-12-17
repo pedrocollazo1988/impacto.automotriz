@@ -856,3 +856,14 @@ html:not([data-sin-intro]) .hero-titulo .linea > span { animation-delay: 1.05s; 
 .dark .rail-btn { color: #e2e8f0; }
 .dark .rail-btn:hover, .dark .rail-anillo .rail-arriba:hover { color: #061a3d !important; }
 @media (prefers-reduced-motion: reduce) { .rail-btn, .rail-etiqueta { transition: none; } }
+
+/* ── Redes sociales: círculos del pie y mini iconos de la barra superior ── */
+.red-social {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / .18); color: #fff; transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+}
+.red-social:hover { background: var(--color-emphasis); border-color: var(--color-emphasis); color: #061a3d; transform: translateY(-2px); }
+.red-social:focus-visible { outline: 2px solid var(--color-emphasis); outline-offset: 2px; }
+.topbar-redes { display: inline-flex; align-items: center; gap: .15rem; padding-left: .85rem; border-left: 1px solid rgb(255 255 255 / .18); }
+.topbar-redes a { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; transition: background-color .2s ease, color .2s ease; }
+.topbar-redes a:hover { background: var(--color-emphasis); color: #061a3d; }

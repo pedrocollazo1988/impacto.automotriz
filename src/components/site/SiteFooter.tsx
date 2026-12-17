@@ -2,7 +2,7 @@ import Link from "next/link";
 import Logo from "@/components/brand/Logo";
 import Icon from "@/components/brand/Icon";
 import { SITE, SERVICIOS, telefono, waHref } from "@/lib/site";
-import { getMenuEmpresa } from "@/lib/menu-server";
+import { getMenuEmpresa, getRedes } from "@/lib/menu-server";
 import { getT } from "@/lib/i18n";
 import { getUbicacionTienda } from "@/lib/ubicacion-server";
 
@@ -39,7 +39,7 @@ const LEGALES: [string, string][] = [
 ];
 
 export default async function SiteFooter() {
-  const [{ t, lang }, menuEmpresa, tienda] = await Promise.all([getT(), getMenuEmpresa().catch(() => []), getUbicacionTienda()]);
+  const [{ t, lang }, menuEmpresa, tienda, redes] = await Promise.all([getT(), getMenuEmpresa().catch(() => []), getUbicacionTienda(), getRedes().catch(() => [])]);
   const menuEmpresaUnico = Array.from(new Map(menuEmpresa.map((l) => [l.href, l])).values());
   // Quiénes somos y las páginas legales siempre enlazadas, aunque el menú de
   // empresa del panel no las tenga: los asistentes de IA y los buscadores las
@@ -86,8 +86,12 @@ export default async function SiteFooter() {
             {t("footer.about")}
           </p>
           <div className="mt-5 flex gap-2">
-            <a href={waHref()} target="_blank" rel="noopener" aria-label="WhatsApp" className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 transition hover:bg-white/20"><Icon name="whatsapp" size={20} /></a>
-            {/* Instagram y Facebook vuelven cuando haya perfiles reales: un enlace a "#" no lleva a ningún sitio. */}
+            <a href={waHref()} target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp" className="red-social"><Icon name="whatsapp" size={19} /></a>
+            {redes.map((r) => (
+              <a key={r.red} href={r.url} target="_blank" rel="noopener me" aria-label={r.nombre} title={r.nombre} className="red-social">
+                <Icon name={r.red} size={19} />
+              </a>
+            ))}
           </div>
         </div>
 

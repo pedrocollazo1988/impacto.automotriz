@@ -388,6 +388,17 @@ export const SECCIONES: Seccion[] = [
     },
   },
   {
+    key: "contacto-redes",
+    label: "Contacto · redes sociales",
+    descripcion: "Enlaces a los perfiles de la tienda. Pega la dirección completa del perfil (p. ej. https://www.instagram.com/tu_usuario). Cada botón aparece en el pie y en la barra superior en cuanto tiene enlace; vacío, no se muestra. Google también los lee como perfiles oficiales de la empresa.",
+    campos: [
+      // Van en los textos de cabecera porque la tabla solo guarda esos tres.
+      { key: "eyebrow", label: "Instagram: enlace del perfil", ancho: true },
+      { key: "title", label: "Facebook: enlace de la página", ancho: true },
+    ],
+    defecto: { eyebrow: "", title: "", subtitle: "Perfiles de la tienda en redes sociales." },
+  },
+  {
     key: "contacto-mapa",
     label: "Contacto · mapa",
     descripcion: "Dirección de la tienda y punto exacto del mapa. Para el pin: en Google Maps deja pulsado (o clic derecho) sobre la puerta de la tienda, copia los números que salen (p. ej. 22.81, -82.76) y pégalos aquí. Si el pin queda vacío, el mapa se centra en el cruce de calles de la dirección.",

@@ -17,6 +17,15 @@ export const SUCURSAL = {
   telefonos: ["+53 50387663", "+53 49367806"],
 } as const;
 
+/** Perfiles de la tienda en redes sociales. Solo se muestran (pie, barra
+ *  superior y datos para buscadores) los que tienen URL: nada de enlaces a "#". */
+export type Red = { red: "instagram" | "facebook"; nombre: string; url: string };
+/** Valores de reserva: lo normal es ponerlos en Panel → Contenido → Contacto · redes sociales. */
+export const REDES_PERFILES: Red[] = [
+  { red: "instagram", nombre: "Instagram", url: "" },
+  { red: "facebook", nombre: "Facebook", url: "" },
+];
+
 /** Número de WhatsApp de atención, en formato internacional sin signos. */
 export const WHATSAPP = "5354099988";
 export const telefono = "+53 5 4099988";

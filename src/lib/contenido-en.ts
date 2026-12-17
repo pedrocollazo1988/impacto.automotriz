@@ -429,6 +429,7 @@ const PANEL_EN: Record<string, string> = {
   "Concepto": "Concept",
   "Contacto · datos": "Contact · details",
   "Contacto · mapa": "Contact · map",
+  "Contacto · redes sociales": "Contact · social media",
   "Cuánto tiempo se guardan los productos elegidos y qué aviso ve el cliente.": "How long the chosen products are kept and what notice the customer sees.",
   "Dato": "Detail",
   "Despiece · encabezado": "Parts diagram · header",
@@ -551,6 +552,10 @@ const PANEL_EN: Record<string, string> = {
   "Título del documento": "Document title",
   "Dirección de la tienda y punto exacto del mapa. Si el pin queda vacío, el mapa busca la dirección escrita.": "Store address and exact map point. If the pin is empty, the map looks up the written address.",
   "Pin del mapa: enlace de Google Maps o \"latitud, longitud\"": "Map pin: Google Maps link or \"latitude, longitude\"",
+  "Instagram: enlace del perfil": "Instagram: profile link",
+  "Facebook: enlace de la página": "Facebook: page link",
+  "Perfiles de la tienda en redes sociales.": "The store's social media profiles.",
+  "Enlaces a los perfiles de la tienda. Pega la dirección completa del perfil (p. ej. https://www.instagram.com/tu_usuario). Cada botón aparece en el pie y en la barra superior en cuanto tiene enlace; vacío, no se muestra. Google también los lee como perfiles oficiales de la empresa.": "Links to the store's profiles. Paste the full profile address (e.g. https://www.instagram.com/your_user). Each button appears in the footer and the top bar as soon as it has a link; if empty, it is hidden. Google also reads them as the company's official profiles.",
   "Valor": "Value",
 };
 

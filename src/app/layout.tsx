@@ -1,7 +1,8 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { SITE, WHATSAPP, telefono } from "@/lib/site";
+import { SITE, WHATSAPP, telefono, type Red } from "@/lib/site";
+import { getRedes } from "@/lib/menu-server";
 import { SITE_URL, jsonLd } from "@/lib/seo";
 import { PreferencesProvider } from "@/components/site/Preferences";
 import NavProgress from "@/components/site/NavProgress";
@@ -53,7 +54,7 @@ export const viewport: Viewport = { themeColor: "#0b2a5b", colorScheme: "light" 
 // Identidad del negocio para buscadores y asistentes de IA: sin esto no hay
 // forma fiable de atribuir la tienda a una dirección, un teléfono y un horario
 // concretos. El @id permite que las fichas de producto la citen como vendedor.
-const organizacion = (tienda: Ubicacion) => ({
+const organizacion = (tienda: Ubicacion, redes: Red[]) => ({
   "@context": "https://schema.org",
   "@type": "AutoPartsStore",
   "@id": `${site}/#tienda`,
@@ -93,6 +94,7 @@ const organizacion = (tienda: Ubicacion) => ({
     availableLanguage: ["es", "en"],
     areaServed: "CU",
   }],
+  ...(redes.length ? { sameAs: redes.map((r) => r.url) } : {}),
   currenciesAccepted: "USD",
   paymentAccepted: "Transferencia bancaria, efectivo",
   areaServed: { "@type": "Country", name: "Cuba" },
@@ -111,7 +113,7 @@ const organizacion = (tienda: Ubicacion) => ({
 // La empresa, aparte de la tienda de Artemisa: es quien firma las políticas,
 // emite las facturas y responde por la garantía. AutoPartsStore describe el
 // local; Organization, a quién pertenece.
-const empresa = (tienda: Ubicacion) => ({
+const empresa = (tienda: Ubicacion, redes: Red[]) => ({
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": `${site}/#empresa`,
@@ -130,6 +132,7 @@ const empresa = (tienda: Ubicacion) => ({
     addressCountry: "CU",
   },
   areaServed: { "@type": "Country", name: "Cuba" },
+  ...(redes.length ? { sameAs: redes.map((r) => r.url) } : {}),
   contactPoint: [{
     "@type": "ContactPoint",
     contactType: "customer service",
@@ -162,13 +165,13 @@ const sitioWeb = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // El idioma viaja en la cookie para que el primer HTML salga ya traducido:
   // los componentes cliente lo reciben como valor inicial y no cambian al hidratar.
-  const [lang, tienda] = await Promise.all([getLang(), getUbicacionTienda()]);
+  const [lang, tienda, redes] = await Promise.all([getLang(), getUbicacionTienda(), getRedes().catch(() => [] as Red[])]);
   return (
     <html lang={lang} suppressHydrationWarning className={`${archivo.variable} ${manrope.variable} ${mono.variable}`}>
       <body className="min-h-screen antialiased">
         {/* Antes de pintar: evita el destello blanco al entrar en modo noche. */}
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem("theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}})()` }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([empresa(tienda), organizacion(tienda), sitioWeb]) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd([empresa(tienda, redes), organizacion(tienda, redes), sitioWeb]) }} />
         <PreferencesProvider initialLang={lang} dict={diccionarioGlobal(lang)}><NavProgress />{children}</PreferencesProvider>
       </body>
     </html>

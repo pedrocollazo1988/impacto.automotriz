@@ -31,6 +31,7 @@ export const ORDEN_WEB = [
   "nosotros-cta",
   "contacto-datos",
   "contacto-mapa",
+  "contacto-redes",
   "faq",
   "garantia-hero",
   "garantia-plazos",
